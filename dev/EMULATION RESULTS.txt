@@ -46,7 +46,8 @@ MAXIMUM TEMPERATURE CHOICE (V8.1 work, test_maxtemp.py), 2026-11-25
   95, 100 and 105 C: heater reached 139-143 C at full power within ~11 s and the
   firmware stopped the chamber with E1 (heater over 140 C). The model's fast
   heater exaggerates warm-up overshoot. Real dryer, 2026-11-26: 100 C held on
-  each chamber, on both at once and for 4 hours on both, with no E code.
+  each chamber, on both at once and for 4 hours on both, with no E code;
+  2026-11-28: 8 hours on both at once, still no E code.
   2026-11-26: 105 C dropped from the menu (still recognized by step 3).
   Levels now: 90 Original Recipe, 95 Crispy, 100 Extra Crispy.
 

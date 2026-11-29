@@ -125,7 +125,7 @@ HEAT LEVELS (step 4, beta)
   E1 if its heater passes 140 C, so the margin to E1 is 20 C at 90, 15 at 95,
   and 10 at 100. In emulation 95 and 100 tripped E1 on the first warm-up; on
   the developer's real dryer 100 held with no E code: each chamber alone, both
-  chambers at once, and a 4-hour hold on both.
+  chambers at once, and an 8-hour hold on both.
 - Above 90 C: thermocouple in each chamber, someone nearby, watch for E codes,
   warping or a hot-plastic smell. Step 5 restores factory at any time.
 

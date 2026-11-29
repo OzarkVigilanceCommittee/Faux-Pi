@@ -75,7 +75,7 @@ HEAT LEVELS (Crispy 95, Extra Crispy 100 C)
   Real dryer (the developer's): Extra Crispy (100 C) ran with no E code on
   each chamber alone (right about 35 min to 100, then 98.7-101.2 C at the
   spool; left 25 min, then 99.5-101.2 C), on both chambers at once (27 min
-  from cold, then 100 +/- 1-2 C) and for 4 hours on both. Crispy (95 C) has
+  from cold, then 100 +/- 1-2 C) and for 8 hours on both. Crispy (95 C) has
   also run on that dryer, with the heater aimed 5 C cooler.
   Heater limit: the firmware holds each heater at the setting + 30 C (settings
   of 68 C and up; + 20 C below) and stops a chamber with E1 if its heater
@@ -169,7 +169,7 @@ PROTECTIONS STILL ACTIVE
 ------------------------
   - Heater thermistor above 140 C: heater stops (firmware)
   - Heater element's built-in thermal cutoff (hardware; rating not confirmed:
-    it did not trip during 4 hours at 100 C, with the heater held near 130 C)
+    it did not trip during 8 hours at 100 C, with the heater held near 130 C)
   - Under-heat check: error if a chamber stays well below its target
   - Lid-open check: stops a chamber whose temperature stops rising while it is
     more than 5 C below target
@@ -180,7 +180,7 @@ PROTECTIONS STILL ACTIVE
 TESTED ON THE TEST UNIT  /  NOT YET TESTED
 ------------------------------------------
 Tested on the developer's dryer (Windows): 90 and 100 C on both chambers (100 C
-also both at once and for 4 hours), 40-50 C with no E2, the filament presets,
+also both at once and for 8 hours), 40-50 C with no E2, the filament presets,
 per-chamber calibration from 40 to 100 C (results above), on-screen
 calibration (option 2), the Always On timer with both options (entry from both
 ends, a 50 C run, a power cut, Fahrenheit, two jobs at once), the Fahrenheit

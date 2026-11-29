@@ -38,7 +38,7 @@ features Creality doesn't offer.
 
 | Feature | Result |
 | --- | --- |
-| 90 °C, 95 °C and 100 °C | Passed; 100 °C on both chambers at once and for 4 hours |
+| 90 °C, 95 °C and 100 °C | Passed; 100 °C on both chambers at once and for 8 hours |
 | 40 °C minimum, no false E2 | Passed |
 | Per-chamber calibration | Passed: within 1.5 °C from 40 to 100 °C on both chambers |
 | Always On timer | Passed: both ends of the timer, °C and °F, power cut, two jobs at once |
