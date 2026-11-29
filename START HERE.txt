@@ -46,9 +46,12 @@ RULES
   - Count your pins before closing the case. If a rubber foot's adhesive is
     damaged, replace it with 3M 300LSE double-sided tape.
   - The dryer can't be bricked this way. Step 5 always brings it back.
+  - Spools and filament: use the filament maker's drying temperature, not the
+    dryer's maximum. Hot settings can warp plastic spools and soften or fuse
+    filament (KNOWN ISSUES.txt, SPOOLS AND FILAMENT).
 
 WHAT YOU GET
-  Settings 40 to 90 C, curated filament presets (FILAMENT PRESETS.txt), and
+  Settings from 40 C up to your heat level (90, 95 or 100 C), curated filament presets (FILAMENT PRESETS.txt), and
   per-chamber temperature calibration (default values from the test unit;
   measure your own with "CALIBRATION - DMM and K-type method.html" and step 7).
 

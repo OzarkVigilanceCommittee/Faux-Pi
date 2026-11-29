@@ -4,10 +4,11 @@ The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
 
 ## Beta series
 
-- **V8.4(b), 2026-11-27 (current, not released):** fixed the Always On display, which
+- **V8.4(b), 2026-11-27 (current, public beta from 2026-11-29):** fixed the Always On display, which
   blinked the gear and UP icons along with `--:On:--`. Docs refreshed with real-dryer
   results; Crispy and Extra Crispy no longer marked experimental; Extra Crispy logo pack; 100 °C held
-  8 hours on both chambers on the developer's dryer.
+  8 hours on both chambers on the developer's dryer. Public beta docs (2026-11-29): spool
+  and filament warning, heater description corrected, release notes.
 - **V8.3(b), 2026-11-26:** Always On drying timer in both calibration options, with
   Fahrenheit support; step 3 recognizes it. Alpha series closed.
 - **V8.2(b), 2026-11-25:** heat levels named Original Recipe 90 / Crispy 95 /

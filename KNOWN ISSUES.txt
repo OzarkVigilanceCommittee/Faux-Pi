@@ -34,6 +34,23 @@ FIXED
   - Always On: in V8.3(b) the gear (SET) and UP icons blinked along with
     --:On:--. Fixed in V8.4(b); only the time and its colons blink now.
 
+SPOOLS AND FILAMENT
+  - The wrong setting can ruin a spool or the filament on it. The kit lets the
+    dryer run hotter than Creality designed for, and nothing stops you picking
+    a setting too hot for your filament or spool.
+  - Use the filament maker's drying temperature (on the label or its TDS), not
+    the dryer's maximum. Too hot can soften, fuse or discolor filament.
+  - Plastic spools can soften or warp at the hotter settings. Many clear
+    spools are polystyrene, which softens around 90-100 C. For hot runs use
+    cardboard or high-temperature spools, or check the spool maker's limit.
+    Softening gets worse with time at temperature, so long runs (12-48 h) need
+    more margin than short ones.
+  - The air coming off the heater is hotter than the setting. On the
+    developer's dryer a probe in that airflow read about 102 C at a 90 C
+    setting (early test build, during warm-up).
+  - On the first hot run with a new spool, check the spool and filament after
+    the first hour.
+
 HEAT LEVELS ABOVE 90 C
   - Crispy (95 C) and Extra Crispy (100 C) are tested on the developer's
     dryer. Original Recipe (90 C) stays the default. Extra Crispy ran
@@ -42,9 +59,12 @@ HEAT LEVELS ABOVE 90 C
     1-2 C), and an 8-hour hold on both with no case damage; Crispy has run in
     other tests too. Other dryers haven't been tried at these levels yet: use
     a thermocouple in each chamber and stay nearby for the first runs.
-  - E1 (heater over 140 C) is the main risk. The firmware runs each heater at
-    the setting + 30 C, so the margin to E1 is 15 C at 95 and 10 C at 100
-    (20 C at 90). E1 stops that chamber safely; restart to clear.
+  - E1 (heater over 140 C) is the main risk. While a chamber warms up, the
+    firmware aims its heater at the setting + 30 C, so the margin to E1 is
+    15 C at 95 and 10 C at 100 (20 C at 90). Once the chamber is within 4 C of
+    the setting it regulates the chamber air instead, and the heater runs as
+    hot as it needs to (only E1 limits it). E1 stops that chamber safely;
+    restart to clear.
     Report any E code with the setting, side and time into the run.
   - The case is plastic (Creality lists ABS/PA/PC). Watch for warping,
     discoloration or a hot-plastic smell near the heaters and the lid.

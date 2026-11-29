@@ -5,8 +5,12 @@ TEMPERATURE; you can still adjust the temperature and time with the normal
 buttons afterward. The factory firmware's presets store a temperature only, so
 the drying TIME and the humidity target below are for you to set.
 
+A preset is a starting point. If your filament's label or TDS gives a lower
+drying temperature, use that. Plastic spools can warp at hot settings: check
+the spool's limit too (KNOWN ISSUES.txt, SPOOLS AND FILAMENT).
+
 Temperatures are what the chamber air should reach. With calibration
-(step 4, option 1 or 3) the display is close to the real air temperature.
+(step 4, option 1 or 2) the display is close to the real air temperature.
 
  Preset  Factory  Kit    Drying time  Keep / print below
  ------  -------  -----  -----------  ------------------

@@ -52,6 +52,14 @@ V8.4(b) (2026-11-27)  - IN DEVELOPMENT, NOT RELEASED (betas on hold)
     no case damage (was 4 hours). START HERE, KNOWN ISSUES, WHAT THIS KIT
     CHANGES, AI ASSISTANT PROMPT, GUIDE and dev\EMULATION RESULTS updated.
     Firmware unchanged.
+  - Public beta (2026-11-29): the GitHub repo opens for feedback. New spool
+    and filament warning (the wrong setting can warp plastic spools or damage
+    filament; the air off the heater runs hotter than the setting) in KNOWN
+    ISSUES, START HERE, FILAMENT PRESETS, GUIDE, the School Lab guide, TESTER
+    COVER NOTE and AI ASSISTANT PROMPT. Heater description corrected: the
+    setting + 30 C heater aim applies while warming up; near the setting the
+    firmware regulates the chamber air. Cover note: no fixed deadline. FILAMENT
+    PRESETS no longer mentions a step 4 option 3. Firmware unchanged.
 
 V8.3(b) (2026-11-26)  - NOT RELEASED; rolled into V8.4(b). Flashed on the
                         developer's dryer 2026-11-27 (option 2, Extra Crispy).

@@ -120,14 +120,21 @@ TEMPERATURE AND CALIBRATION FACTS (from testing on one unit)
 - Other firmware faults: heater thermistor above 140 C or invalid (E1); sensor fault.
 
 HEAT LEVELS (step 4, beta)
-- Only the setting and menu limits change (tools\setmax.py). The firmware holds
-  each heater at setting + 30 C (settings 68 C and up) and stops a chamber with
-  E1 if its heater passes 140 C, so the margin to E1 is 20 C at 90, 15 at 95,
-  and 10 at 100. In emulation 95 and 100 tripped E1 on the first warm-up; on
+- Only the setting and menu limits change (tools\setmax.py). While a chamber
+  warms up the firmware aims its heater at setting + 30 C (settings 68 C and
+  up; + 20 C below); within 4 C of the setting it regulates the chamber air and
+  the heater runs as hot as needed. It stops a chamber with E1 if its heater
+  passes 140 C, so the warm-up margin to E1 is 20 C at 90, 15 at 95, and 10 at
+  100. In emulation 95 and 100 tripped E1 on the first warm-up; on
   the developer's real dryer 100 held with no E code: each chamber alone, both
   chambers at once, and an 8-hour hold on both.
 - Above 90 C: thermocouple in each chamber, someone nearby, watch for E codes,
   warping or a hot-plastic smell. Step 5 restores factory at any time.
+- Spools and filament: always point people to the filament maker's drying
+  temperature, not the dryer's maximum. Hot settings can warp plastic spools
+  (many clear spools are polystyrene, softening around 90-100 C) and soften or
+  fuse filament; the air off the heater is hotter than the setting (about
+  102 C was measured in that airflow at a 90 C setting).
 
 FILAMENT PRESETS
 - A preset only sets the chamber's starting temperature; the buttons adjust it

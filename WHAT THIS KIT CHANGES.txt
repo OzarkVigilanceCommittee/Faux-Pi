@@ -77,8 +77,10 @@ HEAT LEVELS (Crispy 95, Extra Crispy 100 C)
   spool; left 25 min, then 99.5-101.2 C), on both chambers at once (27 min
   from cold, then 100 +/- 1-2 C) and for 8 hours on both. Crispy (95 C) has
   also run on that dryer, with the heater aimed 5 C cooler.
-  Heater limit: the firmware holds each heater at the setting + 30 C (settings
-  of 68 C and up; + 20 C below) and stops a chamber with E1 if its heater
+  Heater limit: while a chamber warms up, the firmware aims its heater at the
+  setting + 30 C (settings of 68 C and up; + 20 C below; routines at 0x08002FB8
+  and 0x08003124). Within 4 C of the setting it regulates the chamber air
+  instead, and the heater runs as hot as needed. It stops a chamber with E1 if its heater
   thermistor passes 140 C (checks at 0x0800133E / 0x08001388). The margin to E1
   is 20 C at 90, 15 C at 95 and 10 C at 100. In emulation (whose heater warms
   much faster than a real one) 95 and 100 tripped E1 on the first warm-up; the

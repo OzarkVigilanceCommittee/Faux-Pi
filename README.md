@@ -12,9 +12,9 @@ Creality Space Pi X4 Lite filament dryer (model DB-06). The factory firmware sto
 75 °C. Faux Pi raises that to 90 °C, with optional 95 and 100 °C heat levels, and adds
 features Creality doesn't offer.
 
-> **Status: beta (V8.4(b)), not released yet.** Testing on the developer's dryer is
-> complete; the first release candidate is being prepared. Don't share builds from
-> this repo yet.
+> **Status: public beta (V8.4(b)).** Everything below has been tested on one dryer, the
+> developer's. Your dryer is the real test: please
+> [send a test report](https://github.com/OzarkVigilanceCommittee/Faux-Pi/issues/new/choose).
 
 ## What you get
 
@@ -35,6 +35,20 @@ features Creality doesn't offer.
 - **Safety first:** the kit saves your dryer's own factory firmware before changing
   anything (step 5 restores it), checks the factory version by checksum, verifies every
   write and keeps the factory protections (heater stop at 140 °C, sensor and lid checks).
+
+## Protect your spools and filament
+
+The kit lets the dryer run hotter than Creality designed for, and nothing stops you
+picking a setting that's too hot for your filament or spool.
+
+- **Use the filament maker's drying temperature** (label or TDS), not the dryer's
+  maximum. Too hot can soften, fuse or discolor filament.
+- **Plastic spools can soften or warp** at the hotter settings. Many clear spools are
+  polystyrene, which softens around 90–100 °C. For hot or long runs use cardboard or
+  high-temperature spools. Softening gets worse with time, so 12–48 h runs need more margin.
+- **The air coming off the heater is hotter than the setting.** On the developer's dryer
+  a probe in that airflow read about 102 °C at a 90 °C setting.
+- **Check the spool and filament after the first hour** of a new hot run.
 
 ## Tested so far (one dryer: the developer's)
 
