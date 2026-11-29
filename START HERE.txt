@@ -1,4 +1,4 @@
-FAUX PI V8.4(b) BETA (2026-11-27)
+FAUX PI V8.4.1(b) BETA (2026-11-29)
 Creality Space Pi X4 Lite, 90 C mod (95 and 100 C heat levels too)
 =================================================
 BETA SERIES. The alpha series closed at 7.5.8 (2026-11-26); everything it

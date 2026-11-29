@@ -145,13 +145,16 @@ cmd_test() {
   checklist
   probe_check || exit 1
   say " Talking to the dryer's chip..."
-  if ! "$VPY" -m pyocd cmd -W -t gd32f303cb -f 500k -c status; then
+  if ! "$VPY" -I "$ROOT/tools/pyocd_run.py" cmd -W -t gd32f303cb -f 500k -c status; then
     say; say " First try failed. Trying again at a slower speed..."
-    if ! "$VPY" -m pyocd cmd -W -t gd32f303cb -f 200k -c status; then
+    if ! "$VPY" -I "$ROOT/tools/pyocd_run.py" cmd -W -t gd32f303cb -f 200k -c status; then
       say; line
       bad "  [X] The ST-Link works, but it can't reach the dryer's chip."
       say "  Usually a wire problem: press/wiggle the pins, check SWDIO and SWCLK"
-      say "  aren't swapped, and that 3.3V goes to the SQUARE hole (VCC)."
+      say "  aren't swapped, that 3.3V goes to the SQUARE hole (VCC), and GND is connected."
+      say "  With a multimeter: about 3.3 V between VCC and GND on the board while the"
+      say "  ST-Link is plugged in (0 V = the board has no power). Also try a USB port"
+      say "  on the computer itself (not a hub) or other jumper wires."
       line; exit 1
     fi
   fi

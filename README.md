@@ -12,7 +12,7 @@ Creality Space Pi X4 Lite filament dryer (model DB-06). The factory firmware sto
 75 °C. Faux Pi raises that to 90 °C, with optional 95 and 100 °C heat levels, and adds
 features Creality doesn't offer.
 
-> **Status: public beta (V8.4(b)).** Everything below has been tested on one dryer, the
+> **Status: public beta (V8.4.1(b)).** Everything below has been tested on one dryer, the
 > developer's. Your dryer is the real test: please
 > [send a test report](https://github.com/OzarkVigilanceCommittee/Faux-Pi/issues/new/choose).
 
@@ -68,7 +68,7 @@ Full details: [KNOWN ISSUES.txt](KNOWN%20ISSUES.txt) and
 
 ## Getting started
 
-1. Download the kit zip (FauxPi-V8.4b.zip) from the **Releases** page (it includes the USB driver tool).
+1. Download the kit zip (FauxPi-V8.4.1b.zip) from the **Releases** page (it includes the USB driver tool).
 2. Read **START HERE.txt**, then **GUIDE.html**.
 3. Double-click the numbered scripts in order on Windows (Linux: `bash fauxpi.sh`).
    Only move on when a step ends with **[OK]**.

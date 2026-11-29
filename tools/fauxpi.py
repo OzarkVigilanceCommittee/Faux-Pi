@@ -49,7 +49,9 @@ def sha256(data):
 
 def pyocd(*args):
     """Run pyOCD from this Python install; return its exit code."""
-    cmd = [sys.executable, "-m", "pyocd", *args]
+    # pyocd_run.py = `python -m pyocd` minus a harmless SVD-loader traceback.
+    runner = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pyocd_run.py")
+    cmd = [sys.executable, "-I", runner, *args]
     say("  > pyocd " + " ".join(args))
     proc = subprocess.run(cmd)
     return proc.returncode
@@ -202,6 +204,10 @@ def cmd_selftest(_args):
     import check_backup  # noqa: F401,E402
     import percal  # noqa: F401,E402
     import pyocd as _p  # noqa: E402
+    runner = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pyocd_run.py")
+    rc = subprocess.run([sys.executable, "-I", runner, "--version"],
+                        stdout=subprocess.DEVNULL).returncode
+    assert rc == 0, "tools/pyocd_run.py didn't start pyOCD"
     say(f"  [OK] Self-test passed (pyOCD {_p.__version__}).", GREEN)
     return 0
 

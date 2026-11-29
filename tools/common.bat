@@ -13,7 +13,7 @@ set "CHECKPY=%ROOT%tools\check_backup.py"
 set "BACKUPS=%ROOT%backups"
 rem Each board's files live in backups\<board id>\ - tools\identify.bat sets
 rem MYBACKUP, MYMOD, MYMODPC, MYMODOS, STATUSFILE and FLASHLOG for the connected board.
-set "KITVER=V8.4(b) (2026-11-27)"
+set "KITVER=V8.4.1(b) (2026-11-29)"
 if not "%ROOT: =%"=="%ROOT%" goto :spaces
 if not exist "%ROOT%tmp" mkdir "%ROOT%tmp"
 if not exist "%BACKUPS%" mkdir "%BACKUPS%"

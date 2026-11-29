@@ -10,7 +10,23 @@ moves to release-candidate (RC) status once testing is done.
 
 BETA SERIES
 
-V8.4(b) (2026-11-27)  - IN DEVELOPMENT, NOT RELEASED (betas on hold)
+V8.4.1(b) (2026-11-29)  - PUBLIC BETA (FauxPi-V8.4.1b.zip, GitHub release
+                          v8.4.1-beta)
+  - Step 2 and the flasher no longer print the long
+    "xml.etree.ElementTree.ParseError ... load-svd" tracebacks. They came from
+    pyOCD loading the register description (SVD) in GigaDevice's GD32F30x
+    chip pack, whose first line is malformed; flashing never needed it. New
+    tools\pyocd_run.py runs pyOCD exactly as before but hides that one
+    background error; every other message, and pyOCD's exit codes, are
+    unchanged. Reported by the first Linux tester.
+  - "Can't reach the dryer's chip" now also says to check GND, to measure
+    about 3.3 V between VCC and GND, and to try a USB port on the computer
+    itself and other jumper wires (2 - Test Connection.bat, fauxpi.sh, GUIDE,
+    School Lab guide, new CONNECTING section in KNOWN ISSUES).
+  - Firmware, heat levels and steps unchanged from V8.4(b).
+
+V8.4(b) (2026-11-27)  - PUBLIC BETA from 2026-11-29 (GitHub release
+                       v8.4-beta); superseded by V8.4.1(b)
   - Fixed: during Always On the SET (gear) and UP key icons blinked along with
     --:On:--. The timer display read the icon half of the time area one byte
     late (0x2000049F instead of 0x2000049E), so it switched those two icons

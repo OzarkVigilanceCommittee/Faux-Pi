@@ -20,14 +20,14 @@ call "%~dp0tools\common.bat" || goto :fail
 call "%~dp0tools\probe_check.bat" || goto :fail
 
 echo  Talking to the dryer's chip...
-"%VPY%" -m pyocd cmd -W -t gd32f303cb -f 500k -c status
+"%VPY%" -I "%ROOT%tools\pyocd_run.py" cmd -W -t gd32f303cb -f 500k -c status
 if errorlevel 1 goto :retry
 goto :ok
 
 :retry
 echo.
 echo  First try failed. Trying again at a slower speed...
-"%VPY%" -m pyocd cmd -W -t gd32f303cb -f 200k -c status
+"%VPY%" -I "%ROOT%tools\pyocd_run.py" cmd -W -t gd32f303cb -f 200k -c status
 if errorlevel 1 goto :nochip
 goto :ok
 
@@ -50,7 +50,10 @@ echo   [X] The ST-Link works, but it can't reach the dryer's chip.
 echo   Usually a wire problem. Check:
 echo     - Each pin is actually touching metal inside its hole (wiggle/press)
 echo     - SWDIO and SWCLK aren't swapped
-echo     - The 3.3V wire goes to the SQUARE hole (VCC)
+echo     - The 3.3V wire goes to the SQUARE hole (VCC), and GND is connected
+echo     - With a multimeter: about 3.3 V between VCC and GND on the board
+echo       while the ST-Link is plugged in (0 V = the board has no power)
+echo     - Try a USB port on the laptop itself (not a hub) or other jumper wires
 echo   Then run this again. Still failing? Send a screenshot to whoever gave you this kit.
 echo  =====================================================================
 echo.

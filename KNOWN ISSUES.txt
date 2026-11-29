@@ -85,3 +85,16 @@ ON-SCREEN CALIBRATION AND ALWAYS ON
     Fahrenheit, the 90 C limit and two chambers on different jobs. An Always
     On run heats until you stop it: check on it as you would any long drying
     run.
+
+CONNECTING (STEP 2 AND LATER)
+  - "STLink error ... Get IDCODE error" / "can't reach the dryer's chip": the
+    ST-Link works but the chip isn't answering. Almost always wiring: re-seat
+    the pins, check SWDIO and SWCLK aren't swapped, 3.3V on the SQUARE pad
+    (VCC) and GND connected. With a multimeter you should see about 3.3 V
+    between VCC and GND on the board while the ST-Link is plugged in. Also try
+    a USB port on the computer itself (not a hub) and other jumper wires.
+  - Before V8.4.1, pyOCD could print long
+    "xml.etree.ElementTree.ParseError ... load-svd" tracebacks while
+    connecting. They were harmless (a malformed register-description file in
+    GigaDevice's chip pack, not needed for flashing) and the kit now hides
+    them. Any other error still shows.

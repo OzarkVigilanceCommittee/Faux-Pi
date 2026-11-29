@@ -4,7 +4,10 @@ The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
 
 ## Beta series
 
-- **V8.4(b), 2026-11-27 (current, public beta from 2026-11-29):** fixed the Always On display, which
+- **V8.4.1(b), 2026-11-29 (current, public beta):** hides a harmless pyOCD SVD
+  `ParseError` traceback when connecting (first Linux tester report); better advice when
+  the chip doesn't answer (GND, 3.3 V check, USB port, wires). Firmware unchanged.
+- **V8.4(b), 2026-11-27 (public beta from 2026-11-29):** fixed the Always On display, which
   blinked the gear and UP icons along with `--:On:--`. Docs refreshed with real-dryer
   results; Crispy and Extra Crispy no longer marked experimental; Extra Crispy logo pack; 100 °C held
   8 hours on both chambers on the developer's dryer. Public beta docs (2026-11-29): spool
