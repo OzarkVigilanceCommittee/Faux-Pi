@@ -181,12 +181,12 @@ TESTED ON THE TEST UNIT  /  NOT YET TESTED
 ------------------------------------------
 Tested on the developer's dryer (Windows): 90 and 100 C on both chambers (100 C
 also both at once and for 4 hours), 40-50 C with no E2, the filament presets,
-per-chamber calibration from 40 to 100 C (results above), the Always On timer
-with option 1 (entry from both ends, a 50 C run, a power cut), and steps 1-7
-including restore and the test report.
-Not yet tested on a real dryer: on-screen calibration (option 2), Always On on
-the option 2 build and in Fahrenheit, the Fahrenheit menu limits, the Linux
-script, and other dryers. Please report what you find (step 6).
+per-chamber calibration from 40 to 100 C (results above), on-screen
+calibration (option 2), the Always On timer with both options (entry from both
+ends, a 50 C run, a power cut, Fahrenheit, two jobs at once), the Fahrenheit
+menu limit, and steps 1-7 including restore and the test report.
+Not yet tested on a real dryer: the Linux script, and other dryers. Please
+report what you find (step 6).
 
 
 SAFETY NET

@@ -1,7 +1,7 @@
 ON-SCREEN CALIBRATION - Faux Pi V8.4(b) beta, school lab edition
 =================================================================
-BETA: tested in a computer simulation of the dryer so far (results at the end
-of this file). The first test on a real dryer is still to come.
+BETA: tested on a real dryer (the developer's) and in a computer simulation
+of the dryer (results at the end of this file).
 
 WHAT IT IS
   The dryer's temperature sensors aren't perfect: each chamber can read a few

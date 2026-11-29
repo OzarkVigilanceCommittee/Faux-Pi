@@ -11,8 +11,8 @@ Both options also add the ALWAYS ON drying timer (see "ALWAYS ON TIMER.txt").
 The single shared calibration offset is gone: calibration is per-chamber
 (option 1) or on-screen. On the developer's dryer so far: 100 C on both
 chambers at once and for 4 hours, per-chamber calibration within 1.5 C from
-40 to 100 C, and the Always On timer with option 1. On-screen calibration is
-tested in emulation only.
+40 to 100 C, on-screen calibration, and the Always On timer with both options,
+in C and F.
 Read GUIDE.html first, then "ON-SCREEN CALIBRATION.txt".
 Step-by-step version for students and first-timers: folder SCHOOL LAB EDITION.
 

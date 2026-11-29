@@ -40,6 +40,9 @@ V8.4(b) (2026-11-27)  - IN DEVELOPMENT, NOT RELEASED (betas on hold)
     a page is opened straight from the zip. On-screen calibration docs say it
     works with all three heat levels. Kit zip renamed without brackets
     (FauxPi-V8.4b.zip) so GitHub keeps the name.
+  - Release-candidate testing finished on the developer's dryer (2026-11-28):
+    on-screen calibration and Always On on the option 2 build pass; docs no
+    longer call them emulation-only.
 
 V8.3(b) (2026-11-26)  - NOT RELEASED; rolled into V8.4(b). Flashed on the
                         developer's dryer 2026-11-27 (option 2, Extra Crispy).

@@ -37,8 +37,10 @@ TESTED SO FAR
     the left ran a temperature sweep): Always On reached from above 48 h and
     from below 0 h; held 50 C within tolerance; after a power cut the chamber
     stayed off and the timer showed 48 h.
-  - Not yet on a real dryer: option 2 (on-screen build), Fahrenheit mode, and
-    check 4 below (raising the setting past 90 C drops Always On).
+  - Developer's dryer, 2026-11-28: the key icons stay lit during the blink,
+    raising the setting past 90 C drops Always On (check 4), Fahrenheit mode,
+    a timed run on one chamber ending while the other stays in Always On, and
+    the option 2 (on-screen) build.
 
 FIRST CHECKS ON A REAL DRYER
   1. Step 4 (option 1 or 2), Original Recipe. Set a chamber to 50 C.

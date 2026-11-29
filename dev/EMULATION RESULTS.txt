@@ -22,7 +22,8 @@ PASS  press_reliability                24/24 adjustment taps and 8/8 enter-leave
 PASS  closed_loop                      set 60 C: air averaged 62.2 C before, 60.4 C after a 2-step on-screen calibration
 PASS  fuzz                             8 min random input: 11 samples in cal mode, 65 flash saves, no faults
 
-18 of 18 passed. On-screen calibration has not been run on a real dryer yet.
+18 of 18 passed. Real dryer, 2026-11-28: on-screen calibration on a chamber and
+its points kept through a power cut, as expected.
 
 
 ALWAYS ON DRYING TIMER (test_alwayson.py), 2026-11-27, V8.4

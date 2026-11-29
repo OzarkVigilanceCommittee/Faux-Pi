@@ -68,7 +68,7 @@ THE STEPS (double-click in order; each ends with [OK], [X] or [STOP])
   4 - Flash Mod          only runs after a good step 3 for THIS board;
                              asks the calibration type:
                                1 = per-chamber (Enter, default)
-                               2 = on-screen (beta, emulation-tested only):
+                               2 = on-screen (beta):
                                    see ON-SCREEN CALIBRATION below
                              then the heat level (maximum temperature):
                                1 = Original Recipe  90 C  tested (Enter)
@@ -144,7 +144,7 @@ ALWAYS ON DRYING TIMER (beta, both step 4 options)
 - Kept in RAM only: after a power cut the timer shows 48 h and drying does
   not restart. Each chamber has its own. Details: ALWAYS ON TIMER.txt.
 - Checked on the developer's dryer with option 1: entry from both ends of the
-  timer, a 50 C run, and a power cut. Option 2 and Fahrenheit: emulation only.
+  timer, a 50 C run, a power cut, Fahrenheit, two jobs at once; option 2 too.
 
 ON-SCREEN CALIBRATION (step 4 option 2, beta)
 - From the normal screen (no menu open): hold UP+DOWN ~1.5 s until "CAL" blinks,
@@ -157,7 +157,8 @@ ON-SCREEN CALIBRATION (step 4 option 2, beta)
   correction limited to -8..+15 C. Stored in flash page 0x0801F000 (CRC32);
   re-flashing option 2 keeps them; step 5 removes them.
 - Works with all three heat levels (90, 95 or 100 C), like option 1.
-- Not yet tested on a real dryer. If anything looks wrong, flash option 1.
+- Tested on the developer's dryer (2026-11-28). If anything looks wrong,
+  clear the chamber's points, or flash option 1.
 
 COMMON PROBLEMS
 - "Can't see the ST-Link" / "No available debug probes": try another USB port;

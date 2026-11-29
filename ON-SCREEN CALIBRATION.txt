@@ -1,7 +1,8 @@
 ON-SCREEN CALIBRATION - Faux Pi V8.4(b) beta (2026-11-27)
 ==============================================================
-BETA. Tested in emulation only so far (see the end of this file); the first
-real-dryer test is still to come.
+BETA. Tested on the developer's dryer (V8.4(b), Extra Crispy, 2026-11-28):
+calibrating a chamber on screen and keeping the points through a power cut.
+Emulation tests are listed at the end of this file.
 
 Step-by-step version for students and first-timers: SCHOOL LAB EDITION folder.
 
