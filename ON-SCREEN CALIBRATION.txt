@@ -5,13 +5,15 @@ real-dryer test is still to come.
 
 Step-by-step version for students and first-timers: SCHOOL LAB EDITION folder.
 
-One flash gives the heat level you pick in step 4 (Enter = Original Recipe,
-90 C) and lets you calibrate each chamber on the dryer itself,
-at as many temperatures as you like. No laptop needed after the flash.
+Works with every heat level: Original Recipe 90 C, Crispy 95 C or Extra
+Crispy 100 C, whichever you pick in step 4. One flash gives that level and
+lets you calibrate each chamber on the dryer itself, at as many temperatures
+as you like. No laptop needed after the flash.
 
 FLASH IT
   Steps 1-3 as usual, then step 4 and choose  2 = ON-SCREEN calibration,
-  then a heat level (Enter = Original Recipe, 90 C).
+  then any heat level: 1 Original Recipe 90 C (Enter), 2 Crispy 95 C or
+  3 Extra Crispy 100 C.
   Each chamber starts from the per-chamber values in
   tools\per_chamber_calibration.txt (same as option 1). Fine-tune on the dryer.
 
@@ -28,7 +30,7 @@ CALIBRATE A CHAMBER
   6. Press SET, or don't touch anything for 15 seconds. The point is saved and
      the dryer goes back to normal.
   Repeat at other temperatures (at least 3 C apart), for example 45, 60, 75
-  and 90 C. Between points the correction is blended; above the highest and
+  and 90 C, plus 95 or 100 C if you flashed Crispy or Extra Crispy. Between points the correction is blended; above the highest and
   below the lowest point, the nearest point's correction is used.
 
 OTHER CONTROLS

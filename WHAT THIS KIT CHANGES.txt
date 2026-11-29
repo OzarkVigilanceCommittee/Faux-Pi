@@ -141,7 +141,8 @@ ON-SCREEN CALIBRATION (step 4 option 2, beta)
   at 0x08007000 (constants 0x08007800, RAM 0x20001800): sensor conversion
   (0x00924), start-up (0x04608), the 100 ms key/menu tick (0x04752) and the LCD
   frame send (0x02218). Saved points live in flash page 0x0801F000. Full
-  description and controls: ON-SCREEN CALIBRATION.txt.
+  description and controls: ON-SCREEN CALIBRATION.txt. Works with all three
+  heat levels, like option 1: step 4 sets the maximum after adding the patch.
   A fifth hook at the drying-time adjust routine (0x05504, factory
   push.w -> b.w) adds the Always On timer; the code grows to about 1.9 KB. The
   factory keeps each chamber's remaining time in seconds (0x20000540 left,

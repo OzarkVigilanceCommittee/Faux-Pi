@@ -24,7 +24,9 @@ THE BUTTONS
 
 FLASH IT (once)
   Do steps 1-3 as usual, then step 4 and type 2 for ON-SCREEN calibration.
-  At the heat level question press Enter for Original Recipe (90 C).
+  At the heat level question press Enter for Original Recipe (90 C), the
+  level for a school lab. (On-screen calibration works the same with Crispy
+  95 C and Extra Crispy 100 C; those run hotter and aren't for a school lab.)
   Each chamber starts with the correction from
   tools\per_chamber_calibration.txt (the same as option 1).
 

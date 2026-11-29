@@ -35,6 +35,11 @@ V8.4(b) (2026-11-27)  - IN DEVELOPMENT, NOT RELEASED (betas on hold)
   - New Extra Crispy logo pack in branding: every dial reads to 100 C,
     bright red 75-90, deep red 90-100, needle at 100; favicon knob points to
     100. See branding\README.txt.
+  - Photos and logo are now built into GUIDE.html, the calibration guide, the
+    tester cover note and the School Lab Edition pages, so they show even when
+    a page is opened straight from the zip. On-screen calibration docs say it
+    works with all three heat levels. Kit zip renamed without brackets
+    (FauxPi-V8.4b.zip) so GitHub keeps the name.
 
 V8.3(b) (2026-11-26)  - NOT RELEASED; rolled into V8.4(b). Flashed on the
                         developer's dryer 2026-11-27 (option 2, Extra Crispy).

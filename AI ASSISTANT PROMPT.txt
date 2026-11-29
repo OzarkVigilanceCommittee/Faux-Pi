@@ -156,6 +156,7 @@ ON-SCREEN CALIBRATION (step 4 option 2, beta)
 - Up to 12 points per chamber, at least 2.5 C apart, blended linearly; each
   correction limited to -8..+15 C. Stored in flash page 0x0801F000 (CRC32);
   re-flashing option 2 keeps them; step 5 removes them.
+- Works with all three heat levels (90, 95 or 100 C), like option 1.
 - Not yet tested on a real dryer. If anything looks wrong, flash option 1.
 
 COMMON PROBLEMS
