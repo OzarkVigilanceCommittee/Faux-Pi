@@ -20,8 +20,9 @@ features Creality doesn't offer.
 
 - **Pick your heat level when you flash:** Original Recipe 90 °C (default), Crispy 95 °C
   or Extra Crispy 100 °C.
-- **40 °C minimum** (factory 45), with the heater-fault check retuned so low settings
-  don't trip a false E2.
+- **40 °C warm hold** (factory minimum 45): a gentler hold temperature for printing
+  straight from a warm chamber, so dried filament doesn't pick moisture back up. The
+  heater-fault check is retuned so low settings don't trip a false E2.
 - **Per-chamber calibration:** each chamber gets its own sensor correction. Measure your
   own dryer with a thermocouple and step 7 works out the numbers.
 - **On-screen calibration** (step 4, option 2): correct each chamber's reading with the
