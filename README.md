@@ -64,6 +64,14 @@ thermocouple meter is optional, for calibration. First-timers and classrooms: se
 **Unplug the dryer from the wall whenever the case is open or the ST-Link is attached,
 and never connect the ST-Link's 5V pin.**
 
+## Reporting results
+
+Tested Faux Pi on your dryer? Run step 6, then open
+[New issue › Test report](https://github.com/OzarkVigilanceCommittee/Faux-Pi/issues/new/choose)
+and drag in `TEST REPORT.txt` plus any photos or clips. Something went wrong? Use
+**New issue › Problem**. Never attach anything from your `backups` folder: that is your
+dryer's own firmware.
+
 ## What's in this repo
 
 | Path | What it is |

@@ -1,0 +1,37 @@
+name: Problem
+description: A step failed, an error code appeared, or something looks wrong
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Kit version
+      description: First line of VERSION.txt, for example V8.4(b)
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Which step, and what it said. A screenshot of any [X] or STOP message is best.
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error code on the dryer
+      description: The code (E1, E2...), which chamber, the temperature shown, and how long into the run.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Computer used
+      options:
+        - Windows
+        - Linux
+  - type: checkboxes
+    id: backups
+    attributes:
+      label: Before you submit
+      options:
+        - label: I have NOT attached anything from the backups folder (that is my dryer's own firmware).
+          required: true

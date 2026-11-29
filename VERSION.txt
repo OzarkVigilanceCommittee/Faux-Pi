@@ -43,6 +43,10 @@ V8.4(b) (2026-11-27)  - IN DEVELOPMENT, NOT RELEASED (betas on hold)
   - Release-candidate testing finished on the developer's dryer (2026-11-28):
     on-screen calibration and Always On on the option 2 build pass; docs no
     longer call them emulation-only.
+  - Test reports: testers can post TEST REPORT.txt on the Faux Pi GitHub page
+    (Issues > New issue > Test report, a guided form). GUIDE.html, the School
+    Lab guide and the tester cover note say how; no-account testers send it
+    back the way they received the kit.
 
 V8.3(b) (2026-11-26)  - NOT RELEASED; rolled into V8.4(b). Flashed on the
                         developer's dryer 2026-11-27 (option 2, Extra Crispy).

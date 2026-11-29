@@ -2,8 +2,8 @@
 
 Thanks for helping test Faux Pi.
 
-- **Test results:** run step 6 and attach `TEST REPORT.txt` to an issue using the
-  *Test report* template. Never attach anything from your `backups` folder: that is your
+- **Test results:** run step 6 and open **New issue › Test report** and drag in
+  `TEST REPORT.txt`; the form asks for your kit version, heat level and calibration option. Never attach anything from your `backups` folder: that is your
   dryer's own firmware.
 - **Problems:** open an issue with the *Problem* template. Include the step, the
   `[X]` or `STOP` message (a screenshot is best), any error code (E1, E2...), which
