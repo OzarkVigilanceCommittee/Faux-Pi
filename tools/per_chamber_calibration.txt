@@ -1,0 +1,11 @@
+# Per-chamber temperature calibration
+# Fitted 2026-11-22 08:03 from calibration_points.csv:
+#   left : real = 1.1037 x S -3.78  (11 points, worst fit error 1.7 C)
+#   right: real = 1.1148 x S -4.51  (12 points, worst fit error 0.9 C)
+# displayed = scale x (factory reading + 50) - offset
+# Previous values saved as per_chamber_calibration.previous.txt
+
+left_scale   = 1.10370
+left_offset  = 58.96031
+right_scale  = 1.11483
+right_offset = 60.24714

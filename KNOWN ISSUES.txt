@@ -1,0 +1,66 @@
+KNOWN ISSUES
+============
+Things we know about, or haven't been able to test yet. If you run into one
+of these, or anything else, put it in your test report.
+
+TESTING SO FAR
+  - Tested on one dryer only (Windows, board Dryer_Pro_V14). Other boards or
+    production runs may behave differently.
+  - The Windows scripts were last run on hardware on 2026-11-27, with V8.3(b)
+    and V8.4(b): steps 1-7 all ran, including restore (step 5) and the test
+    report (step 6).
+  - Linux (fauxpi.sh) has been tested without a dryer only. Linux testers:
+    please screenshot every step.
+  - 40 C settings and the filament presets have been checked on the
+    developer's dryer only.
+
+TEMPERATURE
+  - Report any E2, whatever the calibration. (The beta no longer offers a
+    single offset; at +11 one caused E2 on the test unit's right chamber.)
+  - While heating, the display leans toward the setting: it shows only part
+    of the gap between the chamber and the target. This is how the stock
+    firmware works. Judge the real temperature with a thermocouple, not the
+    display, during warm-up.
+  - The default per-chamber values come from the test unit, where they read
+    within 1.5 C of the setting from 40 to 100 C on both chambers
+    (2026-11-27/28). Your dryer may need its own (CALIBRATION - DMM and
+    K-type method.html, then step 7).
+
+FIXED
+  - Step 6 (test report) stopped with "Setup hasn't been run yet" in a fresh
+    folder, and failed when no dryer had been backed up. Since 7.5.4 alpha /
+    V8.0.6(b) it always writes a report: a short one if setup or the backup
+    hasn't happened.
+  - Always On: in V8.3(b) the gear (SET) and UP icons blinked along with
+    --:On:--. Fixed in V8.4(b); only the time and its colons blink now.
+
+HEAT LEVELS ABOVE 90 C
+  - Crispy (95 C) and Extra Crispy (100 C) are tested on the developer's
+    dryer. Original Recipe (90 C) stays the default. Extra Crispy ran
+    with no E code: each chamber alone (98.7-101.2 C at the spool), both
+    chambers at once (100 C on both displays 27 min from cold, then 100 +/-
+    1-2 C), and a 4-hour hold on both with no case damage; Crispy has run in
+    other tests too. Other dryers haven't been tried at these levels yet: use
+    a thermocouple in each chamber and stay nearby for the first runs.
+  - E1 (heater over 140 C) is the main risk. The firmware runs each heater at
+    the setting + 30 C, so the margin to E1 is 15 C at 95 and 10 C at 100
+    (20 C at 90). E1 stops that chamber safely; restart to clear.
+    Report any E code with the setting, side and time into the run.
+  - The case is plastic (Creality lists ABS/PA/PC). Watch for warping,
+    discoloration or a hot-plastic smell near the heaters and the lid.
+  - One tester has run 115 C for hundreds of hours on a different mod (the
+    original, with its own tables). That's encouraging, but it isn't this kit.
+  - The sensors (AHT30) are rated to 120 C, but read less accurately when hot:
+    about +/-1 C typical near 100 C before calibration.
+  - In F mode the menu stops 5 C below the chosen maximum.
+
+ON-SCREEN CALIBRATION AND ALWAYS ON
+  - On-screen calibration (step 4, option 2) has been tested in emulation
+    only (18 of 18 tests passed), not on a real dryer yet. Don't use it
+    unless we've asked you to test it.
+  - The Always On drying timer (both step 4 options) passed its emulation
+    tests, and with option 1 on the developer's dryer: entry from both ends of
+    the timer, a 50 C run, and a power cut (the chamber stays off and the
+    timer shows 48 h). The option 2 build and Fahrenheit mode are tested in
+    emulation only. An Always On run heats until you stop it: check on it as
+    you would any long drying run.

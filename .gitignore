@@ -1,0 +1,17 @@
+# Made on your PC by the kit - never commit (your dryer's own firmware and data)
+backups/
+tmp/
+.venv/
+TEST REPORT.txt
+tools/per_chamber_calibration.previous.txt
+tools/calibration_points.before-*.csv
+dev/results.json
+# Firmware images of any kind
+*.bin
+*.hex
+# Python and editor clutter
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,40 @@
+# Thermocouple calibration points - one line per reading.
+# chamber   : L or R
+# display   : temperature the dryer's display showed once settled
+# flashed   : the calibration that was on the dryer when you measured:
+#             a number (the offset you chose in step 4, e.g. 7 or 9), or PC if the
+#             per-chamber calibration was on (uses the values currently in
+#             per_chamber_calibration.txt, so measure BEFORE changing that file)
+# measured  : your thermocouple reading of the chamber air, corrected with the
+#             ice-bath probe check
+# Full method: "CALIBRATION - DMM and K-type method.html" in the kit folder.
+# Put the thermocouple through the filament feed hole, tip at the spool: open air,
+# middle of the chamber, halfway hub-to-edge at 12 o'clock; wait until steady. Settings 40, 50, 60, 70, 80, 90 C
+# per chamber is ideal (at least 3, spread over 20 C or more; skip 40 if it gives E2).
+# Example lines below: the test unit, probe at the spool, two nights (2026-11-21 and
+# 2026-11-22). Display readings are converted to factory readings (flashed 0).
+# Delete them and add your own.
+chamber,display,flashed,measured
+L,47.68,0,48
+L,57.75,0,60
+L,67.82,0,70.0
+L,77.89,0,80.9
+L,87.96,0,91.6
+L,44.44,0,45.7
+L,53.75,0,56.1
+L,63.07,0,66.0
+L,72.39,0,77.2
+L,81.70,0,87.5
+L,86.36,0,93.1
+R,42.75,0,43.3
+R,51.68,0,53.3
+R,60.61,0,63.3
+R,69.55,0,72.9
+R,78.48,0,83.4
+R,82.95,0,88.9
+R,44.38,0,45.5
+R,53.24,0,54.3
+R,62.10,0,64.1
+R,70.97,0,74.1
+R,79.83,0,83.8
+R,84.27,0,89.5

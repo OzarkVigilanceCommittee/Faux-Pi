@@ -1,0 +1,27 @@
+NOTICE - Faux Pi
+==============================
+Faux Pi
+Copyright (c) 2026 OzarkVigilanceCommittee
+
+Code (scripts, tools\, dev\*.py): MIT license - LICENSE.txt.
+Documents and photos: CC BY 4.0 - LICENSE-DOCS.txt.
+Third-party components (third_party\): their own licenses - see
+THIRD-PARTY NOTICES.txt.
+
+CREDIT
+  If you reuse or adapt this kit, in a product, a service, a video or a
+  write-up, please credit it as:
+    "Faux Pi by OzarkVigilanceCommittee"
+  The MIT license requires the copyright notice to stay with the code, and
+  CC BY 4.0 requires credit for the documents and photos. This request
+  asks for the same credit wherever you show or sell your work.
+
+THE NAME
+  "Faux Pi" and "OzarkVigilanceCommittee" identify this project
+  and its author. Neither license gives permission to use them. You're welcome
+  to say your work is "based on Faux Pi by
+  OzarkVigilanceCommittee". Please don't call a changed or commercial version
+  "Faux Pi", or suggest that OzarkVigilanceCommittee made,
+  checked or endorses it, without permission.
+
+Not affiliated with or endorsed by Creality.

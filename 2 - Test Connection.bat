@@ -1,0 +1,63 @@
+@echo off
+rem Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
+setlocal
+title Faux Pi - Step 2: Test connection
+cd /d "%~dp0"
+echo.
+echo  =====================================================================
+echo   Faux Pi by OzarkVigilanceCommittee
+echo   STEP 2 - TEST THE CONNECTION   (only looks, changes nothing)
+echo  =====================================================================
+echo.
+echo   Before you press a key, check:
+echo     [ ] Dryer power cord is UNPLUGGED from the wall
+echo     [ ] ST-Link is plugged into the laptop
+echo     [ ] 4 wires:  SWDIO-DIO   SWCLK-CLK   GND-GND   3.3V-VCC (square hole)
+echo     [ ] Nothing on RST, nothing on 5V
+echo.
+pause
+call "%~dp0tools\common.bat" || goto :fail
+call "%~dp0tools\probe_check.bat" || goto :fail
+
+echo  Talking to the dryer's chip...
+"%VPY%" -m pyocd cmd -W -t gd32f303cb -f 500k -c status
+if errorlevel 1 goto :retry
+goto :ok
+
+:retry
+echo.
+echo  First try failed. Trying again at a slower speed...
+"%VPY%" -m pyocd cmd -W -t gd32f303cb -f 200k -c status
+if errorlevel 1 goto :nochip
+goto :ok
+
+:ok
+"%VPY%" -I "%FLASHER%" uid "%TEMP%\board_id.bin" >nul 2>&1
+"%VPY%" -I "%ROOT%tools\board.py" show "%TEMP%\board_id.bin" "%BACKUPS%"
+echo.
+echo  =====================================================================
+echo   [OK] CONNECTED. The laptop can talk to the dryer's chip.
+echo   Next: run "3 - Backup Factory Firmware.bat"
+echo  =====================================================================
+echo.
+pause
+exit /b 0
+
+:nochip
+echo.
+echo  =====================================================================
+echo   [X] The ST-Link works, but it can't reach the dryer's chip.
+echo   Usually a wire problem. Check:
+echo     - Each pin is actually touching metal inside its hole (wiggle/press)
+echo     - SWDIO and SWCLK aren't swapped
+echo     - The 3.3V wire goes to the SQUARE hole (VCC)
+echo   Then run this again. Still failing? Send a screenshot to whoever gave you this kit.
+echo  =====================================================================
+echo.
+pause
+exit /b 1
+
+:fail
+echo.
+pause
+exit /b 1

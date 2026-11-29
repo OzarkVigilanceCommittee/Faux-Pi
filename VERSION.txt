@@ -1,0 +1,228 @@
+FAUX PI - VERSION HISTORY
+=======================================
+The alpha series (n.n alpha) closed at 7.5.8 on 2026-11-26. The beta series
+continues its number line (the first beta was V8.0(b), after alpha 7.5) and
+moves to release-candidate (RC) status once testing is done.
+  V8.x(b)    firmware, calibration behavior, new features or steps change
+  V8.x.y(b)  instructions, wording, packaging or messages only; what goes
+             onto the dryer and the steps stay the same
+  V9.0(b)    a major step (for example other dryer models)
+
+BETA SERIES
+
+V8.4(b) (2026-11-27)  - IN DEVELOPMENT, NOT RELEASED (betas on hold)
+  - Fixed: during Always On the SET (gear) and UP key icons blinked along with
+    --:On:--. The timer display read the icon half of the time area one byte
+    late (0x2000049F instead of 0x2000049E), so it switched those two icons
+    with the blink and dropped a few other segments. Now only the time digits
+    and the two colons blink; every icon stays as the factory shows it. Seen
+    on the developer's dryer (video, 2026-11-27); found in emulation once
+    known. Both step 4 options.
+  - Step 3 still recognizes and removes the V8.3 Always On builds.
+  - New emulation test: t_icons_steady in dev\test_alwayson.py (fails on the
+    V8.3 code, passes now).
+  - Docs refreshed 2026-11-28 with real-dryer results: 100 C on both chambers
+    and the 4-hour hold, per-chamber calibration 40-100 C on both chambers,
+    Always On with option 1 (entry, a 50 C run, a power cut). Stale "not
+    tested yet" notes removed (START HERE, KNOWN ISSUES, WHAT THIS KIT CHANGES,
+    ALWAYS ON TIMER, AI ASSISTANT PROMPT, GUIDE, TESTER COVER NOTE,
+    dev\EMULATION RESULTS). The step 4 warning for Crispy and Extra Crispy now
+    says they have passed on the developer's dryer only. Firmware unchanged.
+  - Crispy and Extra Crispy are no longer labelled experimental: both have
+    run on the developer's dryer. The step 4 menu marks all three levels
+    tested and no longer asks for Y above 90 C; the docs keep the advice to
+    use a thermocouple and stay nearby for the first hot runs.
+  - New Extra Crispy logo pack in branding: every dial reads to 100 C,
+    bright red 75-90, deep red 90-100, needle at 100; favicon knob points to
+    100. See branding\README.txt.
+
+V8.3(b) (2026-11-26)  - NOT RELEASED; rolled into V8.4(b). Flashed on the
+                        developer's dryer 2026-11-27 (option 2, Extra Crispy).
+  - Alpha series closed (final alpha 7.5.8): the beta and its dev builds are
+    now the only pipeline. Next stop after testing: release candidate (RC).
+  - Tester cover note now points to this kit, not the alpha.
+  - AI ASSISTANT PROMPT.txt: 100 C real-dryer results (both chambers, 4-hour
+    hold) added; spaces in the folder path are fine on Windows.
+  - Always On drying timer, in both step 4 options. The time setting runs
+    0, 0.5 ... 48 h; UP past 48 h or DOWN past 0 h selects Always On, and the
+    time digits blink --:On:--. Only at settings of 90 C (194 F) and below.
+    RAM only, no extra writes to the dryer's memory. See ALWAYS ON TIMER.txt.
+      - Option 2: built into the on-screen calibration patch (new hook at the
+        drying-time adjust routine, 0x05504).
+      - Option 1: tools\aotimer.py adds it after the per-chamber patch.
+  - Step 3 recognizes and removes both, and still recognizes the earlier
+    on-screen patch (V8.0-V8.2).
+  - New emulation tests: dev\test_alwayson.py (both options, Celsius and
+    Fahrenheit) and dev\test_concurrent.py (both chambers on different jobs).
+  - Correction: the factory time setting counts half-hours (0.5-48 h).
+
+V8.2(b) (2026-11-25)  - NOT RELEASED; rolled into V8.3(b)
+  - Heat levels renamed and 105 C dropped (it would take far too long to get
+    there): 1 = Original Recipe 90 C, 2 = Crispy 95 C, 3 = Extra Crispy 100 C.
+    Step 3 still recognizes a dryer flashed at 105 C by an earlier build. The
+    menu prompt now reads "Type the number"; the experimental note reflects
+    the real-dryer results so far (100 C held each chamber alone).
+  - Model number corrected to DB-06 (was written D8-06).
+  - Rating-label photo turned the right way up.
+  - School lab guide: new section "The math: turning your readings into
+    corrections" (S from the display, line of best fit, scale and offset,
+    worked example, how to check it, step 7 and the second flash).
+  - Multimeter method, worked example: dropped the old Display column (it
+    assumed the removed single offset of +9).
+  - Heat levels: step 4's maximum-temperature choice now has names.
+      Original Recipe  90 C   tested (Enter)
+      Golden Brown     95 C   experimental
+      Crispy          100 C   experimental
+      Extra Crispy    105 C   experimental
+    The names and which levels count as tested live in one table at the top
+    of tools\setmax.py; the step 4 menus (Windows and Linux) read it from
+    there, so a name can move (for example Extra Crispy to 100 C) with a
+    one-line edit. The flash log records the level.
+  - Single offset removed. Step 4's calibration choice is now 1 = per-chamber
+    (Enter) or 2 = on-screen (was option 3). The flasher is no longer given a
+    shared offset. Step 3 still recognizes dryers flashed with a single offset
+    by an older kit or the original mod. The alpha kits keep the option.
+  - Multimeter method: measure with per-chamber calibration on (write PC in
+    the "flashed" column); the worksheet and the page's calculator use the
+    per-chamber values on the dryer. The single-offset byte recipe is gone
+    from its appendix.
+  - Docs, AI prompt and cover note updated for the above.
+
+V8.1(b) (2026-11-25)  - IN DEVELOPMENT, NOT RELEASED
+  - Step 4 now asks for the maximum temperature: 90 C (tested, Enter) or
+    95, 100, 105 C (experimental, confirmed with Y). New tools\setmax.py changes
+    the same 8 limit bytes. Step 3 recognizes a dryer flashed at any of them.
+    Tested in emulation: buttons stop at the chosen maximum and the
+    three-digit display works. Heating at 95-105 C tripped E1 (heater over
+    140 C) in emulation; real-dryer tests pending. Not for distribution yet.
+  - Step 4 file renamed "4 - Flash Mod.bat" (was "4 - Flash 90C Mod.bat"). The
+    flash log records the maximum.
+  - The chamber sensors are Aosong AHT30s (confirmed by Creality engineers),
+    not AHT20s as the developer notes said. Same commands; rated to 120 C.
+  - Fixed: Windows line endings (CRLF) restored in all .bat and .txt files.
+    The V8.0.8(b) rename had changed some to Unix line endings, which can
+    make Windows batch labels fail.
+  - KNOWN ISSUES.txt and WHAT THIS KIT CHANGES.txt cover the new choice.
+
+V8.0.8(b) (2026-11-24)
+  - Renamed: the kit is now "Faux Pi" (was SpacePi X4L Flash Kit). Tagline:
+    Same Pi, Hotter Oven. Kit folder FauxPi-Beta; Linux script fauxpi.sh
+    (was flashkit.sh); flasher tools\fauxpi.py (was flashkit.py). Zip name
+    FauxPi-V<version>.zip. The Linux USB rule keeps its file name.
+  - New branding\ folder: logo, badge, lockups, favicon and a README with
+    colors, fonts and usage. Both guides and the cover note show the new logo.
+  - American spelling in LICENSE-DOCS.txt.
+  - No firmware change.
+
+V8.0.7(b) (2026-11-24)
+  - New TESTER COVER NOTE.html: what we're asking, time needed, what to
+    send back, risks, known issues and an Amazon shopping list.
+  - No firmware or script change.
+
+V8.0.6(b) (2026-11-24)
+  - Step 6 (test report) now always writes a report. Before, it stopped in a
+    folder where setup hadn't been run, and failed when no dryer had been
+    backed up. Now: full report; kit-and-computer report if no dryer is
+    recorded; short report (Windows tools only) if setup hasn't been run.
+    Same fix in flashkit.sh.
+  - New KNOWN ISSUES.txt: what's untested or known to misbehave, including
+    on-screen calibration being emulation-tested only.
+  - No firmware change.
+
+V8.0.5(b) (2026-11-23)
+  - Renamed: the kit is now "SpacePi X4L Flash Kit" (was Dryer Flash Kit).
+    Kit folder SpacePi-X4L-Flash-Kit-Beta; Linux script flashkit.sh (was
+    dryerflash.sh); flasher tools\flashkit.py (was dryerflash.py). The Linux
+    USB rule keeps its file name, 49-dryerflash-stlink.rules.
+  - All text in American English (license, color, recognize, center, canceled,
+    modeled, math, labeled, "check" a box, wall power instead of mains),
+    adult and school editions. No firmware or script logic change.
+
+V8.0.4(b) (2026-11-23)
+  - Copyright (c) 2026 OzarkVigilanceCommittee. Code stays MIT (LICENSE.txt);
+    documents and photos, including the school lab edition, are now CC BY 4.0
+    (LICENSE-DOCS.txt). NOTICE.txt asks for credit and covers use of the
+    project name.
+  - Copyright line at the top of every script and source file; each step
+    and the test report show "SpacePi X4L Flash Kit by OzarkVigilanceCommittee".
+  - No firmware or script logic change.
+
+V8.0.3(b) (2026-11-23)
+  - Zadig now lives in third_party\zadig\ as the official, unmodified
+    zadig-2.9.exe, with its GPL-3.0 source (libwdi v1.5.1), license texts,
+    checksums and a README. The renamed copy in the main folder is gone.
+    LICENSE and THIRD-PARTY NOTICES list it as a third-party component.
+  - Adult and school instructions point to the new location. No firmware or
+    script logic change.
+
+V8.0.2(b) (2026-11-23)  (first released as V8.2(b))
+  - Two instruction sets. The main folder has the concise instructions for
+    adults (as in V8.0(b), with the display and 90 C notes corrected); the
+    step-by-step school lab edition from V8.0.1(b) is in SCHOOL LAB EDITION\.
+  - No firmware or script logic changes.
+
+V8.0.1(b) (2026-11-23)  (first released as V8.1(b))
+  - Instructions rewritten for first-time users (a capable high-school student
+    in a school lab): glossary, one action per step, what you should see,
+    school-lab notes, and technical parts marked as skippable. GUIDE.html,
+    START HERE, ON-SCREEN CALIBRATION, FILAMENT PRESETS and the calibration
+    method page. Technical files (WHAT THIS KIT CHANGES, dev\) unchanged.
+  - GUIDE explains that while heating, the display leans toward the setting,
+    so a thermocouple (not the display) shows how close the chamber is.
+  - No firmware or script logic changes from V8.0(b).
+
+V8.0(b) (2026-11-23)  - first beta (branched from alpha 7.5)
+  - Step 4 option 3: on-screen calibration. One flash gives 90 C; each chamber
+    is then calibrated on the dryer (UP+DOWN hold, SET twice), at up to 12
+    temperatures, blended in between. See "ON-SCREEN CALIBRATION.txt".
+  - Flasher keeps the points already on the dryer when re-flashing option 3;
+    step 3 recognizes the build and saves the points; the report lists them.
+  - Emulation tests in dev\. Not yet run on a real dryer.
+
+ALPHA SERIES (included in the beta)
+7.5 alpha (2026-11-22)
+  - Review release: instructions rewritten to be shorter and current, stale
+    history removed from the guides, test report adds 40 C and preset rows.
+  - No firmware change: the flashed result is byte-for-byte the same as 7.4,
+    so a dryer already flashed with 7.4 doesn't need flashing again.
+
+7.4 alpha (2026-11-22)
+  - Default per-chamber calibration from two nights of readings at the spool
+    (23 points): left 1.10370 / 58.96031, right 1.11483 / 60.24714. Final check
+    on the test unit: left 90.3 C at a 90 C display, right within 1.2 C.
+  - Code cleanup; WHAT THIS KIT CHANGES rewritten to describe the current kit.
+
+7.3 alpha (2026-11-21)
+  - Linux: dryerflash.sh runs the same 7 steps with the same checks and logs.
+    Tested with a simulated probe; first real run is with a tester.
+  - Calibrate with the probe at the spool, not near a vent.
+  - Photos of the real hardware in the guide; rear feed hole; 3M 300LSE tape
+    for the rubber feet; display-lag note.
+
+7.2 alpha (2026-11-20)
+  - Filament presets from manufacturer drying data, 5 C on the low side:
+    ABS 70, PETG 60, PA-CF 85, TPU 65 C. FILAMENT PRESETS.txt added.
+
+7.1 alpha (2026-11-20)
+  - One folder per board, chosen by the chip's unique ID; a backup can only be
+    restored to the board it came from. Optional label per board; BOARDS.csv.
+  - AI ASSISTANT PROMPT.txt added.
+
+7 (2026-11-20)
+  - Became a separate project under the MIT license, inspired by the original
+    90 C mod: own flasher (tools\dryerflash.py), checksum recognition, own
+    patch table, no third-party code or firmware images.
+  - Step 3 rebuilds a factory backup from an already-modded dryer.
+
+Earlier development versions (0 to 6, 2026-11-16 to 11-20) were built around
+the original mod's flasher. What they established is part of this kit:
+  - the heater-fault (E2) threshold change to 35 C,
+  - leaving the original mod's right-chamber bytes at factory,
+  - +7 as the single-offset default (+11 caused E2),
+  - per-chamber calibration, the 40 C minimum, the multimeter method,
+  - automatic update of a saved mod image from an older kit.
+
+SpacePi X4L Flash Kit by OzarkVigilanceCommittee.
+Copyright (c) 2026 OzarkVigilanceCommittee.
+Code: MIT license (LICENSE.txt). Documents and photos: CC BY 4.0
+(LICENSE-DOCS.txt). Credit and use of the name: NOTICE.txt.

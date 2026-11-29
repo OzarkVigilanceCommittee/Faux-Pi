@@ -1,0 +1,26 @@
+# Changelog
+
+The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
+
+## Beta series
+
+- **V8.4(b), 2026-11-27 (current, not released):** fixed the Always On display, which
+  blinked the gear and UP icons along with `--:On:--`. Docs refreshed with real-dryer
+  results; Crispy and Extra Crispy no longer marked experimental; Extra Crispy logo pack.
+- **V8.3(b), 2026-11-26:** Always On drying timer in both calibration options, with
+  Fahrenheit support; step 3 recognizes it. Alpha series closed.
+- **V8.2(b), 2026-11-25:** heat levels named Original Recipe 90 / Crispy 95 /
+  Extra Crispy 100 °C (105 °C dropped); the single calibration offset removed;
+  model number corrected to DB-06; calibration math added to the School Lab guide.
+- **V8.1(b), 2026-11-25:** step 4 asks for the maximum temperature; sensors confirmed
+  as AHT30; Windows line endings restored.
+- **V8.0(b) to V8.0.8(b), 2026-11-23 to 24:** first beta with on-screen calibration;
+  renamed Faux Pi ("Same Pi, Hotter Oven") in V8.0.8(b).
+
+## Alpha series (closed)
+
+- **7 to 7.5.8 alpha, 2026-11-20 to 26:** a separate project inspired by the original
+  90 °C mod, with its own flasher, checksum recognition, backup and restore per board,
+  filament presets (7.2), Linux script (7.3) and default per-chamber calibration (7.4).
+  The alpha series closed at 7.5.8 on 2026-11-26; everything it did continues in the
+  beta.

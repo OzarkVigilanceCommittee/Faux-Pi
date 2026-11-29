@@ -1,0 +1,66 @@
+EMULATION TEST RESULTS - V8.4, last full run 2026-11-27
+=======================================================
+On-screen calibration part unchanged since V8.0(b); the Always On part changed in V8.4.
+Whole firmware in an ARM emulator with modeled sensors, heaters, LCD, keys and flash.
+
+PASS  formula_bitexact                 56 readings bit-identical (factory formula and per-chamber base)
+PASS  regression_identity              69 samples x 2 builds match (display frames, settings, heater outputs identical; readings within 0.1 C - see t_formula_bitexact)
+PASS  entry_and_display                armed after 1.5 s hold, CAL blinks, 2x set enters, shows 'CAL  L' and 47 (reading 45.3 + the firmware's 2 C)
+PASS  entry_negative                   short hold ignored, 5 s window expires, no arming inside menu, chamber key cancels, single keys ignored
+PASS  adjust_timeout_save              +3 saved at S=45.3, exit 15.7 s after last key, right chamber untouched
+PASS  set_exits                        set press saves -2 and exits immediately
+PASS  reboot_persist                   left +2 / right -4 survive a power cycle
+PASS  right_only                       selected right chamber: only right changed
+PASS  multipoint                       3 points; 10 readings match piecewise-linear model (worst 0.0001 C), flat beyond ends
+PASS  replace_and_capacity             nearby point replaced; capacity held at 12, sorted: [25, 40, 45, 51, 55, 60, 65, 70, 75, 80, 85, 95]
+PASS  clear                            hold up+down 3 s in cal mode clears that chamber (saved)
+PASS  limits                           adjustment limited to -8..+15 C
+PASS  hold_keeps_alive_and_entry_lock  entry chord can't clear; holding a key keeps mode alive
+PASS  settings_coexist                 settings page and cal page saved independently (set temp 73 C, +1 kept)
+PASS  bad_record                       valid applied, bad CRC ignored, bad count ignored
+PASS  press_reliability                24/24 adjustment taps and 8/8 enter-leave cycles registered (45-130 ms taps)
+PASS  closed_loop                      set 60 C: air averaged 62.2 C before, 60.4 C after a 2-step on-screen calibration
+PASS  fuzz                             8 min random input: 11 samples in cal mode, 65 flash saves, no faults
+
+18 of 18 passed. On-screen calibration has not been run on a real dryer yet.
+
+
+ALWAYS ON DRYING TIMER (test_alwayson.py), 2026-11-27, V8.4
+  8 tests x 2 builds (option 1 per-chamber, option 2 on-screen), all PASS:
+  icons_steady (new in V8.4: only the time digits and colons blink; the key
+  icons stay lit - fails on the V8.3 code), DOWN past 0 h and UP past 48 h
+  enter Always On, a run never ends, no Always On above 90 C, raising the
+  setting past 90 C drops it, chambers independent, Fahrenheit.
+  Real dryer, option 1, 2026-11-28: entry from both ends, a 50 C run and a
+  power cut checked (DEV TEST RESULTS.txt on the developer's laptop).
+
+
+MAXIMUM TEMPERATURE CHOICE (V8.1 work, test_maxtemp.py), 2026-11-25
+  Step 3 rebuilds the factory and base images from every choice (90/95/100/105;
+  offset, per-chamber, on-screen builds): PASS.
+  Buttons stop at the chosen maximum; display reads 90 / 95 / 100 / 105 (leading
+  "1" segment lit above 99): PASS.
+  Closed-loop heating, left chamber from 24 C (plant model, heater ~5x faster
+  than real): 90 C held about 88 C air, heater peaked 138 C, no error.
+  95, 100 and 105 C: heater reached 139-143 C at full power within ~11 s and the
+  firmware stopped the chamber with E1 (heater over 140 C). The model's fast
+  heater exaggerates warm-up overshoot. Real dryer, 2026-11-26: 100 C held on
+  each chamber, on both at once and for 4 hours on both, with no E code.
+  2026-11-26: 105 C dropped from the menu (still recognized by step 3).
+  Levels now: 90 Original Recipe, 95 Crispy, 100 Extra Crispy.
+
+BOTH CHAMBERS BUSY AT ONCE (2026-11-26, test_concurrent.py, gentler heater model)
+  option 1 + 2: left Extra Crispy 100 C on a timer, right 60 C Always On.
+    Both heaters on together most of the time; left's timer ran out and its
+    heater stopped while the right kept going in Always On. Peak heater 129 C
+    left (E1 is 140), no E code.
+  option 1: left 80 C on a 4 h timer kept counting while the right was set up,
+    toggled in and out of Always On, retuned and started.
+  option 1: both Always On (70 and 85 C); raising the right to 95 C dropped
+    only the right's Always On.
+  option 1, Fahrenheit: right Always On at 140 F; left at 203 F could not
+    select it and ran its timer.
+  option 2: right Always On at 60 C kept heating while the left chamber was in
+    the on-screen calibration screen.
+  Model note: plant.py's fast heater trips E1 above 90 C; the real dryer did
+  not, so this test slows the heater about 2.5x.

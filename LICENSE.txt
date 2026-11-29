@@ -1,0 +1,39 @@
+MIT License
+
+Copyright (c) 2026 OzarkVigilanceCommittee
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+This license covers the kit's code: the .bat and .sh scripts, everything in
+tools\ and the .py files in dev\ (where present).
+
+DOCUMENTS AND PHOTOS: the guides and other text and .html documents, the
+photos\ folder and the SCHOOL LAB EDITION\ folder (where present) are
+Copyright (c) 2026 OzarkVigilanceCommittee under the Creative Commons
+Attribution 4.0 International license (CC BY 4.0): see LICENSE-DOCS.txt.
+
+NAME AND ATTRIBUTION: see NOTICE.txt.
+
+THIRD-PARTY COMPONENTS (not covered by this MIT license)
+  third_party\zadig\   Zadig 2.9 by Pete Batard / Akeo Consulting, GPL-3.0.
+                       A separate program, included unmodified with its
+                       corresponding source and license texts. See
+                       third_party\zadig\README.md.
+  pyOCD (Apache-2.0) is downloaded by step 1, not included.
+  Details: THIRD-PARTY NOTICES.txt.

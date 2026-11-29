@@ -1,0 +1,52 @@
+FAUX PI - ALWAYS ON DRYING TIMER (BETA)
+===================================================================
+Comes with both step 4 builds in this kit: option 1 (per-chamber) and
+option 2 (on-screen calibration).
+
+WHAT IT DOES
+  The drying time normally runs 0, 0.5, 1 ... 48 h in 30-minute steps.
+  Always On sits between 48 h and 0 h:
+
+      ... 47.5 h  48 h  [ALWAYS ON]  0 h  0.5 h ...
+
+  - In the time setting, press UP past 48 h, or DOWN past 0 h, to land on it.
+  - From Always On, UP goes to 0 h and DOWN goes back to 48 h.
+  - The time digits show  --:On:--  blinking slowly (about 0.8 s on, 0.8 s off).
+    Only the time and its two colons blink; the key icons stay lit.
+    On these digits the O looks like a zero.
+  - Start drying as usual (long-press the chamber button). The countdown
+    never runs down; the chamber heats until you stop it.
+  - Each chamber has its own setting; the other chamber is not affected.
+
+LIMITS
+  - Only when that chamber's temperature setting is 90 C or below (194 F or
+    below when the dryer shows Fahrenheit). Above that the timer wraps
+    48 h <-> 0 h as in the factory firmware and Always On never appears.
+    Raising the setting past the limit while Always On is selected drops it:
+    the timer goes back to 48 h.
+  - Kept in RAM only. Nothing extra is written to the dryer's memory. After a
+    power cut the timer shows 48 h, and drying does not restart by itself.
+  - Not used by Annealing mode (that mode is still only a design).
+
+TESTED SO FAR
+  - Emulation, both builds: entry and exit at both ends of the timer, runs
+    that never end, the 90 C / 194 F limit, Fahrenheit mode, both chambers on
+    different jobs, a power cut, and (since V8.4) that only the time and its
+    colons blink.
+  - Developer's dryer, option 1, V8.4(b), 2026-11-28 (right chamber, while
+    the left ran a temperature sweep): Always On reached from above 48 h and
+    from below 0 h; held 50 C within tolerance; after a power cut the chamber
+    stayed off and the timer showed 48 h.
+  - Not yet on a real dryer: option 2 (on-screen build), Fahrenheit mode, and
+    check 4 below (raising the setting past 90 C drops Always On).
+
+FIRST CHECKS ON A REAL DRYER
+  1. Step 4 (option 1 or 2), Original Recipe. Set a chamber to 50 C.
+  2. Time setting: DOWN to 0 h, then once more: --:On:-- should blink, and
+     the gear, UP, DOWN and L/R icons should stay lit (V8.3 blinked two of them).
+     UP once: 0 h. DOWN once: back to --:On:--.
+  3. Start drying. Leave it past the point a 30-minute timer would have ended.
+     It should still be heating and still show --:On:--.
+  4. Raise the setting to 95 C (if the heat level allows): the time should
+     go back to 48 h.
+  5. Stop it with the chamber button, as with any drying run.

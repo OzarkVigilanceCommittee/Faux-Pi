@@ -1,0 +1,38 @@
+THIRD-PARTY NOTICES
+===================
+
+Faux Pi is Copyright (c) 2026 OzarkVigilanceCommittee.
+Its code is under the MIT license (LICENSE.txt); its documents and photos
+under CC BY 4.0 (LICENSE-DOCS.txt). See NOTICE.txt for credit and use of the name. It contains no firmware: it
+only reads, checks and patches the firmware on your own dryer.
+
+Inspiration
+  The idea of raising this dryer's temperature limit to 90 C, and the first
+  list of places to change, came from the original 90 C mod by Alexey
+  Verhogladov: https://github.com/verhogladov/creality-dryer-flasher
+  This kit is a separate project and includes none of that project's code,
+  images or firmware files. Its patch set was traced and verified
+  independently, and differs from the original (see WHAT THIS KIT CHANGES.txt).
+
+Included in this folder: third_party\zadig\
+  Zadig 2.9 by Pete Batard / Akeo Consulting, GPL-3.0 (the libwdi library it is
+  built on is LGPL-3.0). A separate program that you run yourself; the kit's MIT
+  license does not cover it, and the GPL-3.0 applies to it only.
+    zadig-2.9.exe              official release, unmodified (file version
+                               2.9.788, signed by Akeo Consulting), from
+                               https://github.com/pbatard/libwdi/releases/tag/v1.5.1
+                               SHA-256 4ecaa95df3da3621486a043aef8b3050b8bafe7c901402871e816229ef82039b
+    libwdi-v1.5.1-source.zip   corresponding source: git archive of tag v1.5.1
+                               (commit 9b23b82a2dd1cbffc16d46c212f92c6bf8c0c602)
+    COPYING, COPYING-LGPL      GPL-3.0 and LGPL-3.0 texts from that repository
+    README.md, SHA256SUMS.txt  description and checksums
+  Website: https://zadig.akeo.ie
+
+Downloaded by "1 - Setup.bat" from PyPI (not included in this folder)
+  pyOCD (Apache-2.0) and its dependencies, plus the GigaDevice GD32F30x device
+  pack via pyOCD's pack manager. The kit runs pyOCD through its documented
+  command line.
+
+This kit is not affiliated with or endorsed by Creality, GigaDevice or the
+authors above. Modifying the dryer's firmware voids its warranty. Use at your
+own risk.

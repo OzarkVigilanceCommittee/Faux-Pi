@@ -1,0 +1,200 @@
+WHAT THIS KIT CHANGES
+=====================
+Faux Pi V8.4(b) beta (2026-11-27). Creality Space Pi X4 Lite
+(model DB-06), control board Dryer_Pro_V14, MCU GD32F303CBT6.
+
+SUMMARY
+-------
+The kit contains no firmware. Step 3 reads YOUR dryer's firmware, recognizes the
+factory version by SHA-256 checksum, and step 4 changes only the bytes below.
+Your saved settings are kept.
+
+  - Maximum setting 75 -> 90 C (Original Recipe), both chambers. Step 4 can
+    make it 95 or 100 C instead (Crispy, Extra Crispy;
+    see HEAT LEVELS below)
+  - Minimum setting 45 -> 40 C
+  - Heater-fault (E2) threshold 45.0 -> 35.0 C
+  - Four filament presets changed (ABS, PETG, PA-CF, TPU)
+  - Temperature calibration: per-chamber (default) or on-screen. This beta no
+    longer offers a single offset shared by both chambers.
+
+23 bytes differ from factory, plus 56 bytes for per-chamber calibration (a 4-byte
+call and a 52-byte routine and table in empty flash), or the on-screen
+calibration code described at the end.
+
+
+FULL PATCH LIST  (file offset; offset 0 = address 0x08000000; factory -> kit)
+-------------------------------------------------------------------------------
+  0x1096 0x10AC          4B -> 5A   setting maximum, left / right: 75 -> 90 C
+  0x531C 0x53F0 0x5402   4B -> 5A   menu maximum (C): 75 -> 90
+  0x531E 0x5332 0x53BC   A7 -> B9   menu maximum (F): 167 -> 185 F (= 85 C)
+  0x1090 0x10A4          2D -> 28   setting minimum, left / right: 45 -> 40 C
+  0x1460 0x14C8          2D -> 28   heating lower bound, left / right
+  0x536A 0x5450 0x5464   2D -> 28   menu minimum (C): 45 -> 40
+  0x536C 0x5380 0x5416   71 -> 68   menu minimum (F): 113 -> 104
+  0x2E5E                 E1 -> AF   heater-fault threshold 45.0 -> 35.0 C
+  0x69DB                 4B -> 46   preset ABS   75 -> 70 C
+  0x69E2                 41 -> 3C   preset PETG  65 -> 60 C
+  0x6A05                 4B -> 55   preset PA-CF 75 -> 85 C
+  0x6A0C                 3C -> 41   preset TPU   60 -> 65 C
+
+  Calibration, one of:
+  0x0924, 0x7000-0x7033  per-chamber routine (see CALIBRATION below)
+  on-screen calibration  see ON-SCREEN CALIBRATION at the end
+  (0x0A94, the factory single-offset float 50.0, is left alone. Step 3 still
+  recognizes a dryer flashed with a single offset by an older kit or the
+  original mod.)
+
+  Heat level (step 4; tools\setmax.py), same 8 bytes as above:
+    level             C bytes (5 sites)   F bytes (3 sites)
+    Original Recipe   5A (90)             B9 (185 F)
+    Crispy            5F (95)             C2 (194 F)
+    Extra Crispy      64 (100)            CB (203 F)
+  (105 C, 69 / D4, was offered in earlier betas and dev builds; dropped because
+  the dryer would take far too long to get there. Step 3 still recognizes it.)
+  The names and which levels count as tested are in one table at the top of
+  tools\setmax.py; the step 4 menus read it from there.
+
+Each of the limit bytes is the 8-bit value in a 16-bit Thumb movs/cmp instruction;
+no code moves. The same list, with the instruction at each address, is the PATCHES
+table in tools\check_backup.py. The multimeter method doc's appendix lists the
+bytes for doing this without the kit.
+
+
+WHY EACH CHANGE
+---------------
+Maximum 90 C
+  Engineering filaments (PA, PC, PA-CF) dry better hotter. The firmware's other
+  limits already allow it; only the setting and menu limits are raised. In F mode
+  the menu stops at 185 F (85 C).
+
+HEAT LEVELS (Crispy 95, Extra Crispy 100 C)
+  Only the same setting and menu limit bytes change. In emulation the buttons
+  stop at the chosen value and the display shows three digits (it lights the
+  leading "1" segment it already uses in F mode).
+  Real dryer (the developer's): Extra Crispy (100 C) ran with no E code on
+  each chamber alone (right about 35 min to 100, then 98.7-101.2 C at the
+  spool; left 25 min, then 99.5-101.2 C), on both chambers at once (27 min
+  from cold, then 100 +/- 1-2 C) and for 4 hours on both. Crispy (95 C) has
+  also run on that dryer, with the heater aimed 5 C cooler.
+  Heater limit: the firmware holds each heater at the setting + 30 C (settings
+  of 68 C and up; + 20 C below) and stops a chamber with E1 if its heater
+  thermistor passes 140 C (checks at 0x0800133E / 0x08001388). The margin to E1
+  is 20 C at 90, 15 C at 95 and 10 C at 100. In emulation (whose heater warms
+  much faster than a real one) 95 and 100 tripped E1 on the first warm-up; the
+  real dryer did not (above).
+  The chamber sensors are Aosong AHT30s (confirmed by Creality engineers),
+  rated -40 to 120 C. Their typical error grows from 0.5 C below 60 C to about
+  0.9 C at 90 C and 1.0 C at 100 C (datasheet figure 3); per-chamber
+  calibration corrects most of it. The firmware's other protections are
+  unchanged, including the heater over-temperature check (E1) above.
+  In F mode the menu stops 5 C below the C maximum, as in the 90 C build.
+
+Minimum 40 C
+  Below about 40 C the chamber is held so cool that the heater-fault check (next
+  item) can trip. A 40 C setting held steady without E2 on the test unit.
+
+Heater-fault threshold 35 C (what E2 is)
+  E2 is the "PTC fault": while a chamber's heater is being driven, if the
+  heater's own thermistor stays below the threshold for 60 checks in a row, the
+  firmware stops that chamber (check at 0x08002E40). At low settings (in the
+  old alpha kits also with a high single calibration offset), a healthy heater idles below the factory 45 C while
+  still being driven, so the check falsely trips. 35 C stops that.
+  Trade-off: a dead heater starting cold is still caught as before. A dead heater
+  that is still warm (35-45 C) from a previous run is caught a little later or
+  not at all; the over-temperature protections below are unchanged.
+
+Filament presets
+  Picking a preset copies its temperature into the chamber setting; the buttons
+  adjust it afterward as normal. The table is at 0x69CE (9 entries of 7 bytes:
+  6 display segments + temperature). New values are the middle of Polymaker,
+  Bambu Lab and Prusa published drying temperatures, then 5 C lower. PLA 50,
+  PET 75, PC 75, ASA 75 and PA 75 already matched. Times, humidity targets and
+  sources: FILAMENT PRESETS.txt.
+
+Calibration
+  Each chamber has its own temperature/humidity sensor, and they read
+  differently. Per-chamber calibration (default) gives each its own straight-line
+  correction: real = a x S + b, where S is the factory reading.
+    Patch: 0x0924  9F ED 5B 0A -> 06 F0 6C FB   (vldr s0,=50.0 -> bl 0x08007000)
+           0x7000  32-byte routine, the left-sensor pointer 0x2000013C, then the
+                   table {left offset, left scale, right offset, right scale}
+                   as floats (scale = a, offset = 50a - b).
+    The routine picks the chamber by comparing the sensor being converted with
+    the left-sensor pointer, then computes scale x (raw x 200 / 2^20) - offset.
+    Humidity is unchanged. Checked by emulating the patched code.
+  Default values (tools\per_chamber_calibration.txt), from the test unit with the
+  probe at the spool, two nights, 23 steady readings:
+    left  1.10370 / 58.96031   (fit within 1.7 C)
+    right 1.11483 / 60.24714   (fit within 0.9 C)
+  Check on the test unit (2026-11-27/28, every 5 C from 40 to 100 C at the
+  spool): left within 1.2 C (average +0.6 C), right within 1.5 C (average
+  +0.2 C). Readings repeat night to night within about +-1.5 C. Other dryers may differ; measure yours with the multimeter method doc
+  and step 7 if you can.
+  Single offset: dropped from the beta. One constant for both chambers can't
+  correct two sensors that read differently, and on the test unit +11 made the
+  right chamber stop with E2 every time. Only the alpha kits (closed at 7.5.8) offered it.
+
+
+ON-SCREEN CALIBRATION (step 4 option 2, beta)
+  Instead of the per-chamber patch, four hooks lead to about 1.6 KB of new code
+  at 0x08007000 (constants 0x08007800, RAM 0x20001800): sensor conversion
+  (0x00924), start-up (0x04608), the 100 ms key/menu tick (0x04752) and the LCD
+  frame send (0x02218). Saved points live in flash page 0x0801F000. Full
+  description and controls: ON-SCREEN CALIBRATION.txt.
+  A fifth hook at the drying-time adjust routine (0x05504, factory
+  push.w -> b.w) adds the Always On timer; the code grows to about 1.9 KB. The
+  factory keeps each chamber's remaining time in seconds (0x20000540 left,
+  0x20000544 right; 48 h = 0x2A300 maximum) and the time setting in half-hours.
+  Always On keeps that counter at the top every 100 ms and redraws the time
+  digits as --:On:--. The 90 C limit reads the setting record's unit byte
+  (0x20000748: 0 = C, else F) and uses 194 F in Fahrenheit mode, where the
+  record holds Fahrenheit. See ALWAYS ON TIMER.txt.
+  Option 1: the same timer as a stand-alone patch (tools\aotimer.py)
+  added after the per-chamber patch: about 0.5 KB at 0x08007400, RAM at
+  0x20001900, hooks at start-up (0x04608), the 100 ms tick (0x04752), the LCD
+  frame send (0x02218) and the drying-time adjust (0x05504). Step 3 recognizes
+  and removes it.
+
+KEPT AT FACTORY
+---------------
+The original 90 C mod also changed bytes 0x0FA7, 0x14EC-0x14ED and 0x1512-0x1513,
+which affect only the right chamber. This kit leaves them at factory, so both
+chambers run the same code. If a dryer has the original mod or any older kit
+version on it, step 3 recognizes it and step 4 puts those bytes back.
+
+
+PROTECTIONS STILL ACTIVE
+------------------------
+  - Heater thermistor above 140 C: heater stops (firmware)
+  - Heater element's built-in thermal cutoff (hardware; rating not confirmed:
+    it did not trip during 4 hours at 100 C, with the heater held near 130 C)
+  - Under-heat check: error if a chamber stays well below its target
+  - Lid-open check: stops a chamber whose temperature stops rising while it is
+    more than 5 C below target
+  - Sensor fault checks (no reply, bad checksum, out-of-range reading)
+  - Heater-fault (E2) check, threshold 35 C instead of 45 C
+
+
+TESTED ON THE TEST UNIT  /  NOT YET TESTED
+------------------------------------------
+Tested on the developer's dryer (Windows): 90 and 100 C on both chambers (100 C
+also both at once and for 4 hours), 40-50 C with no E2, the filament presets,
+per-chamber calibration from 40 to 100 C (results above), the Always On timer
+with option 1 (entry from both ends, a 50 C run, a power cut), and steps 1-7
+including restore and the test report.
+Not yet tested on a real dryer: on-screen calibration (option 2), Always On on
+the option 2 build and in Fahrenheit, the Fahrenheit menu limits, the Linux
+script, and other dryers. Please report what you find (step 6).
+
+
+SAFETY NET
+----------
+Step 3 saves the factory firmware as backups\<board id>\MY_FACTORY_BACKUP.bin
+(never overwritten). Step 5 writes it back in about a minute. A dryer can't be
+bricked this way: the SWD connection always works.
+
+Faux Pi by OzarkVigilanceCommittee.
+Copyright (c) 2026 OzarkVigilanceCommittee.
+Code: MIT license (LICENSE.txt). Documents and photos: CC BY 4.0
+(LICENSE-DOCS.txt). Credit and use of the name: NOTICE.txt.

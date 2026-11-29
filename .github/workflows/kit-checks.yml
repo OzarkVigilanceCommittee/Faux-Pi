@@ -1,0 +1,16 @@
+name: Kit checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every kit file matches SHA256SUMS.txt
+        run: tr -d '\r' < SHA256SUMS.txt | sha256sum -c --quiet
+      - name: No firmware images or personal backups committed
+        run: |
+          if git ls-files | grep -Ei '\.(bin|hex)$|^backups/'; then echo "Firmware or backups found"; exit 1; fi
+      - name: Python files compile
+        run: python3 -m py_compile tools/*.py dev/*.py

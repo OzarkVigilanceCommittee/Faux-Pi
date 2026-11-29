@@ -1,0 +1,13 @@
+# Contributing
+
+Thanks for helping test Faux Pi.
+
+- **Test results:** run step 6 and attach `TEST REPORT.txt` to an issue using the
+  *Test report* template. Never attach anything from your `backups` folder: that is your
+  dryer's own firmware.
+- **Problems:** open an issue with the *Problem* template. Include the step, the
+  `[X]` or `STOP` message (a screenshot is best), any error code (E1, E2...), which
+  chamber, the temperature shown and how long into the run.
+- **Code changes:** keep the kit's rules: no Creality firmware in the repo, every patch
+  checked before it is written, and a matching test in `dev/` for firmware changes.
+  After editing kit files, rebuild `SHA256SUMS.txt`.

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faux Pi V8.4(b) beta – Space Pi X4 Lite 90 °C – Guide</title>
+<style>
+  :root { --ink:#1d1d1f; --muted:#5f6368; --line:#e3e3e3; --ok:#1b7f3b; --bad:#b3261e; --warn:#8a5a00; --bg:#fafaf8; --accent:#2457a6; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 22px 80px; }
+  h1 { font-size: 30px; line-height:1.2; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  h2 { font-size: 21px; margin: 38px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 22px 0 6px; }
+  p, li { max-width: 72ch; }
+  code, kbd { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.92em; background:#efefec; padding: 1px 5px; border-radius: 4px; }
+  kbd { border:1px solid #d0d0cc; background:#fff; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 15px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; background: #f1f1ee; }
+  .callout { border-left: 4px solid var(--accent); background: #fff; padding: 12px 16px; margin: 16px 0; border-radius: 0 6px 6px 0; }
+  .callout.bad { border-color: var(--bad); }
+  .callout.warn { border-color: var(--warn); }
+  .callout.ok { border-color: var(--ok); }
+  .callout strong:first-child { display:block; margin-bottom: 2px; }
+  .step { display:grid; grid-template-columns: 38px 1fr; gap: 12px; margin: 14px 0; }
+  .num { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color:#fff; display:flex; align-items:center; justify-content:center; font-weight: 600; font-size: 15px; margin-top: 2px; }
+  .file { font-weight: 600; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .bad { color: var(--bad); font-weight: 600; }
+  figure { margin: 14px 0 18px; }
+  figure img { max-width: 100%; width: 420px; border-radius: 6px; border: 1px solid var(--line); display:block; }
+  figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 60ch; }
+  .figrow { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; }
+  .figrow figure { margin:8px 0; flex: 1 1 260px; max-width: 440px; }
+  .figrow figure img { width:100%; }
+  ul.check { list-style: none; padding-left: 0; }
+  ul.check li::before { content: "☐  "; }
+  nav { background:#fff; border:1px solid var(--line); border-radius: 8px; padding: 10px 16px; margin: 0 0 8px; font-size: 15px; }
+  nav a { color: var(--accent); text-decoration: none; margin-right: 14px; white-space: nowrap; }
+  .small { font-size: 14px; color: var(--muted); }
+  @media print { nav { display:none; } body { background:#fff; } h2 { break-after: avoid; } .step, table, figure { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+<img src="branding/lockups/faux-pi-horizontal-for-light-backgrounds.svg" alt="Faux Pi: Same Pi, Hotter Oven" style="width: 380px; max-width: 100%; display: block; margin: 0 0 14px">
+<h1>Faux Pi V8.4(b) beta: 90 °C mod for the Creality Space Pi X4 Lite</h1>
+<p class="sub">Kit version V8.4(b) beta · 2026-11-27 · <strong>Beta series.</strong> Step 4 offers per-chamber or on-screen calibration (see ON-SCREEN CALIBRATION.txt), then a heat level. Both include the Always On drying timer (see ALWAYS ON TIMER.txt). A step-by-step edition for students and first-timers is in the folder <span class="file">SCHOOL LAB EDITION</span>. Raises the max temperature from 75 °C to 90 °C on both chambers (step 4 also offers Crispy 95 °C and Extra Crispy 100 °C) (minimum setting 40 °C instead of 45 °C), lowers the heater-fault (E2) threshold so low settings don't trip it, and gives each chamber its own temperature calibration. Also sets the filament presets from manufacturer drying data.</p>
+
+<nav>
+  <a href="#need">What you need</a><a href="#rules">Safety</a><a href="#setup">1 Setup</a><a href="#wire">Wiring</a><a href="#flash">2–4 Flash</a><a href="#test">Test plan</a><a href="#report">Report</a><a href="#trouble">Problems</a><a href="#undo">Undo</a>
+</nav>
+
+<div class="callout warn"><strong>Read this first</strong>
+This modifies the dryer's firmware and voids its warranty. The kit saves your original firmware first and can always put it back. You can't brick the dryer this way. It's for the <strong>Space Pi X4 Lite only</strong>; the kit refuses to flash if your dryer's program code doesn't match the known factory version.</div>
+
+<div class="callout bad"><strong>Heat levels above 90 °C</strong>
+<p>Original Recipe (90 °C) is the default. Crispy (95) and Extra Crispy (100) are tested on the developer's dryer. In emulation the firmware's heater over-temperature stop (E1) tripped; on the developer's dryer Extra Crispy ran with no E code on each chamber alone, on both at once, and for 4 hours on both. Other dryers are untested, so choose them only with a thermocouple in the chamber and someone nearby. Details: KNOWN ISSUES.txt.</p></div>
+
+<p>Each script ends with a big <span class="ok">[OK]</span> or <span class="bad">[X]</span>. Only move on after an [OK]. The kit won't let you flash before a good backup exists, won't flash firmware that doesn't match your dryer, and tells you if the laptop can't see the ST-Link instead of freezing.</p>
+
+<h2 id="need">What you need</h2>
+<ul class="check">
+  <li>A Windows or Linux PC with internet, for setup only (Linux: see <a href="#linux">below</a>)</li>
+  <li>An <strong>ST-Link V2</strong> USB stick (the common blue clone works) and 4 female-to-female jumper wires</li>
+  <li>A way to touch the board's holes without soldering: a strip of 5 male header pins (2.54 mm), or male-to-female jumpers. You can also solder a header if you prefer.</li>
+  <li>Phillips screwdriver; hair dryer and rubbing alcohol to lift the rubber feet cleanly. If a foot's adhesive tears, replace it with <strong>3M 300LSE</strong> double-sided tape (made to stick to this kind of plastic).</li>
+  <li>Your phone, to record the display during test runs</li>
+</ul>
+<figure><img src="photos/01-model-label.jpg" alt="Dryer rating label: Creality Space Pi X4L, model DB-06">
+<figcaption>Check the label: <strong>Creality Space Pi X4L, model DB-06</strong> (factory range 45–75 °C). This kit is only for this model.</figcaption></figure>
+
+<h2 id="rules">Golden rules</h2>
+<ol>
+  <li>The dryer's power cord stays <strong>unplugged from the wall</strong> whenever the case is open or wires are attached. The ST-Link powers the chip.</li>
+  <li><strong>Never connect the ST-Link's 5V pin.</strong> 5 V on the chip's 3.3 V supply destroys it.</li>
+  <li>The display stays dark while you're flashing. That's normal.</li>
+  <li>If a window says <span class="bad">[X]</span> or <span class="bad">STOP</span>, stop and send a screenshot to whoever gave you the kit. Don't improvise.</li>
+  <li>Before closing the case, <strong>count your pins</strong>. Nothing metal may be left on the board.</li>
+</ol>
+
+<h2 id="setup">Step 1: Setup (once, about 5 minutes, no hardware)</h2>
+<div class="step"><div class="num">a</div><div>Unzip the kit anywhere, for example the Desktop. If Windows shows an <em>Unblock</em> checkbox in the zip's Properties, check it before unzipping.</div></div>
+<div class="step"><div class="num">b</div><div>Double-click <span class="file">1 - Setup.bat</span>. If a blue "Windows protected your PC" box appears, click <em>More info → Run anyway</em>. It finds or installs Python 3.12, installs pyOCD into a private folder, downloads support for the dryer's chip, and runs a self-test. Wait for <span class="ok">[OK] SETUP COMPLETE</span>.</div></div>
+<p class="small">Spaces in your Windows user name are handled automatically. If Setup fails, screenshot the window. Nothing has touched the dryer yet.</p>
+
+<p id="linux"><strong>On Linux?</strong> Use <span class="file">fauxpi.sh</span> instead of the .bat files: open a terminal in the kit folder and run <code>bash fauxpi.sh</code>. Its menu has the same steps (setup, test, backup, flash, restore, report, calibrate) with the same checks and logs. Setup needs Python 3.8–3.13 with venv (Debian/Ubuntu: <code>sudo apt install python3-venv</code>), installs pyOCD in a private <code>.venv-linux</code> folder, and offers a one-time USB rule so the ST-Link works without sudo. No Zadig needed. Everywhere this guide names a .bat step, use the matching menu item.</p>
+
+<h2 id="wire">Open the dryer and wire it</h2>
+<ol>
+  <li>Unplug the dryer and remove any filament. Warm the rubber feet with a hair dryer, peel them off, and park them on tape. If the adhesive tears, it can be replaced with <strong>3M 300LSE</strong> double-sided tape.</li>
+  <li>Remove the 4 case screws under the feet and open it until you see the board (marked <code>Dryer_Pro_V14</code>). Don't unplug anything on it.</li>
+  <li>Find <strong>J25</strong>, a row of 5 holes near FAN1 labeled <strong>RST · GND · CLK · DIO · VCC</strong>. VCC is the <strong>square</strong> pad. The 3-hole row labeled TX RX GND (J26) is the wrong one.</li>
+</ol>
+<div class="figrow">
+<figure><img src="photos/02-rubber-feet.jpg" alt="Bottom of the dryer with its two rubber feet strips">
+<figcaption>Bottom of the dryer: the two rubber feet strips hide the case screws.</figcaption></figure>
+<figure><img src="photos/03-case-screws.jpg" alt="Bottom of the dryer with the feet removed, showing 4 screws">
+<figcaption>Feet removed: the 4 case screws sit in the feet channels.</figcaption></figure>
+<figure><img src="photos/04-board-overview.jpg" alt="The control board in place inside the dryer">
+<figcaption>The board in place. Don't unplug any of its cables.</figcaption></figure>
+<figure><img src="photos/05-board-closeup.jpg" alt="Close-up of the Dryer_Pro_V14 board">
+<figcaption>Board <code>Dryer_Pro_V14</code>. The green screw terminals on the left carry wall (AC line) power: one more reason the cord stays unplugged.</figcaption></figure>
+</div>
+<figure><img src="photos/06-j25-header.jpg" alt="J25 header: five holes labeled RST GND CLK DIO VCC, VCC is the square pad" style="width:520px">
+<figcaption><strong>J25</strong>: RST · GND · CLK · DIO · VCC. VCC is the <strong>square</strong> pad on the right. J26 (TX RX GND, the 3-hole column to the left) is not used.</figcaption></figure>
+<table>
+  <tr><th>ST-Link pin (read the chart on your stick)</th><th>Usual pin # on blue clones</th><th>→ Dryer J25</th></tr>
+  <tr><td>SWDIO</td><td>4</td><td><strong>DIO</strong></td></tr>
+  <tr><td>SWCLK</td><td>2</td><td><strong>CLK</strong></td></tr>
+  <tr><td>GND</td><td>6 (or 5)</td><td><strong>GND</strong></td></tr>
+  <tr><td>3.3V</td><td>8 (or 7)</td><td><strong>VCC</strong> (square pad)</td></tr>
+  <tr><td>RST</td><td>1</td><td>nothing</td></tr>
+  <tr><td>5.0V</td><td>9, 10</td><td class="bad">NOTHING, ever</td></tr>
+</table>
+<div class="figrow">
+<figure><img src="photos/07-wires-on-board.jpg" alt="Four jumper wires on J25">
+<figcaption>Wires on J25. In these photos: <strong>black = GND, green = CLK, white = DIO, red = VCC</strong>. Your colors may differ; go by the labels.</figcaption></figure>
+<figure><img src="photos/08-wires-on-stlink.jpg" alt="Jumper wires on the ST-Link header, with its pin chart">
+<figcaption>The ST-Link end, with its pin chart. Green to SWCLK, white to SWDIO, black to GND, red to <strong>3.3V</strong>. The 3.3V pins sit right next to the 5.0V pins: check red isn't on 5.0V.</figcaption></figure>
+<figure><img src="photos/09-board-to-stlink.jpg" alt="Wires running from the opened dryer to the ST-Link">
+<figcaption>The whole hookup, dryer open and unplugged from the wall.</figcaption></figure>
+<figure><img src="photos/10-stlink-plugged-in.jpg" alt="ST-Link plugged into the laptop, light on">
+<figcaption>Plug the ST-Link into the PC <strong>last</strong>. Its light comes on.</figcaption></figure>
+</div>
+<p><strong>No-solder trick:</strong> push a 5-pin header strip into J25, tilted slightly so the pins press against the sides of the holes, then push the wires onto the pins. The pins only need to stay put for about 30 seconds at a time. If one slips, nothing breaks: re-seat it and run that step again. Plug the ST-Link into the PC <strong>last</strong>.</p>
+
+<h2 id="flash">Steps 2–4: Test, back up, flash</h2>
+<div class="step"><div class="num">2</div><div><span class="file">2 - Test Connection.bat</span> only looks and changes nothing. You want <span class="ok">[OK] CONNECTED</span>.
+<br>If it says it <em>can't see the ST-Link</em>: try another USB port, then run <span class="file">third_party\zadig\zadig-2.9.exe</span> (Zadig, included unmodified). In Zadig, open <em>Options → List All Devices</em>, choose <strong>STM32 STLink</strong> (not your mouse or keyboard), check that it says <strong>WinUSB</strong>, and click <em>Install/Replace Driver</em>. Replug the stick and run step 2 again.
+<br>If it says it <em>can't reach the dryer's chip</em>, it's a wire: re-seat the pins, check DIO and CLK aren't swapped, and check 3.3V is on the square pad.</div></div>
+<div class="step"><div class="num">3</div><div><span class="file">3 - Backup Factory Firmware.bat</span> reads your dryer's firmware, saves it, and checks it.
+<table>
+  <tr><th>Ends with</th><th>Meaning</th></tr>
+  <tr><td class="ok">PERFECT MATCH / SAME FACTORY FIRMWARE</td><td>Your dryer runs the known factory code. Go to step 4. (Saved settings may differ; that's normal and they're kept.)</td></tr>
+  <tr><td>Already has the 90 C mod</td><td>The original mod or an older kit is on it. Step 4 puts on this version.</td></tr>
+  <tr><td class="bad">STOP … different version</td><td>Different program code. Don't flash. Send the screenshot and the report from step 6.</td></tr>
+</table>
+Your untouched original is saved as <code>backups\&lt;board id&gt;\MY_FACTORY_BACKUP.bin</code> and is never overwritten. Keep a copy somewhere safe.</div></div>
+<div class="step"><div class="num">4</div><div><span class="file">4 - Flash Mod.bat</span>: at <em>Calibration type</em>, press <kbd>Enter</kbd> for <strong>per-chamber</strong> calibration. Each chamber gets its own correction from <code>tools\per_chamber_calibration.txt</code> (values measured on the test unit, or your own from step 7). Type <kbd>2</kbd> instead for on-screen calibration (see ON-SCREEN CALIBRATION.txt). Next, at <em>Heat level</em>, press <kbd>Enter</kbd> for <strong>Original Recipe (90 °C)</strong>, the default. Crispy (95 °C) and Extra Crispy (100 °C) are tested on the developer's dryer; for your first runs at those levels, use a thermocouple and stay nearby (see KNOWN ISSUES.txt). At the red safety warning, type <kbd>1</kbd> and press <kbd>Enter</kbd>. Hold the wires steady for 10–20 seconds. You want <span class="ok">[OK] SUCCESS – Original Recipe (90 C) IS ON THE DRYER AND VERIFIED</span> (or the heat level you chose).</div></div>
+<p>Then unplug the ST-Link, remove the wires and header, <strong>count your pins</strong>, close the case, and put the feet back. Clean the old glue off with rubbing alcohol first; if the original tape is damaged, use <strong>3M 300LSE</strong> double-sided tape.</p>
+
+<h2 id="boards">Flashing several boards</h2>
+<p>Each board's files are kept apart automatically. Steps 2–5 read the chip's factory-programmed unique ID and use the folder <span class="file">backups\&lt;board id&gt;</span>. Step 3 asks for an optional label, such as a customer name or order number. <span class="file">backups\BOARDS.csv</span> lists every board. Steps 4 and 5 refuse a board that hasn't been backed up on this computer, so one board's backup can never be restored onto another. Finish steps 3 and 4 for one board before connecting the next.</p>
+
+<h2 id="presets">Filament presets</h2>
+<p>The kit sets the dryer's 9 presets from manufacturer drying data (Polymaker, Bambu Lab and Prusa, with Overture and Siraya Tech for comparison), taking the middle value and then going 5 °C lower. A preset sets the starting temperature only; adjust temperature and time with the buttons as usual. Full method and sources: <span class="file">FILAMENT PRESETS.txt</span>.</p>
+<table>
+  <tr><th>Preset</th><th>Factory</th><th>Kit</th><th>Time</th><th>Keep below</th></tr>
+  <tr><td>PLA</td><td>50 °C</td><td>50 °C</td><td>6 h</td><td>30 % RH</td></tr>
+  <tr><td>ABS</td><td>75 °C</td><td><strong>70 °C</strong></td><td>7 h</td><td>20 % RH</td></tr>
+  <tr><td>PETG</td><td>65 °C</td><td><strong>60 °C</strong></td><td>6 h</td><td>20 % RH</td></tr>
+  <tr><td>PET</td><td>75 °C</td><td>75 °C</td><td>8 h</td><td>20 % RH</td></tr>
+  <tr><td>PC</td><td>75 °C</td><td>75 °C</td><td>6 h</td><td>20 % RH</td></tr>
+  <tr><td>ASA</td><td>75 °C</td><td>75 °C</td><td>7 h</td><td>20 % RH</td></tr>
+  <tr><td>PA</td><td>75 °C</td><td>75 °C</td><td>10 h</td><td>20 % RH + desiccant</td></tr>
+  <tr><td>PA-CF</td><td>75 °C</td><td><strong>85 °C</strong></td><td>10 h</td><td>20 % RH + desiccant</td></tr>
+  <tr><td>TPU</td><td>60 °C</td><td><strong>65 °C</strong></td><td>8 h</td><td>20 % RH</td></tr>
+</table>
+<p class="small">Check the spool can take 85 °C before using PA-CF. The filament's own label or TDS wins if it differs.</p>
+
+<h2 id="test">Test plan</h2>
+<p>Record the display with your phone (time-lapse is fine) and stay nearby for the first hour of each 90 °C run.</p>
+<table>
+  <tr><th>#</th><th>Run</th><th>Why</th></tr>
+  <tr><td>1</td><td>Right chamber, 50 °C, 1 h</td><td>Where E2 appeared in early testing (with a high calibration offset). The key test.</td></tr>
+  <tr><td>2</td><td>Left chamber, 50 °C, 1 h</td><td>Baseline</td></tr>
+  <tr><td>3</td><td>Right chamber, 90 °C, 2 h</td><td>Full temperature</td></tr>
+  <tr><td>4</td><td>Left chamber, 90 °C, 2 h</td><td>Full temperature</td></tr>
+  <tr><td>5</td><td>Both chambers, 90 °C, 1 h</td><td>Both heaters at once</td></tr>
+  <tr><td>6</td><td>Each chamber, 40 °C, 30 min</td><td>The new minimum setting. Tells us whether 40 °C trips E2 on other dryers.</td></tr>
+  <tr><td>7</td><td>Step through all 9 presets on each side</td><td>Each should show the temperature in the presets table; then adjust with the buttons.</td></tr>
+</table>
+<p><strong>Optional, but very useful: measure your own calibration.</strong> If you have a thermocouple, push it through the filament feed hole and fix its tip <strong>where the filament sits</strong>: in open air in the middle of the chamber, in line with the spool hub, halfway between the hub and the spool's outer edge, at 12 o'clock, touching nothing. Near the vents the air can be several degrees hotter or cooler, so readings there don't tell you what the filament gets. For each chamber, set 40, 50, 60, 70, 80 and 90 °C in turn, wait until the thermocouple is steady at each (12–20 minutes), and note the display and thermocouple readings. <span class="file">CALIBRATION - DMM and K-type method.html</span> walks through it with a cheap multimeter: probe check, printable worksheet, the math by hand or spreadsheet, and an offline calculator. Put the readings in <code>tools\calibration_points.csv</code> with <span class="file">7 - Per-Chamber Calibration Helper.bat</span>, then run step 4 again and choose per-chamber. Please include the readings in your report: they show whether other dryers differ the way the test unit does.</p>
+<div class="figrow">
+<figure><img src="photos/11-probe-feed-hole.jpg" alt="Thermocouple wire entering through the filament feed hole">
+<figcaption>The thermocouple goes in through the filament feed hole; the lid stays closed.</figcaption></figure>
+<figure><img src="photos/13-rear-feed-hole.jpg" alt="Back of the dryer below the lid hinge with the rear feed-hole rubber plugs pulled out">
+<figcaption>Alternative: the rear filament feed hole, below the lid hinge. Pull out its rubber plug to feed the thermocouple in from the back.</figcaption></figure>
+<figure><img src="photos/12-probe-at-spool.jpg" alt="Thermocouple tip held in the air beside a cardboard spool">
+<figcaption>Probe tip at the spool: in open air at 12 o'clock, halfway between hub and outer edge.</figcaption></figure>
+</div>
+<p><strong>The display lags:</strong> the dryer's sensor responds more slowly than a bare thermocouple, so during warm-up the air overshoots and the display catches up later. Only use readings taken once the thermocouple has been steady for a few minutes (less than 0.3 °C change in 2 minutes).</p>
+<p><strong>Watch at 90 °C:</strong> the firmware aims its reading 2 °C below the setting and shows the reading + 2, so at 90 °C the reading has to reach about 88 °C. If it stays more than 5 °C short, the firmware's lid-open detection may stop the chamber. Note how far the display gets if it stalls.</p>
+<p><strong>The display leans toward the setting while heating:</strong> it shows only part of the difference between the reading and the target, so it usually just shows the setting. Judge how close a chamber really is with the thermocouple, not the display.</p>
+<p><strong>Normal:</strong> clicking near the heater (it cycles around 115–120 °C at the element), and a back panel hotter than the front.<br>
+<strong>Unplug it:</strong> burning smell, case warping, or any error. Note the error code, <strong>which side of the display</strong> it appears on, the temperature shown, and the time into the run.</p>
+
+<h2 id="report">Step 6: Report back</h2>
+<p>Run <span class="file">6 - Make Test Report.bat</span>. It writes <code>TEST REPORT.txt</code> with the kit version, backup check, flash log and firmware checksums filled in. It doesn't include your firmware files or personal paths. Fill in what you saw and send it, with any photos or clips, to whoever gave you this kit.</p>
+
+<h2 id="trouble">If something goes wrong</h2>
+<p><strong>Using an AI assistant for help?</strong> Paste the contents of <span class="file">AI ASSISTANT PROMPT.txt</span> into it first. That gives it this kit's facts, what each result means, and the safety rules it must stick to, so its advice matches the kit instead of guessing.</p>
+<table>
+  <tr><th>What you see</th><th>Do this</th></tr>
+  <tr><td>"folder … has a SPACE"</td><td>Move the kit folder to <code>C:\FauxPi-Beta</code> and run the step again. This only happens if your PC has short file names turned off.</td></tr>
+  <tr><td>Setup can't install Python</td><td>Install Python 3.12 from python.org (check "Add python.exe to PATH") and run Setup again.</td></tr>
+  <tr><td>"can't see the ST-Link"</td><td>Another USB port, then Zadig (step 2).</td></tr>
+  <tr><td>"can't reach the dryer's chip"</td><td>Re-seat the pins, check DIO/CLK aren't swapped, check 3.3V is on the square pad.</td></tr>
+  <tr><td>Message about ST-Link firmware too old</td><td>Update the stick with ST's free ST-Link upgrade tool, then retry.</td></tr>
+  <tr><td>Step 4 ends in [X]</td><td>Re-seat the wires and run it again. You can't brick it this way.</td></tr>
+  <tr><td>E2 (the manual calls it a PTC/heater error) or another error during a test</td><td>Unplug it. Note which side of the display shows it. Run step 5 to go back to factory, then send the report and photos.</td></tr>
+</table>
+
+<h2 id="undo">How to undo</h2>
+<p>Wire it up and run <span class="file">5 - Restore Factory Firmware.bat</span>. Choose <kbd>1</kbd> to put back <strong>your own factory backup</strong> from step 3. The kit contains no firmware of its own: if a dryer arrived already modded, step 3 undoes the mod, checks the result against the factory checksum and saves that as the backup. It takes about a minute and returns the dryer to 75 °C max.</p>
+
+<h2>Credits and the original mod</h2>
+<p>This kit was inspired by Alexey Verhogladov's original 90 °C mod, which first showed the limit could be raised. It's a separate project with its own flasher, checks and patch set, and it contains no firmware: it only edits the copy read from your own dryer. If a dryer already has the original mod, step 3 recognizes it and step 4 replaces it with this kit's version. Main differences: per-chamber calibration instead of one shared offset (the beta no longer offers a single offset), a choice of heat levels, three right-chamber-only changes left at factory so both chambers run the same code, the heater-fault threshold lowered to 35 °C, a 40 °C minimum instead of 1 °C, and curated presets.</p>
+<p>Full details, with addresses: <span class="file">WHAT THIS KIT CHANGES.txt</span>.</p>
+
+<p class="small">Faux Pi by OzarkVigilanceCommittee · © 2026 OzarkVigilanceCommittee · Code: MIT license (LICENSE.txt) · Documents and photos: CC BY 4.0 (LICENSE-DOCS.txt) · Credit and use of the name: NOTICE.txt · Inspired by the original 90 °C mod by Alexey Verhogladov, github.com/verhogladov/creality-dryer-flasher · Uses pyOCD (Apache-2.0) · Includes Zadig 2.9 by Pete Batard in third_party\zadig (a separate GPL-3.0 program, with its source; not covered by the kit's MIT license) · Not affiliated with or endorsed by Creality.</p>
+</main>
+</body>
+</html>

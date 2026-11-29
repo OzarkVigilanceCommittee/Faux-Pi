@@ -1,0 +1,100 @@
+FILAMENT PRESETS - Faux Pi V8.4(b) beta
+=============================================
+The dryer has 9 filament presets. Picking one sets the chamber's starting
+TEMPERATURE. You can still change the temperature and time with the normal
+buttons afterward. The presets store only a temperature, so set the drying
+TIME yourself from the table.
+
+Words used below:
+  RH    relative humidity: how damp the air is, in %. Filament absorbs water
+        from damp air and then prints badly (strings, bubbles, weak parts).
+        "Keep below" = store or print it in air drier than this.
+  TDS   technical data sheet: the maker's own published facts for a filament.
+  Desiccant  drying beads (like the packets in new shoes) kept with the spool.
+
+Temperatures are what the chamber air should reach. With calibration (step 4,
+option 1 or 3) the display is close to the real air temperature.
+
+ Preset  Factory  Kit    Drying time  Keep / print below
+ ------  -------  -----  -----------  ------------------
+ PLA     50 C     50 C   6 h          30 % RH
+ ABS     75 C     70 C   7 h          20 % RH (lower is better)
+ PETG    65 C     60 C   6 h          20 % RH
+ PET     75 C     75 C   8 h          20 % RH
+ PC      75 C     75 C   6 h          20 % RH
+ ASA     75 C     75 C   7 h          20 % RH (lower is better)
+ PA      75 C     75 C   10 h         20 % RH, desiccant while printing
+ PA-CF   75 C     85 C   10 h         20 % RH, desiccant while printing
+ TPU     60 C     65 C   8 h          20 % RH
+
+Changed presets: ABS, PETG, PA-CF, TPU (4 bytes in the firmware, see
+WHAT THIS KIT CHANGES.txt). The other five already matched.
+
+HOW THE VALUES WERE CHOSEN
+  1. Collected each manufacturer's published drying settings (below).
+  2. Higher-quality sources decide: Polymaker (product TDS), Bambu Lab (blast
+     oven table; middle of its range) and Prusa. Overture and Siraya Tech are
+     shown for comparison and used only where fewer than two of those publish.
+  3. Took the middle value of those, then went 5 C LOWER (rounded to 5 C) so a
+     preset never pushes a filament to the top of its published range.
+  4. Time = the middle of the published times. For PA and PA-CF the longer end
+     is used, because the kit's temperature sits below the hotter published
+     settings.
+  5. Humidity: Bambu Lab says most filaments need below 20 % RH to stay dry
+     long-term (about 2-7 days dry at 20 % RH, 2-12 hours at about 55 % RH).
+     Prusa's dry-box targets are reported (secondhand) as PLA below 30 % (up to 40 % short
+     term), PETG/TPU/PC below 20 %, ABS below 30 % (ideally 15 %) and ASA below
+     30 % (ideally 10 %). Bambu lists desiccant as required while printing PA,
+     PC and TPU.
+
+PUBLISHED DRYING SETTINGS (temperature / time)
+  PLA    Polymaker PolyLite PLA 55 C / 6 h; Bambu 50-60 C / 8 h;
+         Prusament PLA 45 C / 6 h; Overture 50 C / 7 h
+  ABS    Polymaker PolyLite ABS 70 C / 6 h; Bambu 75-85 C / 8 h;
+         Overture 75 C / 7 h
+  PETG   Polymaker PolyLite PETG 65 C / 6 h; Bambu 60-70 C / 8 h;
+         Prusament PETG 55 C / 6 h; Overture 65 C / 7 h
+  PET    Bambu PET-CF 75-85 C / 8-12 h; Siraya Tech PET-CF/GF 100-120 C /
+         4-6 h only if it shows moisture (above this dryer's 90 C limit)
+  PC     Polymaker PolyLite PC and PolyMax PC-FR 75 C / 6 h; Bambu 75-85 C /
+         8 h; Prusament PC Blend 85 C / 5 h; Overture 75 C / 7 h
+  ASA    Polymaker ASA 70 C / 7 h; Bambu 75-85 C / 8 h; Prusament ASA
+         80 C / 4 h; Overture 75 C / 7 h
+  PA     Polymaker PolyMide CoPA 80 C / 6 h (up to 10-12 h); Bambu 75-85 C /
+         8-12 h; Overture Easy Nylon 95 C / 7 h
+  PA-CF  Polymaker PA6-CF and Fiberon PA612-CF 100 C / 8 h; Bambu 75-85 C /
+         8-12 h; Prusament PA11-CF 90 C / 6 h
+  TPU    Polymaker PolyFlex TPU95 70 C / 8 h; Bambu 65-75 C / 8 h;
+         Prusament TPU 60 C / 4-6 h; Overture 70 C / 7 h
+
+CAUTIONS
+  - Your filament's own label or TDS wins if it says something different.
+  - Many plastic and cardboard spools soften above about 80 C. Check the spool
+    before using the PA-CF preset (85 C); respool onto a heat-safe spool if
+    unsure.
+  - Bambu Lab notes PC can turn brittle after repeated drying cycles; if it was
+    stored sealed, about 2 hours may be enough.
+  - Several makers (Overture, Siraya Tech, Prusa) warn against over-drying:
+    longer is not always better. Siraya Tech says not to dry its filament
+    straight out of a sealed bag.
+  - Using Auto mode? Set its humidity threshold to the "keep below" value for
+    the filament in that chamber.
+
+Sources (checked 2026-11-20):
+  Bambu Lab Wiki, "Filament Drying Recommendations"
+    https://wiki.bambulab.com/en/filament-acc/filament/dry-filament
+  Prusa Knowledge Base, "Drying filament"
+    https://help.prusa3d.com/article/drying-filament_332092
+  Polymaker product pages / TDS: PolyLite PETG, PolyLite PC, PolyMide CoPA,
+    Fiberon PA612-CF15, PolyMide PA6-CF (polymaker.com, wiki.polymaker.com);
+    PolyLite PLA / ABS / ASA and PolyFlex TPU95 values as reported by drying
+    charts that cite Polymaker (not re-checked on Polymaker's own pages)
+  Overture Filament Drying Guide
+    https://overture3d.com/blogs/overture-blogs/how-to-dry-3d-printer-filament
+  Siraya Tech Fibreheart PET-GF user manual
+    https://siraya.tech/pages/siraya-tech-fibreheart-pet-gf-filament-user-manual-user-guide
+
+Faux Pi by OzarkVigilanceCommittee.
+Copyright (c) 2026 OzarkVigilanceCommittee.
+Code: MIT license (LICENSE.txt). Documents and photos: CC BY 4.0
+(LICENSE-DOCS.txt). Credit and use of the name: NOTICE.txt.

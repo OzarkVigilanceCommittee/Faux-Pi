@@ -1,0 +1,90 @@
+@echo off
+rem Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
+setlocal
+title Faux Pi - Step 1: Setup
+cd /d "%~dp0"
+echo.
+echo  =====================================================================
+echo   Faux Pi by OzarkVigilanceCommittee
+echo   STEP 1 - SETUP  (run once, needs internet, takes about 5 minutes)
+echo   No hardware needed. The ST-Link does NOT need to be plugged in.
+echo  =====================================================================
+echo.
+call "%~dp0tools\common.bat" nocheck || goto :fail
+
+echo  [1/4] Looking for Python...
+call :findpy
+if defined PY goto :havepy
+echo        No suitable Python found. Installing Python 3.12 alongside anything you have
+echo        (Windows may ask to allow it)...
+winget install -e --id Python.Python.3.12 --scope user --accept-package-agreements --accept-source-agreements
+call :findpy
+if defined PY goto :havepy
+echo.
+echo  [X] Couldn't install Python automatically.
+echo      Install it from https://www.python.org/downloads/ (check "Add python.exe to PATH"),
+echo      then run this script again.
+goto :fail
+
+:havepy
+echo        Using: %PY%
+%PY% --version
+echo.
+echo  [2/4] Creating a private Python environment in this folder...
+if not exist "%VPY%" goto :makevenv
+"%VPY%" -c "import sys; sys.exit(0 if (3, 8) <= sys.version_info[:2] <= (3, 13) else 1)" >nul 2>&1
+if not errorlevel 1 goto :venvok
+echo        Old environment uses an unsupported Python - rebuilding it...
+rmdir /s /q "%ROOT%.venv"
+:makevenv
+%PY% -m venv "%ROOT%.venv"
+:venvok
+if not exist "%VPY%" goto :fail
+"%VPY%" -m pip install --upgrade pip --quiet --disable-pip-version-check
+echo        Installing pyOCD (the flashing tool)...
+"%VPY%" -m pip install "pyocd>=0.36" --quiet --disable-pip-version-check
+if errorlevel 1 goto :fail
+echo.
+echo  [3/4] Downloading support for the dryer's chip (GD32F303). Can take 1-3 minutes...
+"%VPY%" -m pyocd list --targets 2>nul | findstr /i "gd32f303cb" >nul
+if not errorlevel 1 goto :packok
+"%VPY%" -m pyocd pack install gd32f303cb
+"%VPY%" -m pyocd list --targets 2>nul | findstr /i "gd32f303cb" >nul
+if errorlevel 1 goto :fail
+:packok
+echo        Chip support installed.
+echo.
+echo  [4/4] Self-test (checks the kit's tools without touching any hardware)...
+"%VPY%" -I "%FLASHER%" selftest
+if errorlevel 1 goto :fail
+echo.
+echo  =====================================================================
+echo   [OK] SETUP COMPLETE.
+echo   Next: plug in the ST-Link and run "2 - Test Connection.bat"
+echo  =====================================================================
+echo.
+pause
+exit /b 0
+
+:fail
+echo.
+echo  =====================================================================
+echo   [X] SETUP DID NOT FINISH. Nothing was changed on the dryer.
+echo   Send a screenshot of this window to whoever gave you this kit.
+echo  =====================================================================
+echo.
+pause
+exit /b 1
+
+rem Find Python 3.8-3.13. Newer versions (3.14+) don't have pyOCD's parts for Windows yet.
+:findpy
+set "PY="
+for %%V in (312 313 311) do if not defined PY if exist "%LOCALAPPDATA%\Programs\Python\Python%%V\python.exe" call :trypy "%LOCALAPPDATA%\Programs\Python\Python%%V\python.exe"
+for %%V in (3.12 3.13 3.11) do if not defined PY if exist "%LOCALAPPDATA%\Python\pythoncore-%%V-64\python.exe" call :trypy "%LOCALAPPDATA%\Python\pythoncore-%%V-64\python.exe"
+if not defined PY call :trypy python
+exit /b 0
+
+:trypy
+%* -c "import sys; sys.exit(0 if (3, 8) <= sys.version_info[:2] <= (3, 13) else 1)" >nul 2>&1
+if not errorlevel 1 set PY=%*
+exit /b 0

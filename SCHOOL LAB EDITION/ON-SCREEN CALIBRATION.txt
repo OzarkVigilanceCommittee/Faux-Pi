@@ -1,0 +1,117 @@
+ON-SCREEN CALIBRATION - Faux Pi V8.4(b) beta, school lab edition
+=================================================================
+BETA: tested in a computer simulation of the dryer so far (results at the end
+of this file). The first test on a real dryer is still to come.
+
+WHAT IT IS
+  The dryer's temperature sensors aren't perfect: each chamber can read a few
+  degrees too high or too low. "Calibrating" means telling the dryer how far
+  off it is, so it heats to the temperature you actually set.
+  With step 4 option 2 you flash once, then calibrate each chamber using the
+  dryer's own buttons and a thermocouple. No computer needed after the flash.
+
+WHAT YOU NEED
+  - A thermocouple and a meter that reads it (a multimeter with a K-type input
+    is fine). Check it first in a glass of ice water: it should read 0 C. If it
+    reads, say, +1 C, take 1 off every reading.
+  - An empty spool (cardboard is best) in the chamber, to hold the probe near.
+  - About 20 minutes per temperature, mostly waiting.
+
+THE BUTTONS
+  CHAMBER = the button that switches between the left and right chamber.
+  SET     = the button that opens the settings menu.
+  UP / DOWN = the buttons that raise and lower a setting.
+
+FLASH IT (once)
+  Do steps 1-3 as usual, then step 4 and type 2 for ON-SCREEN calibration.
+  At the heat level question press Enter for Original Recipe (90 C).
+  Each chamber starts with the correction from
+  tools\per_chamber_calibration.txt (the same as option 1).
+
+CALIBRATE A CHAMBER
+  1. Push the thermocouple in through that chamber's filament feed hole and fix
+     the tip where the filament sits: in open air, halfway between the spool's
+     center and its outer edge, at the top, touching nothing (photos in
+     GUIDE.html). Keep the lid closed and the meter outside the dryer.
+  2. Start the chamber at a temperature, for example 60 C. Wait until the meter
+     reading is steady: it changes by less than 0.3 C in 2 minutes. This
+     usually takes 12-20 minutes.
+  3. Press CHAMBER until that chamber is the one shown. If a menu is open, wait
+     5 seconds for it to close.
+  4. Hold UP and DOWN together for about 2 seconds, until "CAL" starts blinking
+     where the filament name is normally shown. Let go.
+  5. Within 5 seconds, press SET twice. The name area now shows "CAL  L" (left)
+     or "CAL  r" (right). You're in calibration mode.
+  6. The temperature area shows the chamber temperature as the dryer measures
+     it. Press UP or DOWN until it shows the same number as your meter
+     (rounded to the nearest whole degree). Each press changes it by 1 C,
+     straight away.
+  7. Press SET to save and leave. (If you don't touch any button for 15
+     seconds, it also saves and leaves by itself.)
+  That's one "point". Do the same at other temperatures, at least 3 C apart,
+  for example 45, 60, 75 and 90 C. More points = more accurate. Between your
+  points the dryer blends the corrections; above your highest point and below
+  your lowest, it uses the nearest point's correction.
+  When you're done, the chamber should hold the temperature you set, measured
+  at the spool.
+
+OTHER THINGS YOU CAN DO
+  Cancel (while "CAL" is blinking): press CHAMBER, or just wait 5 seconds.
+  Start a chamber over: in calibration mode, hold UP and DOWN together for 3
+    seconds until "CLEAr" shows. Then press SET to save. That chamber's points
+    are deleted and it goes back to its starting correction.
+  Redo a point: calibrate again at about the same temperature (within 2.5 C).
+    The new point replaces the old one.
+
+LIMITS (to keep it safe)
+  - Up to 12 points per chamber.
+  - Each point can correct from -8 to +15 C. Turning the reading DOWN makes the
+    dryer heat MORE, so that direction is kept small.
+  - The calibration screen always shows Celsius, even if the dryer is set to F.
+
+KEEPING YOUR POINTS
+  - The points are saved inside the dryer and stay after it's unplugged.
+  - Flashing step 4 option 2 again keeps them (the kit reads them first).
+  - Step 5 (back to factory) deletes them.
+  - Step 3 saves a copy on the computer, and the step 6 report lists them.
+
+TECHNICAL DETAILS (you can skip this)
+  Hooks (factory bytes -> patched):
+    0x00924  vldr s0,=50.0 (sensor formula)  -> bl conversion routine
+    0x04608  bl 0x08005FD0 (end of start-up)  -> bl init: zero state, load points
+    0x04752  bl 0x08004AD4 (100 ms key/menu)  -> bl key routine (calls the
+             original menu code whenever calibration isn't active)
+    0x02218  b.w 0x08002F6E (send LCD frame)  -> b.w display routine (copies
+             the frame and overlays "CAL"/temperature only while active)
+  Code 0x08007000 (about 1.6 KB), constants 0x08007800, RAM state 0x20001800
+  (above everything the firmware uses). Reading = base line + blended
+  correction; nothing changes until a point is saved. The firmware takes
+  (reading + 2 C) as the chamber temperature: it regulates the reading to
+  (setting - 2) and its normal screen shows reading + 2. The calibration
+  screen shows the same reading + 2, so matching it to the probe makes the
+  chamber air settle at the setting.
+  Points: flash page 0x0801F000, magic "DFC1", 12 (reading, correction) pairs
+  per chamber, CRC-32 checked at start-up; the settings page 0x0801F800 is
+  separate. Points are kept at least 2.5 C apart; when full, a new point
+  replaces the nearest one.
+
+EMULATION TESTS (whole firmware running in an ARM emulator with modeled
+sensors, heater, LCD driver, touch keys and flash; dev\EMULATION RESULTS.txt)
+  - With no points saved: readings bit-identical to the kit builds, and display,
+    settings and heater output identical over a scripted heating session.
+  - Entry: needs a 1.5 s UP+DOWN hold on the normal screen, then SET twice
+    within 5 s; short holds, single keys, open menus and the chamber button
+    don't enter. Only the selected chamber is calibrated.
+  - Adjust, 15 s timeout, SET to leave, clear, limits, 12-point capacity,
+    replacement, blending between points, power-cycle persistence, corrupt
+    page ignored, settings and points saved independently.
+  - Closed loop: with the left sensor reading 4 C low, a 60 C setting gave
+    62.0 C air; after a 2-step on-screen calibration against the modeled
+    probe it gave 60.6 C.
+  - 8 minutes of random key presses while heating: no faults, record always
+    valid, flash only ever written in the two data pages.
+
+Faux Pi by OzarkVigilanceCommittee.
+Copyright (c) 2026 OzarkVigilanceCommittee.
+Code: MIT license (LICENSE.txt). Documents and photos: CC BY 4.0
+(LICENSE-DOCS.txt). Credit and use of the name: NOTICE.txt.

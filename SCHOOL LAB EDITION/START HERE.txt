@@ -1,0 +1,96 @@
+FAUX PI V8.4(b) BETA - SCHOOL LAB EDITION (2026-11-25)
+=============================================================
+These are step-by-step instructions written for students and first-timers.
+The scripts (1 - Setup.bat and the rest) and the other files are in the main
+kit folder, one level up from this folder.
+
+WHAT THIS DOES
+  Changes the program inside the dryer so it goes up to 90 C (normally 75 C),
+  gives each chamber its own temperature correction, and updates the filament
+  presets. A small USB programmer (an "ST-Link") connects to the dryer's
+  circuit board with 4 wires. The kit's scripts do the rest, and the dryer's
+  original program is saved first so it can always be put back.
+
+READ FIRST
+  GUIDE.html (in this folder) - the full instructions with photos. Double-click it to open it in
+  your web browser. In a school lab, show your teacher the safety rules and the
+  wiring table in the guide before you start.
+
+THE STEPS (Windows: in the main kit folder, double-click them in order)
+  Each one says what to check first and ends with [OK] or [X].
+  Only go to the next step after an [OK].
+
+  1 - Setup.bat                      once; needs internet; dryer not needed
+  2 - Test Connection.bat            checks the wiring; changes nothing
+  3 - Backup Factory Firmware.bat    saves the dryer's program and checks it
+  4 - Flash Mod.bat              puts the mod on (press Enter if unsure)
+  5 - Restore Factory Firmware.bat   puts the original back, any time
+  6 - Make Test Report.bat           writes TEST REPORT.txt to send back
+  7 - Per-Chamber Calibration Helper  optional: turns thermocouple readings
+                                       into correction values
+  third_party\zadig\zadig-2.9.exe   only if step 2 can't find the ST-Link
+                                     (in the main kit folder)
+
+LINUX: open a terminal in the main kit folder and type   bash fauxpi.sh
+  Same steps and checks in a menu. Needs Python 3.8-3.13 with venv
+  (Debian/Ubuntu: sudo apt install python3-venv). No Zadig needed.
+
+WIRING  (on the dryer's board, the 5 holes labeled J25: RST GND CLK DIO VCC)
+   ST-Link SWDIO -> DIO      ST-Link SWCLK -> CLK
+   ST-Link GND   -> GND      ST-Link 3.3V  -> VCC (the SQUARE hole)
+   Nothing on RST. NEVER connect the ST-Link's 5V pin.
+
+SAFETY RULES
+  - The dryer's power cord stays UNPLUGGED from the wall the whole time the
+    case is open or wires are attached. The ST-Link powers the chip.
+  - The display stays dark while you work. That's normal.
+  - Step 4 only runs after step 3 says [OK] for the same dryer.
+  - [X] or STOP: stop, take a screenshot, and send it to whoever gave you the
+    kit (or show your teacher).
+  - Count your pins and wires before closing the case.
+  - The dryer can't be broken this way: step 5 always puts it back.
+
+WHAT YOU GET
+  Settings from 40 to 90 C, filament presets from the makers' own drying data
+  (FILAMENT PRESETS.txt), and a temperature correction for each chamber.
+  Step 4 asks which kind:
+    Enter (1)  per-chamber correction (test unit's values, or your own)
+    3          on-screen calibration (beta): fine-tune each chamber with the
+               dryer's buttons and a thermocouple. ON-SCREEN CALIBRATION.txt
+    2          older single correction for both chambers
+
+SEVERAL DRYERS
+  The kit tells dryers apart by a unique ID number built into each chip, and
+  keeps each one's files in backups\<board id>. Finish one dryer before
+  connecting the next. Moving from another kit? Copy its backups folder in;
+  the first step that connects asks whether they belong to that dryer.
+
+OTHER FILES (in this folder: GUIDE, ON-SCREEN CALIBRATION, FILAMENT PRESETS and
+the calibration method page; everything else is in the main kit folder)
+  GUIDE.html                  full instructions, photos and test plan
+  ON-SCREEN CALIBRATION.txt   step 4 option 2: calibrate on the dryer itself
+  CALIBRATION - DMM and K-type method.html   measure your own correction
+  FILAMENT PRESETS.txt        preset temperatures, drying times, humidity
+  KNOWN ISSUES.txt            what hasn't been tested yet; read it first
+  TESTER COVER NOTE.html      (main kit folder) what to send back, shopping list
+  branding\                   (main kit folder) Faux Pi logo files
+  AI ASSISTANT PROMPT.txt     paste into an AI assistant if you use one for help
+  WHAT THIS KIT CHANGES.txt   technical: every byte changed, and why
+  VERSION.txt, LICENSE.txt (code, MIT), LICENSE-DOCS.txt (documents, CC BY 4.0),
+  NOTICE.txt (credit), THIRD-PARTY NOTICES.txt
+  third_party\zadig\          Zadig, the free USB driver tool, with its source
+  SHA256SUMS.txt              checksums to confirm your copy is complete
+  backups\                    made by step 3: your dryer's program; don't share it
+  dev\                        technical: developer tools and test results
+
+Faux Pi by OzarkVigilanceCommittee.
+Copyright (c) 2026 OzarkVigilanceCommittee.
+Code: MIT license (LICENSE.txt). Documents and photos: CC BY 4.0
+(LICENSE-DOCS.txt). Credit and use of the name: NOTICE.txt.
+Contains no Creality firmware. Inspired by the
+original 90 C mod by Alexey Verhogladov:
+https://github.com/verhogladov/creality-dryer-flasher
+Uses pyOCD (Apache-2.0). Includes Zadig 2.9 by Pete Batard in third_party\zadig:
+a separate GPL-3.0 program, with its source, not covered by the kit's MIT license.
+Not affiliated with or endorsed by Creality. Changing the firmware voids the
+dryer's warranty. Use at your own risk.

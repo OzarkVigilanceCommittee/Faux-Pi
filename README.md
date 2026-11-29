@@ -1,0 +1,90 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/lockups/faux-pi-horizontal-for-dark-backgrounds.svg">
+    <img src="branding/lockups/faux-pi-horizontal-for-light-backgrounds.svg" alt="Faux Pi - Same Pi, Hotter Oven" width="560">
+  </picture>
+</p>
+
+# Faux Pi
+
+**Same Pi, Hotter Oven.** Faux Pi is a free kit that upgrades the firmware of the
+Creality Space Pi X4 Lite filament dryer (model DB-06). The factory firmware stops at
+75 °C. Faux Pi raises that to 90 °C, with optional 95 and 100 °C heat levels, and adds
+features Creality doesn't offer.
+
+> **Status: beta (V8.4(b)), not released yet.** Testing is under way on the developer's
+> dryer before the first release candidate. Don't share builds from this repo yet.
+
+## What you get
+
+- **Pick your heat level when you flash:** Original Recipe 90 °C (default), Crispy 95 °C
+  or Extra Crispy 100 °C.
+- **40 °C minimum** (factory 45), with the heater-fault check retuned so low settings
+  don't trip a false E2.
+- **Per-chamber calibration:** each chamber gets its own sensor correction. Measure your
+  own dryer with a thermocouple and step 7 works out the numbers.
+- **On-screen calibration** (step 4, option 2): correct each chamber's reading with the
+  dryer's own buttons; the corrections survive power cuts.
+- **Always On drying timer:** press past 48 h (or below 0 h) and the timer shows a slowly
+  blinking `--:On:--`; the chamber dries until you stop it. 90 °C and below, °C or °F,
+  each chamber on its own. Nothing extra is written to the dryer's memory.
+- **Updated filament presets** (ABS, PETG, PA-CF, TPU) from manufacturers' drying data.
+- **Safety first:** the kit saves your dryer's own factory firmware before changing
+  anything (step 5 restores it), checks the factory version by checksum, verifies every
+  write and keeps the factory protections (heater stop at 140 °C, sensor and lid checks).
+
+## Tested so far (one dryer: the developer's)
+
+| Feature | Result |
+| --- | --- |
+| 90 °C, 95 °C and 100 °C | Passed; 100 °C on both chambers at once and for 4 hours |
+| 40 °C minimum, no false E2 | Passed |
+| Per-chamber calibration | Passed: within 1.5 °C from 40 to 100 °C on both chambers |
+| Always On timer | Passed: both ends of the timer, °C and °F, power cut, two jobs at once |
+| Filament presets | Passed |
+| Backup, flash, verify, restore, test report | Passed (Windows) |
+| On-screen calibration | Emulator tests pass; real-dryer test in progress |
+| Linux script | Checked without a dryer only |
+
+Full details: [KNOWN ISSUES.txt](KNOWN%20ISSUES.txt) and
+[WHAT THIS KIT CHANGES.txt](WHAT%20THIS%20KIT%20CHANGES.txt).
+
+## Getting started
+
+1. Download the kit zip from the **Releases** page (it includes the USB driver tool).
+2. Read **START HERE.txt**, then **GUIDE.html**.
+3. Double-click the numbered scripts in order on Windows (Linux: `bash fauxpi.sh`).
+   Only move on when a step ends with **[OK]**.
+
+You need an ST-Link V2 programmer, a few 0.1" jumper wires and about an hour. A K-type
+thermocouple meter is optional, for calibration. First-timers and classrooms: see
+[SCHOOL LAB EDITION](SCHOOL%20LAB%20EDITION/).
+
+**Unplug the dryer from the wall whenever the case is open or the ST-Link is attached,
+and never connect the ST-Link's 5V pin.**
+
+## What's in this repo
+
+| Path | What it is |
+| --- | --- |
+| `1 - Setup.bat` ... `7 - ...bat`, `fauxpi.sh` | The steps, for Windows and Linux |
+| `tools/` | The patch builders, checks and helpers the steps call |
+| `dev/` | Patch sources and the emulator test suite (needs your own factory dump; none is included) |
+| `branding/` | Logo pack: SVG and PNG, text converted to shapes |
+| `photos/` | Wiring and label photos used by the guides |
+| `third_party/zadig/` | Zadig USB driver tool with its license and source |
+| `SHA256SUMS.txt` | Checksums of every kit file |
+
+The kit contains **no Creality firmware**. It reads your dryer's firmware, patches a short
+documented list of locations, and writes it back.
+
+## License
+
+Code: [MIT](LICENSE.txt). Documents, photos and logo artwork:
+[CC BY 4.0](LICENSE-DOCS.txt). Third-party parts keep their own licenses
+([THIRD-PARTY NOTICES.txt](THIRD-PARTY%20NOTICES.txt)). Please credit reuse as
+"Faux Pi by OzarkVigilanceCommittee"; the name itself is covered in
+[NOTICE.txt](NOTICE.txt).
+
+Opening the dryer and changing its firmware voids its warranty; you use this kit at your
+own risk. Faux Pi is not affiliated with or endorsed by Creality.
