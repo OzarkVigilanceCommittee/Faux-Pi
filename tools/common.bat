@@ -3,6 +3,15 @@ rem Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICE
 rem Shared settings for the kit's scripts. The numbered scripts call this.
 set "ROOT=%~dp0.."
 for %%I in ("%ROOT%") do set "ROOT=%%~fI\"
+rem Python can't build its environment on a network share (mapped drive or
+rem \\server\share path): stop early with a clear message. To skip this check,
+rem set FAUXPI_ALLOW_NETWORK=1 before running a step.
+if defined FAUXPI_ALLOW_NETWORK goto :netok
+if "%ROOT:~0,2%"=="\\" goto :network
+set "DRV="
+for %%I in ("%ROOT%") do set "DRV=%%~dI"
+if defined DRV (net use %DRV% >nul 2>&1 && goto :network)
+:netok
 rem Use the short 8.3 form of the path (no spaces), e.g. C:\Users\JOHNSM~1\...
 set "SROOT="
 for %%I in ("%ROOT%.") do set "SROOT=%%~sI"
@@ -13,7 +22,7 @@ set "CHECKPY=%ROOT%tools\check_backup.py"
 set "BACKUPS=%ROOT%backups"
 rem Each board's files live in backups\<board id>\ - tools\identify.bat sets
 rem MYBACKUP, MYMOD, MYMODPC, MYMODOS, STATUSFILE and FLASHLOG for the connected board.
-set "KITVER=V8.4.1(b) (2026-11-29)"
+set "KITVER=V8.4.2(b) (2026-11-30)"
 if not "%ROOT: =%"=="%ROOT%" goto :spaces
 if not exist "%ROOT%tmp" mkdir "%ROOT%tmp"
 if not exist "%BACKUPS%" mkdir "%BACKUPS%"
@@ -27,6 +36,17 @@ exit /b 0
 :nosetup
 echo.
 echo  [X] Setup hasn't been run yet. Double-click "1 - Setup.bat" first.
+echo.
+exit /b 1
+
+:network
+echo.
+echo  [X] This folder is on a NETWORK drive:
+echo        %ROOT%
+echo      Python can't set itself up there, and your dryer's backup belongs
+echo      on your PC anyway. Copy the whole kit folder to your PC (for example
+echo      your Desktop, or C:\FauxPi-Beta), delete any .venv folder that came
+echo      along, and run the steps from the copy.
 echo.
 exit /b 1
 

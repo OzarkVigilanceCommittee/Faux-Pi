@@ -4,7 +4,10 @@ The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
 
 ## Beta series
 
-- **V8.4.1(b), 2026-11-29 (current, public beta):** hides a harmless pyOCD SVD
+- **V8.4.2(b), 2026-11-30 (current, public beta):** Windows steps stop with a clear
+  message when the kit is on a network drive (setup used to fail with `WinError 2` /
+  `No module named pip`); docs say to unzip to the PC. Firmware unchanged.
+- **V8.4.1(b), 2026-11-29 (public beta):** hides a harmless pyOCD SVD
   `ParseError` traceback when connecting (first Linux tester report); better advice when
   the chip doesn't answer (GND, 3.3 V check, USB port, wires). Firmware unchanged.
 - **V8.4(b), 2026-11-27 (public beta from 2026-11-29):** fixed the Always On display, which

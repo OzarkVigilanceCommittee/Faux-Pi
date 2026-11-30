@@ -10,8 +10,20 @@ moves to release-candidate (RC) status once testing is done.
 
 BETA SERIES
 
-V8.4.1(b) (2026-11-29)  - PUBLIC BETA (FauxPi-V8.4.1b.zip, GitHub release
-                          v8.4.1-beta)
+V8.4.2(b) (2026-11-30)  - PUBLIC BETA (FauxPi-V8.4.2b.zip, GitHub release
+                          v8.4.2-beta)
+  - Every Windows step now stops at once, with a clear message, if the kit
+    folder is on a network drive (a mapped drive letter or a \\server\share
+    path). Python can't build the kit's environment there: setup failed with
+    "Actual environment location may have moved", "WinError 2" and "No module
+    named pip". Fix: copy the folder to the PC. Set FAUXPI_ALLOW_NETWORK=1 to
+    skip the check (tools\common.bat). Reported by the first outside tester.
+  - START HERE, GUIDE and the School Lab guide say to unzip to a folder on the
+    PC, not a network drive; new SETUP section in KNOWN ISSUES.
+  - Firmware, heat levels and steps unchanged.
+
+V8.4.1(b) (2026-11-29)  - public beta (GitHub release v8.4.1-beta);
+                          superseded by V8.4.2(b)
   - Step 2 and the flasher no longer print the long
     "xml.etree.ElementTree.ParseError ... load-svd" tracebacks. They came from
     pyOCD loading the register description (SVD) in GigaDevice's GD32F30x

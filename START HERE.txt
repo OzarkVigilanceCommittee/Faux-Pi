@@ -1,4 +1,4 @@
-FAUX PI V8.4.1(b) BETA (2026-11-29)
+FAUX PI V8.4.2(b) BETA (2026-11-30)
 Creality Space Pi X4 Lite, 90 C mod (95 and 100 C heat levels too)
 =================================================
 BETA SERIES. The alpha series closed at 7.5.8 (2026-11-26); everything it
@@ -16,8 +16,9 @@ in C and F.
 Read GUIDE.html first, then "ON-SCREEN CALIBRATION.txt".
 Step-by-step version for students and first-timers: folder SCHOOL LAB EDITION.
 
-WINDOWS: double-click the numbered scripts in order. Each one says what to
-check first and ends with [OK] or [X]. Only move on after an [OK].
+WINDOWS: unzip the kit to a folder on your PC (for example the Desktop), not
+a network drive. Then double-click the numbered scripts in order. Each one
+says what to check first and ends with [OK] or [X]. Only move on after an [OK].
 
   1 - Setup.bat                      once; needs internet; no hardware
   2 - Test Connection.bat            only reads; changes nothing

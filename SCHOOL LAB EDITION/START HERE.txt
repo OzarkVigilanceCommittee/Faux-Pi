@@ -1,4 +1,4 @@
-FAUX PI V8.4.1(b) BETA - SCHOOL LAB EDITION (2026-11-29)
+FAUX PI V8.4.2(b) BETA - SCHOOL LAB EDITION (2026-11-30)
 =============================================================
 These are step-by-step instructions written for students and first-timers.
 The scripts (1 - Setup.bat and the rest) and the other files are in the main

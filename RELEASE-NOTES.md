@@ -1,18 +1,22 @@
-# Faux Pi V8.4.1(b): public beta
+# Faux Pi V8.4.2(b): public beta
 
 **Same Pi, Hotter Oven.** A free firmware kit for the Creality Space Pi X4 Lite filament
-dryer (model DB-06). Download **FauxPi-V8.4.1b.zip** below, unzip it, then read
+dryer (model DB-06). Download **FauxPi-V8.4.2b.zip** below, unzip it, then read
 **START HERE.txt** and **GUIDE.html**.
 
-## New in V8.4.1(b)
+## New in V8.4.2(b)
 
-- **No more scary tracebacks when connecting.** pyOCD used to print long
-  `xml.etree.ElementTree.ParseError ... load-svd` tracebacks. They came from a malformed
-  register-description file in GigaDevice's chip pack and never affected flashing. The kit
-  now hides that one harmless error; every other message still shows.
-- **Better help when the chip doesn't answer** (`Get IDCODE error` / "can't reach the
-  dryer's chip"): check GND, measure about 3.3 V between VCC and GND, and try a USB port
-  on the computer itself and other jumper wires.
+- **Clear stop on network drives (Windows).** If the kit folder is on a network drive or NAS
+  share (a mapped drive like `Z:` or a `\\server\share` path), every step now stops right
+  away and says to copy the folder to your PC. Before, setup failed with `WinError 2` and
+  `No module named pip`.
+- **Unzip to your PC** (for example the Desktop), not a network drive.
+
+## Also since V8.4(b)
+
+- The long, harmless `ParseError ... load-svd` tracebacks when connecting are hidden.
+- Better help when the dryer's chip doesn't answer (`Get IDCODE error`): check GND,
+  measure about 3.3 V between VCC and GND, try a USB port on the computer and other wires.
 - Firmware, heat levels and steps are unchanged from V8.4(b).
 
 ## What's in it

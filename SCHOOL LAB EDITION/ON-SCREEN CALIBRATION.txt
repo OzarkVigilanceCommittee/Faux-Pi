@@ -1,4 +1,4 @@
-ON-SCREEN CALIBRATION - Faux Pi V8.4.1(b) beta, school lab edition
+ON-SCREEN CALIBRATION - Faux Pi V8.4.2(b) beta, school lab edition
 =================================================================
 BETA: tested on a real dryer (the developer's) and in a computer simulation
 of the dryer (results at the end of this file).

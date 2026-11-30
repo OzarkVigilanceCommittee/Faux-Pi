@@ -86,6 +86,15 @@ ON-SCREEN CALIBRATION AND ALWAYS ON
     On run heats until you stop it: check on it as you would any long drying
     run.
 
+SETUP (STEP 1)
+  - Run the kit from a folder on your PC, not a network drive or NAS share
+    (a mapped drive letter like Z: or a \\server\share path). Python can't
+    build the kit's environment there: setup failed with "Actual environment
+    location may have moved", "WinError 2" and "No module named pip". Since
+    V8.4.2 every Windows step checks for this and stops with a clear message.
+    Copy the folder to your PC, delete any .venv inside it, and run step 1
+    again. (Advanced: set FAUXPI_ALLOW_NETWORK=1 to skip the check.)
+
 CONNECTING (STEP 2 AND LATER)
   - "STLink error ... Get IDCODE error" / "can't reach the dryer's chip": the
     ST-Link works but the chip isn't answering. Almost always wiring: re-seat

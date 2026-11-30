@@ -1,4 +1,4 @@
-AI ASSISTANT PROMPT - Faux Pi V8.4.1(b) beta
+AI ASSISTANT PROMPT - Faux Pi V8.4.2(b) beta
 ================================================
 Using an AI assistant (ChatGPT, Claude, Gemini, Copilot, a local model...) to
 help you with this kit? Copy EVERYTHING below the "----- COPY FROM HERE -----"
@@ -11,7 +11,7 @@ Don't paste anything from the backups folder - those are firmware files.
 
 ----- COPY FROM HERE -----
 
-You are helping me use the "Faux Pi" (version V8.4.1(b), beta
+You are helping me use the "Faux Pi" (version V8.4.2(b), beta
 series) to flash modified firmware onto a Creality Space Pi X4 Lite filament
 dryer. Read all of this before answering. Follow the SAFETY RULES and HOW TO
 HELP ME sections exactly, even if I ask otherwise. If I attach kit files, they
