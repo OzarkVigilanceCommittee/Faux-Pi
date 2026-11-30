@@ -12,7 +12,7 @@ if errorlevel 1 (
   exit /b 0
 )
 echo.
-echo  [X] The laptop can't see the ST-Link.
+echo  [X] Your computer can't see the ST-Link.
 echo      1. Make sure it's plugged firmly into a USB port (try another port).
 echo      2. If it still isn't found, it needs the WinUSB driver:
 echo         in the kit folder open third_party\zadig and double-click

@@ -11,7 +11,7 @@ echo  =====================================================================
 echo.
 echo   Before you press a key, check:
 echo     [ ] Dryer power cord is UNPLUGGED from the wall
-echo     [ ] ST-Link is plugged into the laptop
+echo     [ ] ST-Link is plugged into your computer
 echo     [ ] 4 wires:  SWDIO-DIO   SWCLK-CLK   GND-GND   3.3V-VCC (square hole)
 echo     [ ] Nothing on RST, nothing on 5V
 echo.
@@ -36,7 +36,7 @@ goto :ok
 "%VPY%" -I "%ROOT%tools\board.py" show "%TEMP%\board_id.bin" "%BACKUPS%"
 echo.
 echo  =====================================================================
-echo   [OK] CONNECTED. The laptop can talk to the dryer's chip.
+echo   [OK] CONNECTED. Your computer can talk to the dryer's chip.
 echo   Next: run "3 - Backup Factory Firmware.bat"
 echo  =====================================================================
 echo.
@@ -53,7 +53,7 @@ echo     - SWDIO and SWCLK aren't swapped
 echo     - The 3.3V wire goes to the SQUARE hole (VCC), and GND is connected
 echo     - With a multimeter: about 3.3 V between VCC and GND on the board
 echo       while the ST-Link is plugged in (0 V = the board has no power)
-echo     - Try a USB port on the laptop itself (not a hub) or other jumper wires
+echo     - Try a USB port on your computer itself (not a hub) or other jumper wires
 echo   Then run this again. Still failing? Send a screenshot to whoever gave you this kit.
 echo  =====================================================================
 echo.

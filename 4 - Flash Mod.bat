@@ -121,7 +121,7 @@ if errorlevel 1 goto :flashfail
 echo.
 echo  =====================================================================
 echo   [OK] SUCCESS - %LEVEL% (%MAXC% C) IS ON THE DRYER AND VERIFIED.
-echo   Unplug the ST-Link from the laptop, remove the 4 wires, put the
+echo   Unplug the ST-Link from your computer, remove the 4 wires, put the
 echo   dryer back together, then do the first test run (see the test plan in GUIDE.html).
 echo  =====================================================================
 echo.
