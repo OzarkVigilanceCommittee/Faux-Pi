@@ -10,7 +10,15 @@ moves to release-candidate (RC) status once testing is done.
 
 BETA SERIES
 
-V8.5.1(b) (2026-11-30)  - PUBLIC BETA (FauxPi-V8.5.1b.zip, GitHub release
+V8.5.2(b) (2026-11-30)  - PUBLIC BETA (FauxPi-V8.5.2b.zip)
+  - CODE TIDY-UP, nothing changes on the dryer or in the steps: the Python
+    tools share one colour file (tools\ui.py), so step 3's backup check now
+    shows its colours on every Windows console; the per-chamber check uses a
+    named constant instead of raw bytes; a misplaced code comment is fixed;
+    and setmax.py no longer prints a "SyntaxWarning" line the first time it
+    runs on Python 3.12+.
+
+V8.5.1(b) (2026-11-30)  - PUBLIC BETA; superseded by V8.5.2(b) (FauxPi-V8.5.1b.zip, GitHub release
                           v8.5.1-beta)
   - WIRING LISTS now follow the board header's own order, starting at the
     square VCC pad (VCC, DIO, CLK, GND, RST, then 5V last) in GUIDE.html, START HERE and

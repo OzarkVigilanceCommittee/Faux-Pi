@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Heat level (maximum temperature) for step 4.
+r"""Heat level (maximum temperature) for step 4.
 
 The kit's base image (MY_MOD_90C.bin) has a 90 C maximum. This changes the same
 eight limit bytes to the chosen value. Nothing else moves.

@@ -1,8 +1,14 @@
-# Faux Pi V8.5.1(b): public beta
+# Faux Pi V8.5.2(b): public beta
 
 **Same Pi, Hotter Oven.** A free firmware kit for the Creality Space Pi X4 Lite filament
-dryer (model DB-06). Download **FauxPi-V8.5.1b.zip** below, unzip it to a folder on your PC, then
+dryer (model DB-06). Download **FauxPi-V8.5.2b.zip** below, unzip it to a folder on your PC, then
 double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.txt and GUIDE.html explain each step.
+
+## New in V8.5.2(b)
+
+- **Code tidy-up.** Nothing changes on the dryer or in the steps. The Python tools share one colour
+  file, so step 3's backup check shows its colours on every Windows console, and `setmax.py` no
+  longer prints a `SyntaxWarning` line the first time it runs on Python 3.12 or newer.
 
 ## New in V8.5.1(b)
 

@@ -32,6 +32,7 @@ import percal  # noqa: E402
 import aotimer  # noqa: E402
 import oscal  # noqa: E402
 import setmax  # noqa: E402
+from ui import GREEN, YEL, RED, RST  # noqa: E402
 
 SIZE = 128 * 1024
 
@@ -103,7 +104,6 @@ for _o in setmax.F_SITES:
 # use it; it's recognized by checksum only and erased back to blank (FF).
 OLD_HELPER = (0x6E78, 0x6E90, "9cc4f0af673de1478c5874b90878eecf078b15ad8f80ac2415c58a60879b27d1")
 
-GREEN, YEL, RED, RST = "\033[92m", "\033[93m", "\033[91m", "\033[0m"
 
 
 def sha(b):

@@ -20,18 +20,19 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from percal import BL_OFF as PERCAL_SITE, FACTORY_924 as PERCAL_SITE_FACTORY  # noqa: E402
+from ui import GREEN, YEL, RED, BOLD, RST  # noqa: E402
+
 TARGET = "gd32f303cb"
 MCU_FLASH_START = 0x08000000
 MCU_FLASH_BYTES = 128 * 1024
 SWD_KHZ = 500
 SENSOR_C_ADDR = 0x0A94            # float32: T = raw * 200 / 2^20 - CAL; factory 50.0
 SENSOR_C_FACTORY = 50.0
-OFFSET_LIMIT = 30.0
-UID_BLOCK = 0x1FFFF7E0       # flash size (KB), SRAM size, reserved, 96-bit unique ID             # the kit's step 4 limits this further (-30..+11)
+OFFSET_LIMIT = 30.0          # the kit's step 4 limits this further (-30..+11)
+UID_BLOCK = 0x1FFFF7E0       # flash size (KB), SRAM size, reserved, 96-bit unique ID
 
-if os.name == "nt":
-    os.system("")            # turn on color codes in the Windows console
-GREEN, YEL, RED, BOLD, RST = "\033[92m", "\033[93m", "\033[91m", "\033[1m", "\033[0m"
 
 
 def say(text, color=""):
@@ -96,7 +97,7 @@ def with_calibration(buf, offset):
     if abs(offset) > OFFSET_LIMIT:
         fail(f"  [X] Calibration {offset:+g} is outside -{OFFSET_LIMIT:g}..+{OFFSET_LIMIT:g}.")
     (now,) = struct.unpack("<f", bytes(buf[SENSOR_C_ADDR:SENSOR_C_ADDR + 4]))
-    if bytes(buf[0x0924:0x0928]) != bytes.fromhex("9fed5b0a"):
+    if bytes(buf[PERCAL_SITE:PERCAL_SITE + 4]) != PERCAL_SITE_FACTORY:
         fail("  [X] This image has the per-chamber calibration. Use calibration 0 with it.")
     if now != SENSOR_C_FACTORY:
         fail(f"  [X] This image already has a calibration ({SENSOR_C_FACTORY - now:+g}). Use 0 with it.")
@@ -128,7 +129,6 @@ def cmd_uid(args):
 def keep_onscreen_points(buf):
     """For an on-screen-calibration image: copy the points already saved on the dryer
     (flash page 0x0801F000) into the image, so re-flashing doesn't lose them."""
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import oscal  # noqa: E402
     if not oscal.is_patched(buf):
         return buf
@@ -197,10 +197,9 @@ def cmd_write(args):
 def cmd_selftest(_args):
     buf = bytearray(b"\xff" * MCU_FLASH_BYTES)
     buf[SENSOR_C_ADDR:SENSOR_C_ADDR + 4] = struct.pack("<f", SENSOR_C_FACTORY)
-    buf[0x0924:0x0928] = bytes.fromhex("9fed5b0a")
+    buf[PERCAL_SITE:PERCAL_SITE + 4] = PERCAL_SITE_FACTORY
     with_calibration(buf, 7)
     assert struct.unpack("<f", bytes(buf[SENSOR_C_ADDR:SENSOR_C_ADDR + 4]))[0] == 43.0
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import check_backup  # noqa: F401,E402
     import percal  # noqa: F401,E402
     import pyocd as _p  # noqa: E402

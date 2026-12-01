@@ -26,11 +26,11 @@ import shutil
 import struct
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ui import GREEN, YEL, RED, RST  # noqa: E402
+
 LEGACY_FILES = ("MY_FACTORY_BACKUP.bin", "MY_MOD_90C.bin", "MY_MOD_90C_PERCHAMBER.bin",
                 "backup_status.txt", "flash_log.txt")
-GREEN, YEL, RED, RST = "\033[92m", "\033[93m", "\033[91m", "\033[0m"
-if os.name == "nt":
-    os.system("")
 
 
 def clean(text, limit=40):
