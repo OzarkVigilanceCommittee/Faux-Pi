@@ -12,7 +12,7 @@ echo  =====================================================================
 echo.
 call "%~dp0..\common.bat" || goto :fail
 echo   Dryer UNPLUGGED from the wall, 4 wires on and steady?
-pause
+call "%~dp0..\pause.bat"
 call "%~dp0..\identify.bat" || goto :fail
 if not exist "%MYBACKUP%" goto :nobackup
 echo   This puts back THIS BOARD'S OWN factory backup:
@@ -49,7 +49,7 @@ echo  =====================================================================
 echo   [OK] FACTORY FIRMWARE RESTORED AND VERIFIED.
 echo  =====================================================================
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 0
 
 :flashfail
@@ -59,5 +59,5 @@ echo  [X] Didn't complete. Re-seat the wires and run this again.
 echo      Still failing? Send a screenshot to whoever gave you this kit.
 :fail
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 1

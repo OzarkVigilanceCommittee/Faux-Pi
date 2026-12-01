@@ -1,0 +1,56 @@
+# Faux Pi - automated tests on every push, on Windows, Linux and macOS.
+# Real setup (Python environment, pyOCD, chip pack, self-test), then every step
+# with a fake ST-Link (dev/ci/mock_pyocd.py). No dryer and no firmware here:
+# the fake chip holds a made-up image, so the kit must refuse to back it up.
+name: Kit tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kit-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck fauxpi.sh
+        run: shellcheck -S warning fauxpi.sh
+      - name: Python files compile
+        run: python3 -m py_compile tools/*.py dev/*.py dev/ci/*.py
+      - name: Line endings (.bat CRLF, .sh LF)
+        run: |
+          bad=0
+          while IFS= read -r -d '' f; do
+            if grep -q $'[^\r]$' "$f"; then echo "::error file=$f::LF-only lines in a .bat file"; bad=1; fi
+          done < <(find . -name '*.bat' -not -path './.git/*' -print0)
+          if grep -q $'\r' fauxpi.sh; then echo "::error file=fauxpi.sh::CRLF line endings"; bad=1; fi
+          exit $bad
+
+  test:
+    name: Tests (${{ matrix.os }})
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: --network
+          - os: ubuntu-latest
+            args: ""
+          - os: macos-latest
+            args: ""
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Setup + every step with a fake ST-Link
+        run: python dev/ci/run_tests.py ${{ matrix.args }}

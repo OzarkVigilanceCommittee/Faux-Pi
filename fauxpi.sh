@@ -9,13 +9,16 @@ set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT" || exit 1
 
-if [ -t 1 ]; then G=$'\e[92m'; Y=$'\e[93m'; R=$'\e[91m'; B=$'\e[1m'; N=$'\e[0m'; else G=; Y=; R=; B=; N=; fi
+if [ -t 1 ]; then G=$'\e[92m'; Y=$'\e[93m'; R=$'\e[91m'; N=$'\e[0m'; else G=; Y=; R=; N=; fi
 say()  { printf '%s\n' "$*"; }
 ok()   { printf '%s\n' "${G}$*${N}"; }
 warn() { printf '%s\n' "${Y}$*${N}"; }
 bad()  { printf '%s\n' "${R}$*${N}"; }
 line() { say " ====================================================================="; }
-pause() { read -r -p "  Press Enter to continue (Ctrl+C to stop)... " _ || true; }
+pause() {   # automated tests (GitHub CI) set FAUXPI_UNATTENDED=1
+  [ -n "${FAUXPI_UNATTENDED:-}" ] && return 0
+  read -r -p "  Press Enter to continue (Ctrl+C to stop)... " _ || true
+}
 die()  { say; bad "$*"; exit 1; }
 
 case "$ROOT" in *" "*) die " [X] The kit folder's path contains a space: $ROOT
@@ -27,7 +30,7 @@ FLASHER="$ROOT/tools/fauxpi.py"
 BACKUPS="$ROOT/backups"
 export TMPDIR="$ROOT/tmp"
 mkdir -p "$TMPDIR" "$BACKUPS"
-KITVER="$(sed -n 's/^set "KITVER=\(.*\)"\r*$/\1/p' "$ROOT/tools/common.bat")"
+KITVER="$(tr -d '\r' < "$ROOT/tools/common.bat" | sed -n 's/^set "KITVER=\(.*\)"$/\1/p')"   # BSD sed (macOS) has no \r
 [ -n "$KITVER" ] || KITVER="unknown"
 stamp() { date '+%a %m/%d/%Y %H:%M:%S'; }
 
@@ -38,7 +41,7 @@ need_setup() {
 # ---------------------------------------------------------------- probe + board
 probe_check() {
   say " Looking for the ST-Link..."
-  local out; out="$("$VPY" -m pyocd list 2>&1)"; say "$out"
+  local out; out="$("$VPY" -I "$ROOT/tools/pyocd_run.py" list 2>&1)"; say "$out"
   if printf '%s' "$out" | grep -qi "No available debug probes"; then
     say
     bad " [X] The computer can't see the ST-Link."
@@ -87,12 +90,13 @@ find_python() {
 }
 
 udev_rule() {
+  if [ "$(uname -s)" != "Linux" ]; then ok "       Not needed on $(uname -s): the ST-Link works without a driver."; return 0; fi
   local rule=/etc/udev/rules.d/49-dryerflash-stlink.rules
   if [ -f "$rule" ]; then ok "       USB permission rule already installed."; return 0; fi
   say "       Linux needs a one-time rule so your user can use the ST-Link without sudo."
   say "       It will write $rule (asks for your password)."
   read -r -p "       Install it now? Type Y and press Enter: " yn || yn=""
-  if [ "${yn^^}" != "Y" ]; then warn "       Skipped. If the ST-Link isn't found later, run setup again."; return 0; fi
+  if [ "$yn" != "Y" ] && [ "$yn" != "y" ]; then warn "       Skipped. If the ST-Link isn't found later, run setup again."; return 0; fi
   # ST-Link V2, V2-1 and V3 (vendor 0483)
   sudo tee "$rule" >/dev/null <<'RULES' || { warn "       Couldn't write the rule."; return 0; }
 # Faux Pi: let logged-in users use ST-Link programmers
@@ -172,7 +176,7 @@ cmd_backup() {
   say "  Then checks it matches the factory version this kit was made for."; line; say
   checklist
   identify new || exit 1
-  local OUT="$BACKUPS/backup_$(date +%Y%m%d-%H%M%S).bin"
+  local OUT; OUT="$BACKUPS/backup_$(date +%Y%m%d-%H%M%S).bin"
   if ! "$VPY" -I "$FLASHER" read "$OUT" || [ ! -f "$OUT" ]; then
     say; line; bad "  [X] Couldn't read the firmware. Nothing was changed on the dryer."
     say "  Re-seat the wires, run the test step, then try again."; line; exit 1

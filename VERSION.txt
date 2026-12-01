@@ -10,8 +10,29 @@ moves to release-candidate (RC) status once testing is done.
 
 BETA SERIES
 
-V8.5(b) (2026-11-30)  - PUBLIC BETA (FauxPi-V8.5b.zip, GitHub release
-                        v8.5-beta)
+V8.5.1(b) (2026-11-30)  - PUBLIC BETA (FauxPi-V8.5.1b.zip, GitHub release
+                          v8.5.1-beta)
+  - AUTOMATED TESTS on GitHub on every change, on Windows, Linux and macOS:
+    real setup, then every step with a fake ST-Link and chip (dev/ci): no
+    ST-Link, chip not answering, chip answering with made-up firmware (step 3
+    must refuse it, step 4 must refuse to flash), the test report has no
+    personal paths, the menu's status, retry and Guided, and on Windows the
+    network-drive stop. The firmware emulator tests still run privately (they
+    need Creality's firmware, which can't be public).
+  - For those tests: tools\pause.bat (skips "Press any key" only when
+    FAUXPI_UNATTENDED=1), and tools\pyocd_run.py can hand over to the fake
+    pyOCD when FAUXPI_MOCK_PYOCD is set. Neither is set on a real computer, so
+    nothing changes for users. The ST-Link check now also goes through
+    tools\pyocd_run.py.
+  - macOS fixes in fauxpi.sh: setup's USB-rule question used a bash 4 feature
+    and crashed on the Mac's bash 3.2; the USB rule is now Linux-only; the
+    menu read the kit version with a sed pattern macOS doesn't support.
+  - Docs: macOS joins Linux in START HERE, GUIDE, School Lab START HERE, AI
+    ASSISTANT PROMPT; new MACOS section in KNOWN ISSUES.
+  - Firmware, heat levels and steps unchanged.
+
+V8.5(b) (2026-11-30)  - public beta (GitHub release v8.5-beta); superseded
+                        by V8.5.1(b)
   - ONE SCRIPT TO DOUBLE-CLICK: "Faux Pi.bat" replaces the seven numbered
     scripts (1 - Setup.bat ... 7 - Per-Chamber Calibration Helper.bat). Its
     menu runs the same steps 1-7, shows where you are (setup done, the last

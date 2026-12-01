@@ -18,7 +18,7 @@ echo   1. Notepad opens tools\calibration_points.csv. It has the
 echo      test unit's readings as examples - replace them with yours.
 echo   2. Save and CLOSE Notepad to continue.
 echo.
-pause
+call "%~dp0..\pause.bat"
 call "%~dp0..\common.bat" || goto :fail
 start /wait "" notepad "%ROOT%tools\calibration_points.csv"
 echo.
@@ -31,7 +31,7 @@ echo   [OK] Saved. Run step 4 (Flash the mod) and choose per-chamber
 echo   to put these values on the dryer.
 echo  =====================================================================
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 0
 
 :fail
@@ -39,5 +39,5 @@ echo.
 echo  [X] Nothing was changed. Fix the readings in the file and try again,
 echo      or send a screenshot to whoever gave you this kit.
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 1

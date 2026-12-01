@@ -15,7 +15,7 @@ echo   Before you press a key:
 echo     [ ] Dryer power cord UNPLUGGED from the wall
 echo     [ ] 4 wires on, held steady (takes about 10-20 seconds)
 echo.
-pause
+call "%~dp0..\pause.bat"
 call "%~dp0..\identify.bat" || goto :fail
 
 rem --- Safety gate: only flash after a good, checked backup OF THIS BOARD ---
@@ -126,7 +126,7 @@ echo   Unplug the ST-Link from your computer, remove the 4 wires, put the
 echo   dryer back together, then do the first test run (see the test plan in GUIDE.html).
 echo  =====================================================================
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 0
 
 :flashfail
@@ -140,10 +140,10 @@ echo   again. If it keeps failing, run step 5 (Restore factory firmware)
 echo   and send a screenshot to whoever gave you this kit.
 echo  =====================================================================
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 1
 
 :fail
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 1

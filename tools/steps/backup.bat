@@ -14,7 +14,7 @@ echo.
 echo   Same setup as step 2: dryer UNPLUGGED from the wall, 4 wires on.
 echo   Keep the wires steady while it runs (a few seconds).
 echo.
-pause
+call "%~dp0..\pause.bat"
 call "%~dp0..\common.bat" || goto :fail
 call "%~dp0..\identify.bat" new || goto :fail
 
@@ -42,7 +42,7 @@ echo   Its copy is in backups\%BOARD%\MY_FACTORY_BACKUP.bin
 echo   Next: choose 4 (Flash the mod) in the menu
 echo  =====================================================================
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 0
 
 :readfail
@@ -53,10 +53,10 @@ echo   Re-seat the wires, run step 2 (Test connection), then try again.
 echo  =====================================================================
 :stop
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 1
 
 :fail
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 1

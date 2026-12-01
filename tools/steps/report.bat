@@ -53,11 +53,11 @@ echo.
 echo  [OK] Opening the report in Notepad - fill in the blanks and save it.
 start "" notepad "%ROOT%TEST REPORT.txt"
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 0
 
 :fail
 echo.
 echo  [X] Couldn't make the report. Send a screenshot to whoever gave you this kit.
-pause
+call "%~dp0..\pause.bat"
 exit /b 1

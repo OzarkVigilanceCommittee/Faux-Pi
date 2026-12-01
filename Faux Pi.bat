@@ -72,7 +72,7 @@ goto :menu
 echo.
 echo  Guided stopped. Press G again, or that step's number, to carry on.
 echo.
-pause
+call "%KIT%tools\pause.bat"
 goto :menu
 
 :status
@@ -103,5 +103,5 @@ echo   Dryer:  none backed up on this computer yet
 endlocal & exit /b 0
 
 :blocked
-pause
+call "%KIT%tools\pause.bat"
 exit /b 1

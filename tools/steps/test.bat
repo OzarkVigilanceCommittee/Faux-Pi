@@ -16,7 +16,7 @@ echo     [ ] ST-Link is plugged into your computer
 echo     [ ] 4 wires:  SWDIO-DIO   SWCLK-CLK   GND-GND   3.3V-VCC (square hole)
 echo     [ ] Nothing on RST, nothing on 5V
 echo.
-pause
+call "%~dp0..\pause.bat"
 call "%~dp0..\common.bat" || goto :fail
 call "%~dp0..\probe_check.bat" || goto :fail
 
@@ -41,7 +41,7 @@ echo   [OK] CONNECTED. Your computer can talk to the dryer's chip.
 echo   Next: choose 3 (Back up + check) in the menu
 echo  =====================================================================
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 0
 
 :nochip
@@ -58,10 +58,10 @@ echo     - Try a USB port on your computer itself (not a hub) or other jumper wi
 echo   Then run this again. Still failing? Send a screenshot to whoever gave you this kit.
 echo  =====================================================================
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 1
 
 :fail
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 1

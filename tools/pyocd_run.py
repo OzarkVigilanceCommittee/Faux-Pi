@@ -25,7 +25,14 @@ def _hook(args):
 
 threading.excepthook = _hook
 
-from pyocd.__main__ import main  # noqa: E402
-
 if __name__ == "__main__":
-    main()
+    import os
+    mock = os.environ.get("FAUXPI_MOCK_PYOCD")
+    if mock:
+        # Automated tests only (GitHub CI): a fake ST-Link and chip stand in for
+        # pyOCD. Never set on a real user's computer.
+        import runpy
+        runpy.run_path(mock, run_name="__main__")
+    else:
+        from pyocd.__main__ import main
+        main()

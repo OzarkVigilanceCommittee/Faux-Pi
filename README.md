@@ -7,12 +7,14 @@
 
 # Faux Pi
 
+[![Kit tests](https://github.com/OzarkVigilanceCommittee/Faux-Pi/actions/workflows/kit-tests.yml/badge.svg)](https://github.com/OzarkVigilanceCommittee/Faux-Pi/actions/workflows/kit-tests.yml)
+
 **Same Pi, Hotter Oven.** Faux Pi is a free kit that upgrades the firmware of the
 Creality Space Pi X4 Lite filament dryer (model DB-06). The factory firmware stops at
 75 °C. Faux Pi raises that to 90 °C, with optional 95 and 100 °C heat levels, and adds
 features Creality doesn't offer.
 
-> **Status: public beta (V8.5(b)).** Everything below has been tested on one dryer, the
+> **Status: public beta (V8.5.1(b)).** Everything below has been tested on one dryer, the
 > developer's. Your dryer is the real test: please
 > [send a test report](https://github.com/OzarkVigilanceCommittee/Faux-Pi/issues/new/choose).
 
@@ -71,7 +73,7 @@ Full details: [KNOWN ISSUES.txt](KNOWN%20ISSUES.txt) and
 1. Download the kit zip (FauxPi-V8.4.1b.zip) from the **Releases** page (it includes the USB driver tool).
 2. Read **START HERE.txt**, then **GUIDE.html**.
 3. Double-click **`Faux Pi.bat`** on Windows and follow its menu, or press **G** for Guided
-   (Linux: `bash fauxpi.sh`).
+   (Linux and macOS: `bash fauxpi.sh`).
    Only move on when a step ends with **[OK]**.
 
 You need an ST-Link V2 programmer, a few 0.1" jumper wires and about an hour. A K-type
@@ -80,6 +82,15 @@ thermocouple meter is optional, for calibration. First-timers and classrooms: se
 
 **Unplug the dryer from the wall whenever the case is open or the ST-Link is attached,
 and never connect the ST-Link's 5V pin.**
+
+## Automated tests
+
+Every change runs the kit on fresh Windows, Linux and macOS machines on GitHub (the badge
+above): real setup, then every step with a fake ST-Link and chip (`dev/ci/`). The tests
+cover no ST-Link, a chip that doesn't answer, a chip with made-up firmware that step 3 must
+refuse and step 4 must not flash, a test report free of personal paths, the menu's status,
+retry and Guided mode, and on Windows the network-drive stop. Real flashing needs a dryer,
+and the firmware emulator tests need Creality's firmware, so those run privately.
 
 ## Reporting results
 

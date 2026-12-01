@@ -11,3 +11,7 @@ Thanks for helping test Faux Pi.
 - **Code changes:** keep the kit's rules: no Creality firmware in the repo, every patch
   checked before it is written, and a matching test in `dev/` for firmware changes.
   After editing kit files, rebuild `SHA256SUMS.txt`.
+- **Tests:** every push runs `dev/ci/run_tests.py` on Windows, Linux and macOS (see
+  `.github/workflows/kit-tests.yml`). Run it yourself with
+  `python dev/ci/run_tests.py --no-setup` once setup is done; it uses a fake ST-Link, so no
+  hardware is needed.

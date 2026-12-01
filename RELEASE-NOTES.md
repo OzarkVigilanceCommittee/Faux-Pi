@@ -1,8 +1,17 @@
-# Faux Pi V8.5(b): public beta
+# Faux Pi V8.5.1(b): public beta
 
 **Same Pi, Hotter Oven.** A free firmware kit for the Creality Space Pi X4 Lite filament
-dryer (model DB-06). Download **FauxPi-V8.5b.zip** below, unzip it to a folder on your PC, then
-double-click **Faux Pi.bat** (Linux: `bash fauxpi.sh`). START HERE.txt and GUIDE.html explain each step.
+dryer (model DB-06). Download **FauxPi-V8.5.1b.zip** below, unzip it to a folder on your PC, then
+double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.txt and GUIDE.html explain each step.
+
+## New in V8.5.1(b)
+
+- **Automated tests on every change**, on Windows, Linux and macOS (thanks to a tester for the
+  idea): real setup, then every step with a fake ST-Link and chip, including the menu's retry and
+  Guided mode and the network-drive stop. Real flashing still needs a dryer.
+- **macOS fixes:** setup no longer crashes at the USB-rule question on the Mac's older bash, the
+  USB rule is now Linux-only, and the menu shows the right kit version. macOS passes the automated
+  tests, but no Mac has flashed a dryer yet: reports very welcome.
 
 ## New in V8.5(b)
 

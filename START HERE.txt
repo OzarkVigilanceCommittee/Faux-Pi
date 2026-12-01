@@ -1,4 +1,4 @@
-FAUX PI V8.5(b) BETA (2026-11-30)
+FAUX PI V8.5.1(b) BETA (2026-11-30)
 Creality Space Pi X4 Lite, 90 C mod (95 and 100 C heat levels too)
 =================================================
 BETA SERIES. The alpha series closed at 7.5.8 (2026-11-26); everything it
@@ -33,10 +33,13 @@ an [OK]. If a step ends with [X], fix what it says and press R to try it again
   7  Calibration helper         optional: thermocouple readings -> values
   third_party\zadig\zadig-2.9.exe   only if step 2 can't see the ST-Link
 
-LINUX: in a terminal in this folder run   bash fauxpi.sh
+LINUX and macOS: in a terminal in this folder run   bash fauxpi.sh
   The same menu, steps and checks, including Guided (or run one step directly:
-  bash fauxpi.sh setup|test|backup|flash|restore|report|calibrate). Needs Python 3.8-3.13 with venv (Debian/Ubuntu: sudo apt install
-  python3-venv). Setup offers a one-time USB rule for the ST-Link; no Zadig.
+  bash fauxpi.sh setup|test|backup|flash|restore|report|calibrate). Needs
+  Python 3.8-3.13 with venv (Debian/Ubuntu: sudo apt install python3-venv;
+  macOS: python.org or Homebrew). On Linux, setup offers a one-time USB rule
+  for the ST-Link; macOS needs no rule or driver. No Zadig. macOS is covered by
+  the automated tests, but no Mac has flashed a dryer yet: reports welcome.
 
 WIRING  (dryer board header J25: RST GND CLK DIO VCC)
    ST-Link SWDIO -> DIO      ST-Link SWCLK -> CLK

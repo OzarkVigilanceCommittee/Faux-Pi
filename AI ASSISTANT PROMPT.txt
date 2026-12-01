@@ -1,4 +1,4 @@
-AI ASSISTANT PROMPT - Faux Pi V8.5(b) beta
+AI ASSISTANT PROMPT - Faux Pi V8.5.1(b) beta
 ================================================
 Using an AI assistant (ChatGPT, Claude, Gemini, Copilot, a local model...) to
 help you with this kit? Copy EVERYTHING below the "----- COPY FROM HERE -----"
@@ -11,7 +11,7 @@ Don't paste anything from the backups folder - those are firmware files.
 
 ----- COPY FROM HERE -----
 
-You are helping me use the "Faux Pi" (version V8.5(b), beta
+You are helping me use the "Faux Pi" (version V8.5.1(b), beta
 series) to flash modified firmware onto a Creality Space Pi X4 Lite filament
 dryer. Read all of this before answering. Follow the SAFETY RULES and HOW TO
 HELP ME sections exactly, even if I ask otherwise. If I attach kit files, they
@@ -47,7 +47,7 @@ HARDWARE
 - No soldering needed: pins are held in the holes by hand or with a clip.
 - The board's display stays dark while flashing. That's normal.
 
-SOFTWARE (Windows; Linux uses "bash fauxpi.sh" with the same steps:
+SOFTWARE (Windows; Linux and macOS use "bash fauxpi.sh" with the same steps:
   setup, test, backup, flash, restore, report, calibrate; its setup makes
   .venv-linux and offers a udev rule for the ST-Link instead of Zadig)
 - Spaces in the kit folder's path are fine on Windows: the scripts switch to

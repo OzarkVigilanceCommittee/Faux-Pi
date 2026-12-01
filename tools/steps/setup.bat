@@ -64,7 +64,7 @@ echo   [OK] SETUP COMPLETE.
 echo   Next: plug in the ST-Link and choose 2 (Test connection) in the menu
 echo  =====================================================================
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 0
 
 :fail
@@ -74,7 +74,7 @@ echo   [X] SETUP DID NOT FINISH. Nothing was changed on the dryer.
 echo   Send a screenshot of this window to whoever gave you this kit.
 echo  =====================================================================
 echo.
-pause
+call "%~dp0..\pause.bat"
 exit /b 1
 
 rem Find Python 3.8-3.13. Newer versions (3.14+) don't have pyOCD's parts for Windows yet.

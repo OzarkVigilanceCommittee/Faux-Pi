@@ -96,6 +96,12 @@ SETUP (STEP 1)
     Copy the folder to your PC, delete any .venv inside it, and run step 1
     again. (Advanced: set FAUXPI_ALLOW_NETWORK=1 to skip the check.)
 
+MACOS
+  - bash fauxpi.sh runs on macOS (setup, menu and every step are checked by
+    the automated tests on GitHub), but no Mac has flashed a real dryer yet.
+    Before V8.5.1, setup's USB-rule question crashed on the Mac's older bash,
+    and the menu showed "FAUX PI unknown". Both fixed.
+
 CONNECTING (STEP 2 AND LATER)
   - "STLink error ... Get IDCODE error" / "can't reach the dryer's chip": the
     ST-Link works but the chip isn't answering. Almost always wiring: re-seat
