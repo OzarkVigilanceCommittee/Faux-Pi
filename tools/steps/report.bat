@@ -1,8 +1,9 @@
 @echo off
 rem Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
+rem Step 6 of the kit. Run it from the menu: double-click "Faux Pi.bat".
 setlocal
 title Faux Pi - Step 6: Make a test report
-cd /d "%~dp0"
+cd /d "%~dp0..\.."
 echo.
 echo  =====================================================================
 echo   Faux Pi by OzarkVigilanceCommittee
@@ -12,7 +13,7 @@ echo   details filled in. Add what you saw on the dryer, then send it back
 echo   to whoever gave you this kit.
 echo  =====================================================================
 echo.
-call "%~dp0tools\common.bat" nocheck || goto :fail
+call "%~dp0..\common.bat" nocheck || goto :fail
 set "RPT=%ROOT%TEST REPORT.txt"
 if not exist "%VPY%" goto :basic
 "%VPY%" -I "%ROOT%tools\board.py" last "%BACKUPS%" "%TEMP%\board.bat"
@@ -32,7 +33,7 @@ goto :open
 :basic
 rem Setup not run, or Python failed: write a short report with Windows tools only.
 echo   Making a short report (Setup hasn't been run in this folder, or Python
-echo   couldn't start). Run "1 - Setup.bat" first for a full report.
+echo   couldn't start). Run step 1 (Setup) first for a full report.
 >"%RPT%" echo FAUX PI - TEST REPORT [SHORT]
 >>"%RPT%" echo ==========================================
 >>"%RPT%" echo Faux Pi by OzarkVigilanceCommittee

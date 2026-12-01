@@ -4,7 +4,11 @@ The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
 
 ## Beta series
 
-- **V8.4.2(b), 2026-11-30 (current, public beta):** Windows steps stop with a clear
+- **V8.5(b), 2026-11-30 (current, public beta):** one `Faux Pi.bat` menu replaces the seven
+  numbered scripts (status line, Guided mode); step scripts moved to `tools/steps/`; Linux menu
+  gets the same status and Guided option. Includes V8.4.2's network-drive check and "your
+  computer" wording. Firmware unchanged.
+- **V8.4.2(b), 2026-11-30 (built, not released):** Windows steps stop with a clear
   message when the kit is on a network drive (setup used to fail with `WinError 2` /
   `No module named pip`); docs say to unzip to the PC. Firmware unchanged.
 - **V8.4.1(b), 2026-11-29 (public beta):** hides a harmless pyOCD SVD

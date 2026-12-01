@@ -92,6 +92,7 @@ SETUP (STEP 1)
     build the kit's environment there: setup failed with "Actual environment
     location may have moved", "WinError 2" and "No module named pip". Since
     V8.4.2 every Windows step checks for this and stops with a clear message.
+    Faux Pi.bat runs the same check when it opens.
     Copy the folder to your PC, delete any .venv inside it, and run step 1
     again. (Advanced: set FAUXPI_ALLOW_NETWORK=1 to skip the check.)
 

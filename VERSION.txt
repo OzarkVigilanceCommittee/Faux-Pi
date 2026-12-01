@@ -10,8 +10,25 @@ moves to release-candidate (RC) status once testing is done.
 
 BETA SERIES
 
-V8.4.2(b) (2026-11-30)  - PUBLIC BETA (FauxPi-V8.4.2b.zip, GitHub release
-                          v8.4.2-beta)
+V8.5(b) (2026-11-30)  - PUBLIC BETA (FauxPi-V8.5b.zip, GitHub release
+                        v8.5-beta)
+  - ONE SCRIPT TO DOUBLE-CLICK: "Faux Pi.bat" replaces the seven numbered
+    scripts (1 - Setup.bat ... 7 - Per-Chamber Calibration Helper.bat). Its
+    menu runs the same steps 1-7, shows where you are (setup done, the last
+    dryer's backup check, the last flash or restore and whether it failed),
+    and adds G = Guided: steps 1-4 in order, stopping at the first step that
+    doesn't end with [OK]. The step scripts moved, unchanged apart from paths
+    and "next step" wording, to tools\steps\ (setup, test, backup, flash,
+    restore, report, calibrate). Every safety check is the same.
+  - Linux: bash fauxpi.sh gets the same status lines and Guided option, and
+    returns to the menu after each step (bash fauxpi.sh <step> still works).
+  - Docs updated: START HERE, GUIDE, School Lab guide and START HERE, both
+    CALIBRATION guides, AI ASSISTANT PROMPT, TESTER COVER NOTE, KNOWN ISSUES,
+    THIRD-PARTY NOTICES.
+  - Firmware and heat levels unchanged.
+
+V8.4.2(b) (2026-11-30)  - built, not released on GitHub (superseded by
+                          V8.5(b) before release)
   - Every Windows step now stops at once, with a clear message, if the kit
     folder is on a network drive (a mapped drive letter or a \\server\share
     path). Python can't build the kit's environment there: setup failed with

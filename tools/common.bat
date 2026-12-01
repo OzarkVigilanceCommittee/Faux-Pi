@@ -1,6 +1,6 @@
 @echo off
 rem Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-rem Shared settings for the kit's scripts. The numbered scripts call this.
+rem Shared settings for the kit's scripts. Faux Pi.bat and tools\steps\*.bat call this.
 set "ROOT=%~dp0.."
 for %%I in ("%ROOT%") do set "ROOT=%%~fI\"
 rem Python can't build its environment on a network share (mapped drive or
@@ -22,7 +22,7 @@ set "CHECKPY=%ROOT%tools\check_backup.py"
 set "BACKUPS=%ROOT%backups"
 rem Each board's files live in backups\<board id>\ - tools\identify.bat sets
 rem MYBACKUP, MYMOD, MYMODPC, MYMODOS, STATUSFILE and FLASHLOG for the connected board.
-set "KITVER=V8.4.2(b) (2026-11-30)"
+set "KITVER=V8.5(b) (2026-11-30)"
 if not "%ROOT: =%"=="%ROOT%" goto :spaces
 if not exist "%ROOT%tmp" mkdir "%ROOT%tmp"
 if not exist "%BACKUPS%" mkdir "%BACKUPS%"
@@ -35,7 +35,7 @@ exit /b 0
 
 :nosetup
 echo.
-echo  [X] Setup hasn't been run yet. Double-click "1 - Setup.bat" first.
+echo  [X] Setup hasn't been run yet. Choose 1 (Setup) in the Faux Pi menu first.
 echo.
 exit /b 1
 

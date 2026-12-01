@@ -1,21 +1,22 @@
 @echo off
 rem Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
+rem Step 4 of the kit. Run it from the menu: double-click "Faux Pi.bat".
 setlocal
 title Faux Pi - Step 4: Flash the mod
-cd /d "%~dp0"
+cd /d "%~dp0..\.."
 echo.
 echo  =====================================================================
 echo   Faux Pi by OzarkVigilanceCommittee
 echo   STEP 4 - FLASH THE MOD
 echo  =====================================================================
 echo.
-call "%~dp0tools\common.bat" || goto :fail
+call "%~dp0..\common.bat" || goto :fail
 echo   Before you press a key:
 echo     [ ] Dryer power cord UNPLUGGED from the wall
 echo     [ ] 4 wires on, held steady (takes about 10-20 seconds)
 echo.
 pause
-call "%~dp0tools\identify.bat" || goto :fail
+call "%~dp0..\identify.bat" || goto :fail
 
 rem --- Safety gate: only flash after a good, checked backup OF THIS BOARD ---
 set "STATUS="
@@ -25,7 +26,7 @@ if "%STATUS%"=="STOCK_MATCH" goto :gateok
 if "%STATUS%"=="SETTINGS_ONLY" goto :gateok
 if "%STATUS%"=="ALREADY_MOD" goto :gateok
 echo  [STOP] No good backup of this board yet, or step 3 said STOP.
-echo         Run "3 - Backup Factory Firmware.bat" first and make sure it ends
+echo         Run step 3 (Back up + check) first and make sure it ends
 echo         with  [OK] BACKUP DONE AND CHECKED.
 echo.
 goto :fail
@@ -135,7 +136,7 @@ echo  =====================================================================
 echo   [X] FLASH DID NOT COMPLETE OR DIDN'T VERIFY.
 echo   DON'T PANIC - the dryer can't be bricked this way; SWD always works.
 echo   Leave everything connected, re-seat the wires, and run this script
-echo   again. If it keeps failing, run "5 - Restore Factory Firmware.bat"
+echo   again. If it keeps failing, run step 5 (Restore factory firmware)
 echo   and send a screenshot to whoever gave you this kit.
 echo  =====================================================================
 echo.

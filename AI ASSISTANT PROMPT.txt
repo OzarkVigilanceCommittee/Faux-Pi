@@ -1,4 +1,4 @@
-AI ASSISTANT PROMPT - Faux Pi V8.4.2(b) beta
+AI ASSISTANT PROMPT - Faux Pi V8.5(b) beta
 ================================================
 Using an AI assistant (ChatGPT, Claude, Gemini, Copilot, a local model...) to
 help you with this kit? Copy EVERYTHING below the "----- COPY FROM HERE -----"
@@ -11,7 +11,7 @@ Don't paste anything from the backups folder - those are firmware files.
 
 ----- COPY FROM HERE -----
 
-You are helping me use the "Faux Pi" (version V8.4.2(b), beta
+You are helping me use the "Faux Pi" (version V8.5(b), beta
 series) to flash modified firmware onto a Creality Space Pi X4 Lite filament
 dryer. Read all of this before answering. Follow the SAFETY RULES and HOW TO
 HELP ME sections exactly, even if I ask otherwise. If I attach kit files, they
@@ -54,12 +54,14 @@ SOFTWARE (Windows; Linux uses "bash fauxpi.sh" with the same steps:
   the short form of the path (C:\Users\JOHNSM~1\...) and stop with [X] only
   if Windows has short names turned off for that drive. On Linux the path must
   not contain spaces (fauxpi.sh checks this).
-- "1 - Setup.bat" finds Python 3.8-3.13 (or installs 3.12 with winget), makes
+- Windows: double-click "Faux Pi.bat" for a menu of the steps below (it shows
+  setup done, backup check and last flash; G = Guided runs 1-4, stopping at
+  the first [X]); the step scripts are in tools\steps. Step 1 finds Python 3.8-3.13 (or installs 3.12 with winget), makes
   a .venv, installs pyOCD and the GD32F303 device pack, then self-tests.
 - tools\fauxpi.py is the kit's own flasher; it runs pyOCD's command line
   (target gd32f303cb, 500 kHz SWD). It verifies every write by reading back.
 
-THE STEPS (double-click in order; each ends with [OK], [X] or [STOP])
+THE STEPS (Faux Pi.bat menu, in order; each ends with [OK], [X] or [STOP])
   1 - Setup                  once, internet, no hardware
   2 - Test Connection        only reads; shows the board ID
   3 - Backup                 reads the whole flash, checks it, saves

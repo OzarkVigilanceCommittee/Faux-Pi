@@ -12,7 +12,7 @@ Creality Space Pi X4 Lite filament dryer (model DB-06). The factory firmware sto
 75 °C. Faux Pi raises that to 90 °C, with optional 95 and 100 °C heat levels, and adds
 features Creality doesn't offer.
 
-> **Status: public beta (V8.4.2(b)).** Everything below has been tested on one dryer, the
+> **Status: public beta (V8.5(b)).** Everything below has been tested on one dryer, the
 > developer's. Your dryer is the real test: please
 > [send a test report](https://github.com/OzarkVigilanceCommittee/Faux-Pi/issues/new/choose).
 
@@ -70,7 +70,8 @@ Full details: [KNOWN ISSUES.txt](KNOWN%20ISSUES.txt) and
 
 1. Download the kit zip (FauxPi-V8.4.1b.zip) from the **Releases** page (it includes the USB driver tool).
 2. Read **START HERE.txt**, then **GUIDE.html**.
-3. Double-click the numbered scripts in order on Windows (Linux: `bash fauxpi.sh`).
+3. Double-click **`Faux Pi.bat`** on Windows and follow its menu, or press **G** for Guided
+   (Linux: `bash fauxpi.sh`).
    Only move on when a step ends with **[OK]**.
 
 You need an ST-Link V2 programmer, a few 0.1" jumper wires and about an hour. A K-type
@@ -92,7 +93,7 @@ dryer's own firmware.
 
 | Path | What it is |
 | --- | --- |
-| `1 - Setup.bat` ... `7 - ...bat`, `fauxpi.sh` | The steps, for Windows and Linux |
+| `Faux Pi.bat`, `tools/steps/`, `fauxpi.sh` | The menu and its steps, for Windows and Linux |
 | `tools/` | The patch builders, checks and helpers the steps call |
 | `dev/` | Patch sources and the emulator test suite (needs your own factory dump; none is included) |
 | `branding/` | Logo pack: SVG and PNG, text converted to shapes |

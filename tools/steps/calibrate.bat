@@ -1,8 +1,9 @@
 @echo off
 rem Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
+rem Step 7 of the kit. Run it from the menu: double-click "Faux Pi.bat".
 setlocal
 title Faux Pi - Step 7: Per-chamber calibration helper
-cd /d "%~dp0"
+cd /d "%~dp0..\.."
 echo.
 echo  =====================================================================
 echo   Faux Pi by OzarkVigilanceCommittee
@@ -18,7 +19,7 @@ echo      test unit's readings as examples - replace them with yours.
 echo   2. Save and CLOSE Notepad to continue.
 echo.
 pause
-call "%~dp0tools\common.bat" || goto :fail
+call "%~dp0..\common.bat" || goto :fail
 start /wait "" notepad "%ROOT%tools\calibration_points.csv"
 echo.
 echo  Calculating...
@@ -26,7 +27,7 @@ echo  Calculating...
 if errorlevel 1 goto :fail
 echo.
 echo  =====================================================================
-echo   [OK] Saved. Run "4 - Flash Mod.bat" and choose per-chamber
+echo   [OK] Saved. Run step 4 (Flash the mod) and choose per-chamber
 echo   to put these values on the dryer.
 echo  =====================================================================
 echo.

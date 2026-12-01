@@ -1,8 +1,9 @@
 @echo off
 rem Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
+rem Step 1 of the kit. Run it from the menu: double-click "Faux Pi.bat".
 setlocal
 title Faux Pi - Step 1: Setup
-cd /d "%~dp0"
+cd /d "%~dp0..\.."
 echo.
 echo  =====================================================================
 echo   Faux Pi by OzarkVigilanceCommittee
@@ -10,7 +11,7 @@ echo   STEP 1 - SETUP  (run once, needs internet, takes about 5 minutes)
 echo   No hardware needed. The ST-Link does NOT need to be plugged in.
 echo  =====================================================================
 echo.
-call "%~dp0tools\common.bat" nocheck || goto :fail
+call "%~dp0..\common.bat" nocheck || goto :fail
 
 echo  [1/4] Looking for Python...
 call :findpy
@@ -60,7 +61,7 @@ if errorlevel 1 goto :fail
 echo.
 echo  =====================================================================
 echo   [OK] SETUP COMPLETE.
-echo   Next: plug in the ST-Link and run "2 - Test Connection.bat"
+echo   Next: plug in the ST-Link and choose 2 (Test connection) in the menu
 echo  =====================================================================
 echo.
 pause

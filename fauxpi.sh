@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-# Faux Pi - Linux version of the numbered Windows steps.
-#   bash fauxpi.sh            menu
+# Faux Pi - Linux version of the Windows menu (Faux Pi.bat).
+#   bash fauxpi.sh            menu (with Guided: steps 1-4 in order)
 #   bash fauxpi.sh setup | test | backup | flash | restore | report | calibrate
 # Same tools, same safety checks and same logs as the .bat files.
 
@@ -346,17 +346,48 @@ cmd_calibrate() {
   fi
 }
 
+status() {
+  if [ -x "$VPY" ]; then say "  Setup:  done"; else say "  Setup:  not done yet - start with 1 or g"; fi
+  local lb="" bd lbl bst last
+  [ -f "$BACKUPS/LAST_BOARD.txt" ] && lb="$(head -n1 "$BACKUPS/LAST_BOARD.txt" | tr -d '\r')"
+  if [ -z "$lb" ]; then say "  Dryer:  none backed up on this computer yet"; return 0; fi
+  bd="$BACKUPS/$lb"; lbl="$lb"; bst="none yet"
+  [ -f "$bd/label.txt" ] && lbl="$(head -n1 "$bd/label.txt" | tr -d '\r')"
+  [ -f "$bd/backup_status.txt" ] && bst="$(head -n1 "$bd/backup_status.txt" | tr -d '\r')"
+  say "  Dryer:  $lbl   backup check: $bst"
+  if [ -s "$bd/flash_log.txt" ]; then
+    last="$(tail -n1 "$bd/flash_log.txt" | tr -d '\r')"
+    say "  Last:   $(printf '%s' "$last" | awk -F'|' '{print $1"-"$3"-"$4}')"
+    case "$last" in *FAILED*) bad "          (that step FAILED - see its message)" ;; esac
+  fi
+}
+
+guided() {   # each step runs in a subshell, so a failed step stops here
+  if [ ! -x "$VPY" ]; then ( cmd_setup ) || return 1; fi
+  ( cmd_test ) && ( cmd_backup ) && ( cmd_flash )
+}
+
 menu() {
-  line; say "  FAUX PI $KITVER - Linux"; say "  by OzarkVigilanceCommittee"; line
-  say "    1  Setup (once)            5  Restore factory firmware"
-  say "    2  Test connection         6  Make test report"
-  say "    3  Back up + check         7  Per-chamber calibration helper"
-  say "    4  Flash the mod           q  Quit"
-  read -r -p "  Choose: " c || exit 0
-  case "$c" in
-    1) cmd_setup ;; 2) cmd_test ;; 3) cmd_backup ;; 4) cmd_flash ;;
-    5) cmd_restore ;; 6) cmd_report ;; 7) cmd_calibrate ;; *) exit 0 ;;
-  esac
+  while :; do
+    say; line; say "  FAUX PI $KITVER - Linux   by OzarkVigilanceCommittee"; line
+    status; say
+    say "    1  Setup (once)            5  Restore factory firmware"
+    say "    2  Test connection         6  Make test report"
+    say "    3  Back up + check         7  Per-chamber calibration helper"
+    say "    4  Flash the mod"
+    say "    g  Guided: steps 1-4 in order, stopping at the first [X]"
+    say "    q  Quit"
+    read -r -p "  Choose: " c || exit 0
+    case "$c" in
+      1) ( cmd_setup ) ;; 2) ( cmd_test ) ;; 3) ( cmd_backup ) ;; 4) ( cmd_flash ) ;;
+      5) ( cmd_restore ) ;; 6) ( cmd_report ) ;; 7) ( cmd_calibrate ) ;;
+      g|G) guided || { say; bad " [X] Guided stopped: that step didn't finish. Fix what it said, then"
+                       bad "     choose g again, or that step's number, to carry on."; } ;;
+      q|Q) exit 0 ;;
+      *) continue ;;
+    esac
+    say; pause
+  done
 }
 
 case "${1:-}" in

@@ -1,4 +1,4 @@
-FAUX PI V8.4.2(b) BETA (2026-11-30)
+FAUX PI V8.5(b) BETA (2026-11-30)
 Creality Space Pi X4 Lite, 90 C mod (95 and 100 C heat levels too)
 =================================================
 BETA SERIES. The alpha series closed at 7.5.8 (2026-11-26); everything it
@@ -17,21 +17,24 @@ Read GUIDE.html first, then "ON-SCREEN CALIBRATION.txt".
 Step-by-step version for students and first-timers: folder SCHOOL LAB EDITION.
 
 WINDOWS: unzip the kit to a folder on your PC (for example the Desktop), not
-a network drive. Then double-click the numbered scripts in order. Each one
-says what to check first and ends with [OK] or [X]. Only move on after an [OK].
+a network drive. Then double-click  Faux Pi.bat  and pick the steps from its
+menu in order. The menu shows where you are (setup done, backup check, last
+flash). G (Guided) runs steps 1-4 for you and stops at the first [X]. Each
+step says what to check first and ends with [OK] or [X]. Only move on after
+an [OK].
 
-  1 - Setup.bat                      once; needs internet; no hardware
-  2 - Test Connection.bat            only reads; changes nothing
-  3 - Backup Factory Firmware.bat    saves and checks the dryer's firmware
-  4 - Flash Mod.bat                  the mod (calibration type, then heat level)
-  5 - Restore Factory Firmware.bat   undo, any time
-  6 - Make Test Report.bat           TEST REPORT.txt to send back
-  7 - Per-Chamber Calibration Helper  optional: thermocouple readings -> values
+  1  Setup                      once; needs internet; no hardware
+  2  Test connection            only reads; changes nothing
+  3  Back up + check            saves and checks the dryer's firmware
+  4  Flash the mod              the mod (calibration type, then heat level)
+  5  Restore factory firmware   undo, any time
+  6  Make test report           TEST REPORT.txt to send back
+  7  Calibration helper         optional: thermocouple readings -> values
   third_party\zadig\zadig-2.9.exe   only if step 2 can't see the ST-Link
 
 LINUX: in a terminal in this folder run   bash fauxpi.sh
-  Same steps and checks (menu: setup, test, backup, flash, restore, report,
-  calibrate). Needs Python 3.8-3.13 with venv (Debian/Ubuntu: sudo apt install
+  The same menu, steps and checks, including Guided (or run one step directly:
+  bash fauxpi.sh setup|test|backup|flash|restore|report|calibrate). Needs Python 3.8-3.13 with venv (Debian/Ubuntu: sudo apt install
   python3-venv). Setup offers a one-time USB rule for the ST-Link; no Zadig.
 
 WIRING  (dryer board header J25: RST GND CLK DIO VCC)

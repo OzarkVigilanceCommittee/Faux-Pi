@@ -28,7 +28,7 @@ Included in this folder: third_party\zadig\
     README.md, SHA256SUMS.txt  description and checksums
   Website: https://zadig.akeo.ie
 
-Downloaded by "1 - Setup.bat" from PyPI (not included in this folder)
+Downloaded by step 1 (Setup) from PyPI (not included in this folder)
   pyOCD (Apache-2.0) and its dependencies, plus the GigaDevice GD32F30x device
   pack via pyOCD's pack manager. The kit runs pyOCD through its documented
   command line.

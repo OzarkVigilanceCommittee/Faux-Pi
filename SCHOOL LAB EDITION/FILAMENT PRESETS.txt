@@ -1,4 +1,4 @@
-FILAMENT PRESETS - Faux Pi V8.4.2(b) beta
+FILAMENT PRESETS - Faux Pi V8.5(b) beta
 =============================================
 The dryer has 9 filament presets. Picking one sets the chamber's starting
 TEMPERATURE. You can still change the temperature and time with the normal

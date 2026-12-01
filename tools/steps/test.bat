@@ -1,8 +1,9 @@
 @echo off
 rem Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
+rem Step 2 of the kit. Run it from the menu: double-click "Faux Pi.bat".
 setlocal
 title Faux Pi - Step 2: Test connection
-cd /d "%~dp0"
+cd /d "%~dp0..\.."
 echo.
 echo  =====================================================================
 echo   Faux Pi by OzarkVigilanceCommittee
@@ -16,8 +17,8 @@ echo     [ ] 4 wires:  SWDIO-DIO   SWCLK-CLK   GND-GND   3.3V-VCC (square hole)
 echo     [ ] Nothing on RST, nothing on 5V
 echo.
 pause
-call "%~dp0tools\common.bat" || goto :fail
-call "%~dp0tools\probe_check.bat" || goto :fail
+call "%~dp0..\common.bat" || goto :fail
+call "%~dp0..\probe_check.bat" || goto :fail
 
 echo  Talking to the dryer's chip...
 "%VPY%" -I "%ROOT%tools\pyocd_run.py" cmd -W -t gd32f303cb -f 500k -c status
@@ -37,7 +38,7 @@ goto :ok
 echo.
 echo  =====================================================================
 echo   [OK] CONNECTED. Your computer can talk to the dryer's chip.
-echo   Next: run "3 - Backup Factory Firmware.bat"
+echo   Next: choose 3 (Back up + check) in the menu
 echo  =====================================================================
 echo.
 pause

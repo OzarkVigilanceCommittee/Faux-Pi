@@ -6,13 +6,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for testing! Run **step 6 (6 - Make Test Report.bat)**, fill in what you saw,
+        Thanks for testing! Run **step 6 (Make test report)** from the Faux Pi menu, fill in what you saw,
         and attach the `TEST REPORT.txt` it makes. Photos or short clips of anything odd help too.
   - type: input
     id: version
     attributes:
       label: Kit version
-      description: First line of START HERE.txt, for example V8.4.2(b)
+      description: First line of START HERE.txt, for example V8.5(b)
     validations:
       required: true
   - type: dropdown

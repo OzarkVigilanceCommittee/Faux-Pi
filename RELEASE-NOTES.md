@@ -1,16 +1,20 @@
-# Faux Pi V8.4.2(b): public beta
+# Faux Pi V8.5(b): public beta
 
 **Same Pi, Hotter Oven.** A free firmware kit for the Creality Space Pi X4 Lite filament
-dryer (model DB-06). Download **FauxPi-V8.4.2b.zip** below, unzip it, then read
-**START HERE.txt** and **GUIDE.html**.
+dryer (model DB-06). Download **FauxPi-V8.5b.zip** below, unzip it to a folder on your PC, then
+double-click **Faux Pi.bat** (Linux: `bash fauxpi.sh`). START HERE.txt and GUIDE.html explain each step.
 
-## New in V8.4.2(b)
+## New in V8.5(b)
 
-- **Clear stop on network drives (Windows).** If the kit folder is on a network drive or NAS
-  share (a mapped drive like `Z:` or a `\\server\share` path), every step now stops right
-  away and says to copy the folder to your PC. Before, setup failed with `WinError 2` and
-  `No module named pip`.
-- **Unzip to your PC** (for example the Desktop), not a network drive.
+- **One script to double-click: `Faux Pi.bat`.** It replaces the seven numbered scripts with a
+  menu of the same steps 1–7, shows where you are (setup done, your dryer's backup check, the
+  last flash and whether it failed), and adds **G = Guided**: steps 1–4 in order, stopping at the
+  first [X]. Every safety check is unchanged. Linux (`bash fauxpi.sh`) gets the same status and
+  Guided option.
+- **Clear stop on network drives (Windows).** If the kit folder is on a network drive or NAS share
+  (a mapped drive like `Z:` or a `\\server\share` path), the kit stops right away and says to copy
+  the folder to your PC. Before, setup failed with `WinError 2` and `No module named pip`.
+- Messages say "your computer" instead of "the laptop".
 
 ## Also since V8.4(b)
 

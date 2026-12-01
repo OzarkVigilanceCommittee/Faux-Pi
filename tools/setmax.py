@@ -6,7 +6,7 @@ eight limit bytes to the chosen value. Nothing else moves.
 
 The names and which levels count as tested live ONLY in LEVELS below. To move a
 name or add / drop a level, edit that table; the step 4 menus in
-"4 - Flash Mod.bat" and fauxpi.sh read it from here.
+tools\steps\flash.bat and fauxpi.sh read it from here.
 
 Usage:
   python setmax.py <image.bin> <90|95|100>        set the maximum (edits the file)
