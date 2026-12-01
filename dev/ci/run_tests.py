@@ -37,10 +37,19 @@ def run(name, what, scenario=None, stdin="", rc=None, must=(), mustnot=(), count
         cmd = ["bash", os.path.join(kit, "fauxpi.sh")] + ([] if what == "menu" else [what])
     # Own process group, so a hung step (and anything it started) can be killed as a whole.
     extra = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WIN else {"start_new_session": True}
-    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    if WIN:
+        # cmd's "set /p" reads a pipe in one gulp (every queued answer at once), but a
+        # file one line at a time: give Windows its answers as a CRLF file.
+        ans = os.path.join(TMP, "answers.txt")
+        with open(ans, "wb") as f:
+            f.write(stdin.replace("\r\n", "\n").replace("\n", "\r\n").encode())
+        feed, data = open(ans, "rb"), None
+    else:
+        feed, data = subprocess.PIPE, stdin.encode()
+    p = subprocess.Popen(cmd, stdin=feed, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          cwd=kit, env=env, **extra)
     try:
-        raw, _ = p.communicate(stdin.encode(), timeout=timeout)
+        raw, _ = p.communicate(data, timeout=timeout)
         code = p.returncode
     except subprocess.TimeoutExpired:
         if WIN:
@@ -54,6 +63,8 @@ def run(name, what, scenario=None, stdin="", rc=None, must=(), mustnot=(), count
             raw = b""
         code = "TIMEOUT"
     out = (raw or b"").decode("utf-8", "replace")
+    if WIN:
+        feed.close()
     problems = []
     if rc is not None and code != rc:
         problems.append(f"exit code {code}, expected {rc}")
