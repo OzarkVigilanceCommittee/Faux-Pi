@@ -21,6 +21,8 @@ WIN = os.name == "nt"
 MOCK = os.path.join(KIT, "dev", "ci", "mock_pyocd.py")
 TMP = tempfile.mkdtemp(prefix="fauxpi-ci-")
 RESULTS = []
+# macOS: test the Mac's own bash 3.2 (what users get), not a newer Homebrew bash.
+BASH = "/bin/bash" if sys.platform == "darwin" else "bash"
 
 
 def run(name, what, scenario=None, stdin="", rc=None, must=(), mustnot=(), count=None, kit=KIT, timeout=300):
@@ -34,7 +36,7 @@ def run(name, what, scenario=None, stdin="", rc=None, must=(), mustnot=(), count
         script = os.path.join(kit, "Faux Pi.bat") if what == "menu" else os.path.join(kit, "tools", "steps", what + ".bat")
         cmd = ["cmd", "/d", "/c", script]
     else:
-        cmd = ["bash", os.path.join(kit, "fauxpi.sh")] + ([] if what == "menu" else [what])
+        cmd = [BASH, os.path.join(kit, "fauxpi.sh")] + ([] if what == "menu" else [what])
     # Own process group, so a hung step (and anything it started) can be killed as a whole.
     extra = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WIN else {"start_new_session": True}
     if WIN:
@@ -186,6 +188,8 @@ def spaces_test():
 def main():
     args = sys.argv[1:]
     print(f"Faux Pi kit tests on {sys.platform}, kit folder {KIT}")
+    if not WIN:
+        print(subprocess.run([BASH, "--version"], capture_output=True, text=True).stdout.splitlines()[0])
     core_tests(setup="--no-setup" not in args)
     if WIN and "--network" in args:
         network_tests()
