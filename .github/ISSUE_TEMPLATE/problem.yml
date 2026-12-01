@@ -6,7 +6,7 @@ body:
     id: version
     attributes:
       label: Kit version
-      description: First line of START HERE.txt, for example V8.5.2(b)
+      description: First line of START HERE.txt, for example V8.5.3(b)
     validations:
       required: true
   - type: textarea

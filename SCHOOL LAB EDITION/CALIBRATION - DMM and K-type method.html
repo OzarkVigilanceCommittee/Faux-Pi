@@ -39,7 +39,7 @@
 <body>
 
 <h1>Per-chamber calibration with a multimeter and a K-type thermocouple</h1>
-<p class="sub">Faux Pi V8.5.2(b), Creality Space Pi X4 Lite. You don't need AI or programming. You need a multimeter that can read a K-type thermocouple, about 2–4 hours (mostly waiting) and a calculator or spreadsheet.</p>
+<p class="sub">Faux Pi V8.5.3(b), Creality Space Pi X4 Lite. You don't need AI or programming. You need a multimeter that can read a K-type thermocouple, about 2–4 hours (mostly waiting) and a calculator or spreadsheet.</p>
 <div class="box"><b>Easier option in this beta kit:</b> step 4 <b>option 2</b> (on-screen calibration) lets you do the whole calibration with the dryer's own buttons, one temperature at a time, with no math. See <code>ON-SCREEN CALIBRATION.txt</code>. This page is the method for option 1.</div>
 
 <div class="box toc noprint">
@@ -277,7 +277,7 @@ Python 3:            python3 -c "import struct; print(struct.pack('&lt;f', 58.96
 <p><b>How the routine works:</b> the factory code converts both sensors with T = raw × 200 / 2²⁰ − 50. The call at 0924 jumps to the new routine. The routine checks whether the sensor being converted is the left one (its pointer is at RAM 0x2000013C), then uses that chamber's numbers: T = scale × (raw × 200 / 2²⁰) − offset. Humidity and everything else are untouched. The full commented listing is in <code>tools/percal.py</code>.</p>
 <p>After flashing, read the chip back and compare it with your edited file; the kit's step 4 does this automatically. If anything misbehaves, flash your untouched dump back.</p>
 
-<p class="sub" style="margin-top:30px">Faux Pi V8.5.2(b) beta (2026-11-30), by OzarkVigilanceCommittee. © 2026 OzarkVigilanceCommittee, CC BY 4.0 (LICENSE-DOCS.txt); the kit's code is MIT. Method developed on one test unit. Your results help: include your points in TEST REPORT.txt (step 6). Inspired by the original 90 °C mod by Alexey Verhogladov, https://github.com/verhogladov/creality-dryer-flasher</p>
+<p class="sub" style="margin-top:30px">Faux Pi V8.5.3(b) beta (2026-12-01), by OzarkVigilanceCommittee. © 2026 OzarkVigilanceCommittee, CC BY 4.0 (LICENSE-DOCS.txt); the kit's code is MIT. Method developed on one test unit. Your results help: include your points in TEST REPORT.txt (step 6). Inspired by the original 90 °C mod by Alexey Verhogladov, https://github.com/verhogladov/creality-dryer-flasher</p>
 
 <script>
 var SETS=[40,50,60,70,80,90];

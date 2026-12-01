@@ -1,4 +1,4 @@
-FAUX PI V8.5.2(b) BETA (2026-11-30)
+FAUX PI V8.5.3(b) BETA (2026-11-30)
 Creality Space Pi X4 Lite, 90 C mod (95 and 100 C heat levels too)
 =================================================
 BETA SERIES. The alpha series closed at 7.5.8 (2026-11-26); everything it
@@ -6,11 +6,11 @@ did is here. Adds, in step 4:
 ON-SCREEN calibration (option 2) and a choice of heat level:
   Original Recipe  90 C   tested
   Crispy           95 C   tested
-  Extra Crispy    100 C   tested (both chambers at once, 8-hour hold)
+  Extra Crispy    100 C   tested (both chambers at once; 120+ hours of high-temp use)
 Both options also add the ALWAYS ON drying timer (see "ALWAYS ON TIMER.txt").
 The single shared calibration offset is gone: calibration is per-chamber
 (option 1) or on-screen. On the developer's dryer so far: 100 C on both
-chambers at once and for 8 hours, per-chamber calibration within 1.5 C from
+chambers at once, 120+ hours of high-temp use, per-chamber calibration within 1.5 C from
 40 to 100 C, on-screen calibration, and the Always On timer with both options,
 in C and F.
 Read GUIDE.html first, then "ON-SCREEN CALIBRATION.txt".

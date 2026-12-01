@@ -1,8 +1,13 @@
-# Faux Pi V8.5.2(b): public beta
+# Faux Pi V8.5.3(b): public beta
 
 **Same Pi, Hotter Oven.** A free firmware kit for the Creality Space Pi X4 Lite filament
-dryer (model DB-06). Download **FauxPi-V8.5.2b.zip** below, unzip it to a folder on your PC, then
+dryer (model DB-06). Download **FauxPi-V8.5.3b.zip** below, unzip it to a folder on your PC, then
 double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.txt and GUIDE.html explain each step.
+
+## New in V8.5.3(b)
+
+- **Wording only.** The docs now give the developer's dryer's total run time, 120+ hours of
+  high-temp use. Nothing changes on the dryer or in the steps.
 
 ## New in V8.5.2(b)
 
@@ -75,8 +80,9 @@ warp or deform plastic spools and soften, fuse or discolor filament.
 
 ## Tested so far: one dryer (the developer's)
 
-- 100 °C on each chamber alone, on both at once (27 min from cold), and an 8-hour hold on
-  both, with no error codes and no case damage.
+- 100 °C on each chamber alone and on both at once (27 min from cold), with no error codes
+  and no case damage.
+- 120+ hours of high-temp use on that dryer so far.
 - Per-chamber calibration within 1.5 °C from 40 to 100 °C on both chambers.
 - On-screen calibration, kept through a power cut.
 - Always On at both ends of the timer, in °C and °F, after a power cut, and with the other

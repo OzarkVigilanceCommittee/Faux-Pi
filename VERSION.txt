@@ -10,6 +10,12 @@ moves to release-candidate (RC) status once testing is done.
 
 BETA SERIES
 
+V8.5.3(b) (2026-12-01)  - PUBLIC BETA (FauxPi-V8.5.3b.zip)
+  - WORDING ONLY, nothing changes on the dryer or in the steps: the docs now
+    give the developer's dryer's total run time, 120+ hours of high-temp use,
+    instead of the single 8-hour hold (START HERE, GUIDE, KNOWN ISSUES, WHAT
+    THIS KIT CHANGES, AI ASSISTANT PROMPT).
+
 V8.5.2(b) (2026-11-30)  - PUBLIC BETA (FauxPi-V8.5.2b.zip)
   - CODE TIDY-UP, nothing changes on the dryer or in the steps: the Python
     tools share one colour file (tools\ui.py), so step 3's backup check now
