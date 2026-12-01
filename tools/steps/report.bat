@@ -51,7 +51,7 @@ echo   couldn't start). Run step 1 (Setup) first for a full report.
 :open
 echo.
 echo  [OK] Opening the report in Notepad - fill in the blanks and save it.
-start "" notepad "%ROOT%TEST REPORT.txt"
+if not defined FAUXPI_UNATTENDED start "" notepad "%ROOT%TEST REPORT.txt"
 echo.
 call "%~dp0..\pause.bat"
 exit /b 0

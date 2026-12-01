@@ -122,9 +122,20 @@ cmd_setup() {
   if [ -x "$VPY" ] && ! "$VPY" -c 'import sys; sys.exit(0 if (3,8) <= sys.version_info[:2] <= (3,13) else 1)' 2>/dev/null; then
     warn "       Old environment uses an unsupported Python - rebuilding it..."; rm -rf "$VENV"
   fi
+  # A setup that stopped partway (e.g. venv package missing) can leave an
+  # environment without pip: rebuild it instead of trusting it.
+  if [ -x "$VPY" ] && ! "$VPY" -m pip --version >/dev/null 2>&1; then
+    warn "       The environment from an earlier try is incomplete - rebuilding it..."; rm -rf "$VENV"
+  fi
+  local PYV; PYV="$("$PY" -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
   if [ ! -x "$VPY" ]; then
-    "$PY" -m venv "$VENV" || die " [X] Couldn't create the environment. On Debian/Ubuntu/Mint:
-     sudo apt install python3-venv   (or python3.X-venv for your version), then run setup again."
+    if ! "$PY" -m venv "$VENV" || ! "$VPY" -m pip --version >/dev/null 2>&1; then
+      rm -rf "$VENV"
+      die " [X] Couldn't create the Python environment (no venv/pip for Python $PYV).
+     On Debian/Ubuntu/Mint:  sudo apt install python$PYV-venv
+     (Fedora: sudo dnf install python3-pip; macOS: install Python from python.org)
+     Then run setup again."
+    fi
   fi
   "$VPY" -m pip install --upgrade pip --quiet --disable-pip-version-check
   say "       Installing pyOCD (the flashing tool)..."
@@ -330,7 +341,7 @@ cmd_report() {
     } > "$RPT"
   fi
   ok " [OK] Created \"TEST REPORT.txt\" in the kit folder. Fill in the blanks and send it back."
-  command -v xdg-open >/dev/null 2>&1 && xdg-open "$ROOT/TEST REPORT.txt" >/dev/null 2>&1 &
+  if [ -z "${FAUXPI_UNATTENDED:-}" ] && command -v xdg-open >/dev/null 2>&1; then xdg-open "$ROOT/TEST REPORT.txt" >/dev/null 2>&1 & fi
 }
 
 # ---------------------------------------------------------------- 7 calibrate

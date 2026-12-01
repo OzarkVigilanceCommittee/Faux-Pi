@@ -5,7 +5,8 @@ The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
 ## Beta series
 
 - **V8.5.1(b), 2026-11-30 (current, public beta):** automated tests on Windows, Linux and
-  macOS on every push (real setup, fake ST-Link, menu, retry, Guided, network drive); macOS
+  macOS on every push (real setup, fake ST-Link, menu, retry, Guided, network drive); setup
+  rebuilds a half-made environment (no pip); macOS
   fixes in `fauxpi.sh` (bash 3.2, BSD sed, no udev rule). Firmware unchanged.
 - **V8.5(b), 2026-11-30 (public beta):** one `Faux Pi.bat` menu replaces the seven
   numbered scripts (status line, Guided mode, R = retry a step that didn't finish); step scripts moved to `tools/steps/`; Linux menu

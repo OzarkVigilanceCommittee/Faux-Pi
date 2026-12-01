@@ -29,8 +29,8 @@ echo.
 echo     G  Guided: steps 1-4 in order, stopping at the first [X]
 echo     Q  Quit
 echo.
-choice /c 1234567GQ /n /m "  Press a number or letter: "
-set "PICK=%ERRORLEVEL%"
+call :getkey 1234567GQ "  Press a number or letter: " 9
+set "PICK=%KEYNUM%"
 if "%PICK%"=="9" exit /b 0
 if "%PICK%"=="8" goto :guided
 set "STEP="
@@ -50,8 +50,8 @@ call "%KIT%tools\steps\%~1.bat"
 if not errorlevel 1 exit /b 0
 echo.
 echo  That step didn't finish. Fix what it said (wires, power, folder...), then:
-choice /c RM /n /m "  Press R to try it again, or M to go back to the menu: "
-if errorlevel 2 exit /b 1
+call :getkey RM "  Press R to try it again, or M to go back to the menu: " 2
+if "%KEYNUM%"=="2" exit /b 1
 echo.
 goto :runstep
 
@@ -74,6 +74,28 @@ echo  Guided stopped. Press G again, or that step's number, to carry on.
 echo.
 call "%KIT%tools\pause.bat"
 goto :menu
+
+rem Reads one key: %1 = allowed keys, %2 = prompt, %3 = answer if input ends.
+rem Sets KEYNUM to the key's position in %1, like choice. The automated tests
+rem (FAUXPI_UNATTENDED=1) type their answers as lines instead.
+:getkey
+set "KEYNUM=0"
+if defined FAUXPI_UNATTENDED goto :getkey_line
+choice /c %~1 /n /m "%~2"
+set "KEYNUM=%ERRORLEVEL%"
+exit /b 0
+:getkey_line
+set "K="
+set /p "K=%~2"
+if not defined K (set "KEYNUM=%~3" & exit /b 0)
+set "KS=%~1"
+set /a GI=0
+:getkey_scan
+call set "GC=%%KS:~%GI%,1%%"
+if "%GC%"=="" goto :getkey_line
+set /a GI+=1
+if /i "%GC%"=="%K%" (set "KEYNUM=%GI%" & exit /b 0)
+goto :getkey_scan
 
 :status
 setlocal EnableDelayedExpansion

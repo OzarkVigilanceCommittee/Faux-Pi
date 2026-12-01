@@ -95,6 +95,11 @@ SETUP (STEP 1)
     Faux Pi.bat runs the same check when it opens.
     Copy the folder to your PC, delete any .venv inside it, and run step 1
     again. (Advanced: set FAUXPI_ALLOW_NETWORK=1 to skip the check.)
+  - Linux: "No module named pip" in setup means the Python environment was
+    only half made, usually because the venv package is missing. Install it
+    (Debian/Ubuntu: sudo apt install python3.12-venv, or your Python's
+    version), then run setup again: since V8.5.1 it rebuilds the environment
+    by itself.
 
 MACOS
   - bash fauxpi.sh runs on macOS (setup, menu and every step are checked by

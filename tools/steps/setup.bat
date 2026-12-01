@@ -34,13 +34,28 @@ echo.
 echo  [2/4] Creating a private Python environment in this folder...
 if not exist "%VPY%" goto :makevenv
 "%VPY%" -c "import sys; sys.exit(0 if (3, 8) <= sys.version_info[:2] <= (3, 13) else 1)" >nul 2>&1
+if errorlevel 1 goto :oldvenv
+rem A setup that stopped partway can leave an environment without pip: rebuild it.
+"%VPY%" -m pip --version >nul 2>&1
 if not errorlevel 1 goto :venvok
+echo        The environment from an earlier try is incomplete - rebuilding it...
+goto :rmvenv
+:oldvenv
 echo        Old environment uses an unsupported Python - rebuilding it...
+:rmvenv
 rmdir /s /q "%ROOT%.venv"
 :makevenv
 %PY% -m venv "%ROOT%.venv"
 :venvok
 if not exist "%VPY%" goto :fail
+"%VPY%" -m pip --version >nul 2>&1
+if not errorlevel 1 goto :pipok
+echo.
+echo  [X] Python made the environment without pip. Reinstall Python from
+echo      https://www.python.org/downloads/ (default options), then run setup again.
+rmdir /s /q "%ROOT%.venv"
+goto :fail
+:pipok
 "%VPY%" -m pip install --upgrade pip --quiet --disable-pip-version-check
 echo        Installing pyOCD (the flashing tool)...
 "%VPY%" -m pip install "pyocd>=0.36" --quiet --disable-pip-version-check

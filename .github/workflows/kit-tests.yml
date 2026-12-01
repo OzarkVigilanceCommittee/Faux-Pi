@@ -53,4 +53,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Setup + every step with a fake ST-Link
-        run: python dev/ci/run_tests.py ${{ matrix.args }}
+        run: python -u dev/ci/run_tests.py ${{ matrix.args }}

@@ -23,7 +23,7 @@ TMP = tempfile.mkdtemp(prefix="fauxpi-ci-")
 RESULTS = []
 
 
-def run(name, what, scenario=None, stdin="", rc=None, must=(), mustnot=(), count=None, kit=KIT, timeout=900):
+def run(name, what, scenario=None, stdin="", rc=None, must=(), mustnot=(), count=None, kit=KIT, timeout=300):
     """what = step name ("test", "menu", ...). Records PASS/FAIL with the reason."""
     env = dict(os.environ, FAUXPI_UNATTENDED="1")
     env.pop("FAUXPI_MOCK_PYOCD", None)
@@ -35,12 +35,25 @@ def run(name, what, scenario=None, stdin="", rc=None, must=(), mustnot=(), count
         cmd = ["cmd", "/d", "/c", script]
     else:
         cmd = ["bash", os.path.join(kit, "fauxpi.sh")] + ([] if what == "menu" else [what])
+    # Own process group, so a hung step (and anything it started) can be killed as a whole.
+    extra = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WIN else {"start_new_session": True}
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         cwd=kit, env=env, **extra)
     try:
-        p = subprocess.run(cmd, input=stdin.encode(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                           cwd=kit, env=env, timeout=timeout)
-        out, code = p.stdout.decode("utf-8", "replace"), p.returncode
-    except subprocess.TimeoutExpired as e:
-        out, code = (e.stdout or b"").decode("utf-8", "replace"), "TIMEOUT"
+        raw, _ = p.communicate(stdin.encode(), timeout=timeout)
+        code = p.returncode
+    except subprocess.TimeoutExpired:
+        if WIN:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+        else:
+            import signal
+            os.killpg(p.pid, signal.SIGKILL)
+        try:
+            raw, _ = p.communicate(timeout=30)
+        except subprocess.TimeoutExpired:
+            raw = b""
+        code = "TIMEOUT"
+    out = (raw or b"").decode("utf-8", "replace")
     problems = []
     if rc is not None and code != rc:
         problems.append(f"exit code {code}, expected {rc}")
@@ -57,7 +70,7 @@ def run(name, what, scenario=None, stdin="", rc=None, must=(), mustnot=(), count
             problems.append(f"{text!r} shown {got} times, expected {n}")
     RESULTS.append((name, not problems, problems))
     mark = "PASS" if not problems else "FAIL"
-    print(f"\n===== {mark}: {name}  (exit {code})")
+    print(f"\n===== {mark}: {name}  (exit {code})", flush=True)
     if problems:
         print("  " + "\n  ".join(problems))
         print("----- output -----\n" + out[-6000:] + "\n------------------")
@@ -65,8 +78,8 @@ def run(name, what, scenario=None, stdin="", rc=None, must=(), mustnot=(), count
 
 
 def menu_keys(*keys):
-    """Windows' choice reads single keys; fauxpi.sh reads lines."""
-    return "".join(keys) if WIN else "".join(k + "\n" for k in keys)
+    """Both menus read one answer per line when FAUXPI_UNATTENDED is set."""
+    return "".join(k + "\n" for k in keys)
 
 
 def reset_board_state():
@@ -82,6 +95,13 @@ def core_tests(setup):
     if setup:
         run("Setup (real: Python env, pyOCD, chip pack, self-test)", "setup",
             rc=0, must=["SETUP COMPLETE"], timeout=1800)
+        # A setup that stopped partway leaves an environment without pip
+        # (seen on Ubuntu without python3.X-venv). The next setup must rebuild it.
+        venv = os.path.join(KIT, ".venv" if WIN else ".venv-linux")
+        shutil.rmtree(venv, ignore_errors=True)
+        subprocess.run([sys.executable, "-m", "venv", "--without-pip", venv], check=True)
+        run("Setup again after a half-made environment (no pip) rebuilds it", "setup",
+            rc=0, must=["incomplete - rebuilding", "SETUP COMPLETE"], timeout=1800)
     reset_board_state()
     run("Test connection: no ST-Link", "test", "noprobe", rc=1, must=["can't see the ST-Link"])
     run("Test connection: chip doesn't answer", "test", "nochip", rc=1,
@@ -107,13 +127,13 @@ def core_tests(setup):
     RESULTS.append(("Test report has no personal paths or names", ok and not leaks,
                     ["report missing"] if not ok else [f"contains {l}" for l in leaks]))
     print(f"\n===== {'PASS' if ok and not leaks else 'FAIL'}: Test report has no personal paths or names {leaks}")
-    run("Menu opens and shows status", "menu", stdin=menu_keys("q" if not WIN else "Q"), rc=0,
+    run("Menu opens and shows status", "menu", stdin=menu_keys("q"), rc=0,
         must=["Setup:  done", "Guided"])
     run("Menu: failed step offers retry; R retries, M returns", "menu", "noprobe",
-        stdin=menu_keys("2", "R" if WIN else "r", "M" if WIN else "m", "Q" if WIN else "q"), rc=0,
+        stdin=menu_keys("2", "r", "m", "q"), rc=0,
         must=["didn't finish"], count=("can't see the ST-Link", 2))
     run("Menu: Guided stops at the first [X]", "menu", "noprobe",
-        stdin=menu_keys("G" if WIN else "g", "M" if WIN else "m", "Q" if WIN else "q"), rc=0,
+        stdin=menu_keys("g", "m", "q"), rc=0,
         must=["Guided stopped"], count=("can't see the ST-Link", 1))
     reset_board_state()
 
@@ -128,8 +148,8 @@ def network_tests():
         RESULTS.append(("Network drive: map Z: (test setup)", False, [m.stdout + m.stderr]))
         return
     try:
-        run("Network drive (mapped Z:) is refused", "menu", stdin="Q", rc=1, must=["NETWORK drive"], kit="Z:\\")
-        run("Network path (\\\\server\\share) is refused", "menu", stdin="Q", rc=1, must=["NETWORK drive"],
+        run("Network drive (mapped Z:) is refused", "menu", stdin="q\n", rc=1, must=["NETWORK drive"], kit="Z:\\")
+        run("Network path (\\\\server\\share) is refused", "menu", stdin="q\n", rc=1, must=["NETWORK drive"],
             kit=rf"\\localhost\{share}")
     finally:
         subprocess.run(["net", "use", "Z:", "/delete", "/y"], capture_output=True)
@@ -142,7 +162,7 @@ def spaces_test():
     shutil.rmtree(os.path.dirname(dst), ignore_errors=True)
     shutil.copytree(KIT, dst, ignore=shutil.ignore_patterns(".git", ".venv*", "backups", "tmp"))
     try:
-        out = run("Folder with spaces: menu opens (or explains)", "menu", stdin="Q", kit=dst)
+        out = run("Folder with spaces: menu opens (or explains)", "menu", stdin="q\n", kit=dst)
         last = RESULTS[-1]
         if not last[1]:
             return
