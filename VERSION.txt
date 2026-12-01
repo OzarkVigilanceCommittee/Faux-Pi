@@ -17,7 +17,9 @@ V8.5(b) (2026-11-30)  - PUBLIC BETA (FauxPi-V8.5b.zip, GitHub release
     menu runs the same steps 1-7, shows where you are (setup done, the last
     dryer's backup check, the last flash or restore and whether it failed),
     and adds G = Guided: steps 1-4 in order, stopping at the first step that
-    doesn't end with [OK]. The step scripts moved, unchanged apart from paths
+    doesn't end with [OK]. When a step doesn't finish, the menu asks R = try
+    it again right away, or M = back to the menu (Guided carries on after a
+    successful retry). The step scripts moved, unchanged apart from paths
     and "next step" wording, to tools\steps\ (setup, test, backup, flash,
     restore, report, calibrate). Every safety check is the same.
   - Linux: bash fauxpi.sh gets the same status lines and Guided option, and

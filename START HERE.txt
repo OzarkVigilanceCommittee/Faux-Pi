@@ -21,7 +21,8 @@ a network drive. Then double-click  Faux Pi.bat  and pick the steps from its
 menu in order. The menu shows where you are (setup done, backup check, last
 flash). G (Guided) runs steps 1-4 for you and stops at the first [X]. Each
 step says what to check first and ends with [OK] or [X]. Only move on after
-an [OK].
+an [OK]. If a step ends with [X], fix what it says and press R to try it again
+(or M for the menu).
 
   1  Setup                      once; needs internet; no hardware
   2  Test connection            only reads; changes nothing

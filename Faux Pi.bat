@@ -3,11 +3,12 @@ rem Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICE
 rem The one script to double-click. It shows where you are and runs each step
 rem (tools\steps\*.bat) from a menu. Every step keeps its own checks.
 setlocal EnableExtensions
-cd /d "%~dp0"
-call "%~dp0tools\common.bat" nocheck || goto :blocked
+set "KIT=%~dp0"
+cd /d "%KIT%"
+call "%KIT%tools\common.bat" nocheck || goto :blocked
 
 :menu
-cd /d "%~dp0"
+cd /d "%KIT%"
 title Faux Pi %KITVER%
 cls
 echo.
@@ -40,8 +41,19 @@ if "%PICK%"=="4" set "STEP=flash"
 if "%PICK%"=="5" set "STEP=restore"
 if "%PICK%"=="6" set "STEP=report"
 if "%PICK%"=="7" set "STEP=calibrate"
-if defined STEP call "%~dp0tools\steps\%STEP%.bat"
+if defined STEP call :runstep %STEP%
 goto :menu
+
+rem Runs one step. If it doesn't finish, offer to try it again right away.
+:runstep
+call "%KIT%tools\steps\%~1.bat"
+if not errorlevel 1 exit /b 0
+echo.
+echo  That step didn't finish. Fix what it said (wires, power, folder...), then:
+choice /c RM /n /m "  Press R to try it again, or M to go back to the menu: "
+if errorlevel 2 exit /b 1
+echo.
+goto :runstep
 
 :guided
 cls
@@ -50,16 +62,15 @@ echo  GUIDED: setup (if it isn't done yet), test connection, back up, flash.
 echo  It stops at the first step that doesn't end with [OK].
 echo.
 if exist "%VPY%" goto :g2
-call "%~dp0tools\steps\setup.bat" || goto :gstop
+call :runstep setup || goto :gstop
 :g2
-call "%~dp0tools\steps\test.bat" || goto :gstop
-call "%~dp0tools\steps\backup.bat" || goto :gstop
-call "%~dp0tools\steps\flash.bat" || goto :gstop
+call :runstep test || goto :gstop
+call :runstep backup || goto :gstop
+call :runstep flash || goto :gstop
 goto :menu
 :gstop
 echo.
-echo  [X] Guided stopped: that step didn't finish. Fix what it said, then
-echo      press G again, or that step's number, to carry on.
+echo  Guided stopped. Press G again, or that step's number, to carry on.
 echo.
 pause
 goto :menu

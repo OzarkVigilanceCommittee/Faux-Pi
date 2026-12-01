@@ -362,9 +362,22 @@ status() {
   fi
 }
 
-guided() {   # each step runs in a subshell, so a failed step stops here
-  if [ ! -x "$VPY" ]; then ( cmd_setup ) || return 1; fi
-  ( cmd_test ) && ( cmd_backup ) && ( cmd_flash )
+runstep() {  # $1 = step function; runs in a subshell; offers a retry if it fails
+  local a
+  while :; do
+    ( "$1" ) && return 0
+    say; warn "  That step didn't finish. Fix what it said (wires, power, folder...), then:"
+    while :; do
+      read -r -p "  Type R to try it again, or M to go back to the menu: " a || return 1
+      case "$a" in r|R) break ;; m|M) return 1 ;; esac
+    done
+    say
+  done
+}
+
+guided() {
+  if [ ! -x "$VPY" ]; then runstep cmd_setup || return 1; fi
+  runstep cmd_test && runstep cmd_backup && runstep cmd_flash
 }
 
 menu() {
@@ -379,10 +392,9 @@ menu() {
     say "    q  Quit"
     read -r -p "  Choose: " c || exit 0
     case "$c" in
-      1) ( cmd_setup ) ;; 2) ( cmd_test ) ;; 3) ( cmd_backup ) ;; 4) ( cmd_flash ) ;;
-      5) ( cmd_restore ) ;; 6) ( cmd_report ) ;; 7) ( cmd_calibrate ) ;;
-      g|G) guided || { say; bad " [X] Guided stopped: that step didn't finish. Fix what it said, then"
-                       bad "     choose g again, or that step's number, to carry on."; } ;;
+      1) runstep cmd_setup ;; 2) runstep cmd_test ;; 3) runstep cmd_backup ;; 4) runstep cmd_flash ;;
+      5) runstep cmd_restore ;; 6) runstep cmd_report ;; 7) runstep cmd_calibrate ;;
+      g|G) guided || { say; warn "  Guided stopped. Choose g again, or that step's number, to carry on."; } ;;
       q|Q) exit 0 ;;
       *) continue ;;
     esac

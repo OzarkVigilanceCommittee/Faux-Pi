@@ -9,7 +9,8 @@ double-click **Faux Pi.bat** (Linux: `bash fauxpi.sh`). START HERE.txt and GUIDE
 - **One script to double-click: `Faux Pi.bat`.** It replaces the seven numbered scripts with a
   menu of the same steps 1–7, shows where you are (setup done, your dryer's backup check, the
   last flash and whether it failed), and adds **G = Guided**: steps 1–4 in order, stopping at the
-  first [X]. Every safety check is unchanged. Linux (`bash fauxpi.sh`) gets the same status and
+  first [X]. If a step ends with [X], fix what it says and press **R** to try it again, right
+  there (or **M** for the menu). Every safety check is unchanged. Linux (`bash fauxpi.sh`) gets the same status and
   Guided option.
 - **Clear stop on network drives (Windows).** If the kit folder is on a network drive or NAS share
   (a mapped drive like `Z:` or a `\\server\share` path), the kit stops right away and says to copy

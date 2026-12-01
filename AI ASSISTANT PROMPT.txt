@@ -56,7 +56,7 @@ SOFTWARE (Windows; Linux uses "bash fauxpi.sh" with the same steps:
   not contain spaces (fauxpi.sh checks this).
 - Windows: double-click "Faux Pi.bat" for a menu of the steps below (it shows
   setup done, backup check and last flash; G = Guided runs 1-4, stopping at
-  the first [X]); the step scripts are in tools\steps. Step 1 finds Python 3.8-3.13 (or installs 3.12 with winget), makes
+  the first [X]; after an [X] it offers R = retry the step, M = menu); the step scripts are in tools\steps. Step 1 finds Python 3.8-3.13 (or installs 3.12 with winget), makes
   a .venv, installs pyOCD and the GD32F303 device pack, then self-tests.
 - tools\fauxpi.py is the kit's own flasher; it runs pyOCD's command line
   (target gd32f303cb, 500 kHz SWD). It verifies every write by reading back.

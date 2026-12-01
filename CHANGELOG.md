@@ -5,7 +5,7 @@ The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
 ## Beta series
 
 - **V8.5(b), 2026-11-30 (current, public beta):** one `Faux Pi.bat` menu replaces the seven
-  numbered scripts (status line, Guided mode); step scripts moved to `tools/steps/`; Linux menu
+  numbered scripts (status line, Guided mode, R = retry a step that didn't finish); step scripts moved to `tools/steps/`; Linux menu
   gets the same status and Guided option. Includes V8.4.2's network-drive check and "your
   computer" wording. Firmware unchanged.
 - **V8.4.2(b), 2026-11-30 (built, not released):** Windows steps stop with a clear
