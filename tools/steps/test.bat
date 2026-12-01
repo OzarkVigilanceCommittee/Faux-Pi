@@ -13,7 +13,7 @@ echo.
 echo   Before you press a key, check:
 echo     [ ] Dryer power cord is UNPLUGGED from the wall
 echo     [ ] ST-Link is plugged into your computer
-echo     [ ] 4 wires:  SWDIO-DIO   SWCLK-CLK   GND-GND   3.3V-VCC (square hole)
+echo     [ ] 4 wires:  3.3V-VCC (square hole)   SWDIO-DIO   SWCLK-CLK   GND-GND
 echo     [ ] Nothing on RST, nothing on 5V
 echo.
 call "%~dp0..\pause.bat"

@@ -41,10 +41,14 @@ LINUX and macOS: in a terminal in this folder run   bash fauxpi.sh
   for the ST-Link; macOS needs no rule or driver. No Zadig. macOS is covered by
   the automated tests, but no Mac has flashed a dryer yet: reports welcome.
 
-WIRING  (dryer board header J25: RST GND CLK DIO VCC)
-   ST-Link SWDIO -> DIO      ST-Link SWCLK -> CLK
-   ST-Link GND   -> GND      ST-Link 3.3V  -> VCC (the SQUARE hole)
-   RST and 5V    -> nothing. Never connect 5V.
+WIRING  (dryer board header J25: VCC DIO CLK GND RST)
+   In the same order as the header, starting at the square VCC hole:
+   ST-Link 3.3V  -> VCC (the SQUARE hole)
+   ST-Link SWDIO -> DIO
+   ST-Link SWCLK -> CLK
+   ST-Link GND   -> GND
+   ST-Link RST   -> nothing
+   ST-Link 5V    -> nothing. Never connect 5V.
 
 RULES
   - Dryer power cord UNPLUGGED from the wall whenever it's open or wired.

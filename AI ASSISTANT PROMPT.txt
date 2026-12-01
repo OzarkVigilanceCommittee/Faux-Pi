@@ -38,11 +38,14 @@ HARDWARE
 - Dryer control board: GigaDevice GD32F303CBT6 (Arm Cortex-M4), 128 KB flash.
 - Programmer: ST-Link V2 (cheap clones work), WinUSB driver (Zadig 2.9, included unmodified in
   third_party\zadig with its GPL-3.0 source).
-- Board header J25, 5 holes labeled RST GND CLK DIO VCC. The SQUARE hole is VCC.
-  Wiring (4 wires only):
-     ST-Link SWDIO -> DIO     ST-Link SWCLK -> CLK
-     ST-Link GND   -> GND     ST-Link 3.3V  -> VCC (square hole)
-     ST-Link RST and 5V -> NOT CONNECTED. Never 5V.
+- Board header J25, 5 holes labeled VCC DIO CLK GND RST, starting at the SQUARE hole (VCC).
+  Wiring (4 wires only), in header order starting at the square VCC hole:
+     ST-Link 3.3V  -> VCC (square hole)
+     ST-Link SWDIO -> DIO
+     ST-Link SWCLK -> CLK
+     ST-Link GND   -> GND
+     ST-Link RST   -> NOT CONNECTED
+     ST-Link 5V    -> NOT CONNECTED. Never 5V.
   J26 (TX RX GND, 3-hole column to the left of J25) is not used.
 - No soldering needed: pins are held in the holes by hand or with a clip.
 - The board's display stays dark while flashing. That's normal.

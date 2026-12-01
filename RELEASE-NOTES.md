@@ -15,6 +15,10 @@ double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.txt
 - **macOS fixes:** setup no longer crashes at the USB-rule question on the Mac's older bash, the
   USB rule is now Linux-only, and the menu shows the right kit version. macOS passes the automated
   tests, but no Mac has flashed a dryer yet: reports very welcome.
+- **Wiring lists follow the board.** The wiring table in GUIDE.html and START HERE now lists the
+  pins in the same order as the dryer's header, starting at the square VCC pad (VCC, DIO, CLK, GND,
+  RST), with 5V last.
+  Same wires as before.
 
 ## New in V8.5(b)
 

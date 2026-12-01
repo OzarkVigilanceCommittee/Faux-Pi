@@ -36,10 +36,14 @@ LINUX or macOS: open a terminal in the main kit folder and type
   bash fauxpi.sh   Same steps and checks in a menu. Needs Python 3.8-3.13 with venv
   (Debian/Ubuntu: sudo apt install python3-venv). No Zadig needed.
 
-WIRING  (on the dryer's board, the 5 holes labeled J25: RST GND CLK DIO VCC)
-   ST-Link SWDIO -> DIO      ST-Link SWCLK -> CLK
-   ST-Link GND   -> GND      ST-Link 3.3V  -> VCC (the SQUARE hole)
-   Nothing on RST. NEVER connect the ST-Link's 5V pin.
+WIRING  (on the dryer's board, the 5 holes labeled J25: VCC DIO CLK GND RST)
+   In the same order as the header, starting at the square VCC hole:
+   ST-Link 3.3V  -> VCC (the SQUARE hole)
+   ST-Link SWDIO -> DIO
+   ST-Link SWCLK -> CLK
+   ST-Link GND   -> GND
+   ST-Link RST   -> nothing
+   ST-Link 5V    -> NEVER connect it.
 
 SAFETY RULES
   - The dryer's power cord stays UNPLUGGED from the wall the whole time the

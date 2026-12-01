@@ -12,6 +12,9 @@ BETA SERIES
 
 V8.5.1(b) (2026-11-30)  - PUBLIC BETA (FauxPi-V8.5.1b.zip, GitHub release
                           v8.5.1-beta)
+  - WIRING LISTS now follow the board header's own order, starting at the
+    square VCC pad (VCC, DIO, CLK, GND, RST, then 5V last) in GUIDE.html, START HERE and
+    the AI prompt. Same wires, easier to match against the board.
   - AUTOMATED TESTS on GitHub on every change, on Windows, Linux and macOS:
     real setup, then every step with a fake ST-Link and chip (dev/ci): no
     ST-Link, chip not answering, chip answering with made-up firmware (step 3

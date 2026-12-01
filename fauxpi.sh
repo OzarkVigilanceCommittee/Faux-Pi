@@ -71,7 +71,7 @@ checklist() {
   say "  Before you press Enter:"
   say "    [ ] Dryer power cord UNPLUGGED from the wall"
   say "    [ ] ST-Link plugged in"
-  say "    [ ] 4 wires:  SWDIO-DIO   SWCLK-CLK   GND-GND   3.3V-VCC (square hole)"
+  say "    [ ] 4 wires:  3.3V-VCC (square hole)   SWDIO-DIO   SWCLK-CLK   GND-GND"
   say "    [ ] Nothing on RST, nothing on 5V"
   say
   pause
