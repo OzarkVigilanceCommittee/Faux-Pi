@@ -6,7 +6,7 @@ double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.txt
 
 ## New in V8.5.1(b)
 
-- **Automated tests on every change**, on Windows, Linux and macOS (thanks to a tester for the
+- **Automated tests on every change**, on Windows, Linux and macOS (thanks to SK360 for the
   idea): real setup, then every step with a fake ST-Link and chip, including the menu's retry and
   Guided mode and the network-drive stop. Real flashing still needs a dryer.
 - **Setup repairs a half-made environment.** If a first setup stopped partway (for example Ubuntu
