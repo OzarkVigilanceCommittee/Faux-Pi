@@ -1,4 +1,4 @@
-FAUX PI V8.5.3(b) BETA - SCHOOL LAB EDITION (2026-12-01)
+FAUX PI V8.5.4(b) BETA - SCHOOL LAB EDITION (2026-12-02)
 =============================================================
 These are step-by-step instructions written for students and first-timers.
 The menu script (Faux Pi.bat) and the other files are in the main kit folder,

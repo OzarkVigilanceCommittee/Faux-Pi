@@ -56,8 +56,8 @@ HEAT LEVELS ABOVE 90 C
     dryer. Original Recipe (90 C) stays the default. Extra Crispy ran
     with no E code: each chamber alone (98.7-101.2 C at the spool), both
     chambers at once (100 C on both displays 27 min from cold, then 100 +/-
-    1-2 C), with no case damage; that dryer has 120+ hours of high-temp use
-    so far, and Crispy has run in other tests too. Other dryers haven't been tried at these levels yet: use
+    1-2 C), with no case damage; that dryer has 120+ hours of long-term runs
+    at 100 C so far, and Crispy has run in other tests too. Other dryers haven't been tried at these levels yet: use
     a thermocouple in each chamber and stay nearby for the first runs.
   - E1 (heater over 140 C) is the main risk. While a chamber warms up, the
     firmware aims its heater at the setting + 30 C, so the margin to E1 is

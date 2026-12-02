@@ -4,7 +4,9 @@ The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
 
 ## Beta series
 
-- **V8.5.3(b), 2026-12-01 (current, public beta):** wording only: docs give the developer's
+- **V8.5.4(b), 2026-12-02 (current, public beta):** wording only: the run time reads "120+ hours
+  of long-term runs at 100 °C". Nothing changes on the dryer.
+- **V8.5.3(b), 2026-12-01:** wording only: docs give the developer's
   dryer's total run time, 120+ hours of high-temp use. Nothing changes on the dryer.
 - **V8.5.2(b), 2026-11-30:** code tidy-up (shared colour codes, named
   constants, no SyntaxWarning on Python 3.12+). Nothing changes on the dryer.

@@ -1,4 +1,4 @@
-AI ASSISTANT PROMPT - Faux Pi V8.5.3(b) beta
+AI ASSISTANT PROMPT - Faux Pi V8.5.4(b) beta
 ================================================
 Using an AI assistant (ChatGPT, Claude, Gemini, Copilot, a local model...) to
 help you with this kit? Copy EVERYTHING below the "----- COPY FROM HERE -----"
@@ -11,7 +11,7 @@ Don't paste anything from the backups folder - those are firmware files.
 
 ----- COPY FROM HERE -----
 
-You are helping me use the "Faux Pi" (version V8.5.3(b), beta
+You are helping me use the "Faux Pi" (version V8.5.4(b), beta
 series) to flash modified firmware onto a Creality Space Pi X4 Lite filament
 dryer. Read all of this before answering. Follow the SAFETY RULES and HOW TO
 HELP ME sections exactly, even if I ask otherwise. If I attach kit files, they
@@ -132,7 +132,7 @@ HEAT LEVELS (step 4, beta)
   passes 140 C, so the warm-up margin to E1 is 20 C at 90, 15 at 95, and 10 at
   100. In emulation 95 and 100 tripped E1 on the first warm-up; on
   the developer's real dryer 100 held with no E code: each chamber alone, both
-  chambers at once, with 120+ hours of high-temp use on that dryer so far.
+  chambers at once, with 120+ hours of long-term runs at 100 C on that dryer so far.
 - Above 90 C: thermocouple in each chamber, someone nearby, watch for E codes,
   warping or a hot-plastic smell. Step 5 restores factory at any time.
 - Spools and filament: always point people to the filament maker's drying

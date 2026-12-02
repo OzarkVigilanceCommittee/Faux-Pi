@@ -10,6 +10,11 @@ moves to release-candidate (RC) status once testing is done.
 
 BETA SERIES
 
+V8.5.4(b) (2026-12-02)  - PUBLIC BETA (FauxPi-V8.5.4b.zip)
+  - WORDING ONLY: the run time now reads "120+ hours of long-term runs at
+    100 C" (all of those runs are at 100 C), in place of "120+ hours of
+    high-temp use". Nothing changes on the dryer or in the steps.
+
 V8.5.3(b) (2026-12-01)  - PUBLIC BETA (FauxPi-V8.5.3b.zip)
   - WORDING ONLY, nothing changes on the dryer or in the steps: the docs now
     give the developer's dryer's total run time, 120+ hours of high-temp use,

@@ -14,7 +14,7 @@ Creality Space Pi X4 Lite filament dryer (model DB-06). The factory firmware sto
 75 °C. Faux Pi raises that to 90 °C, with optional 95 and 100 °C heat levels, and adds
 features Creality doesn't offer.
 
-> **Status: public beta (V8.5.3(b)).** Everything below has been tested on one dryer, the
+> **Status: public beta (V8.5.4(b)).** Everything below has been tested on one dryer, the
 > developer's. Your dryer is the real test: please
 > [send a test report](https://github.com/OzarkVigilanceCommittee/Faux-Pi/issues/new/choose).
 
@@ -56,7 +56,7 @@ picking a setting that's too hot for your filament or spool.
 
 | Feature | Result |
 | --- | --- |
-| 90 °C, 95 °C and 100 °C | Passed; 100 °C on both chambers at once; 120+ hours of high-temp use so far |
+| 90 °C, 95 °C and 100 °C | Passed; 100 °C on both chambers at once; 120+ hours of long-term runs at 100 °C so far |
 | 40 °C minimum, no false E2 | Passed |
 | Per-chamber calibration | Passed: within 1.5 °C from 40 to 100 °C on both chambers |
 | Always On timer | Passed: both ends of the timer, °C and °F, power cut, two jobs at once |
