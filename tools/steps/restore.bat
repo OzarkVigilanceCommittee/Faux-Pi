@@ -11,8 +11,8 @@ echo   RESTORE FACTORY FIRMWARE  (undo the mod, back to 75 C max)
 echo  =====================================================================
 echo.
 call "%~dp0..\common.bat" || goto :fail
-echo   Dryer UNPLUGGED from the wall, 4 wires on and steady?
-call "%~dp0..\pause.bat"
+echo   Keep the 4 wires steady while it writes (about 10-20 seconds).
+call "%~dp0..\warn5v.bat" || goto :stopped
 call "%~dp0..\identify.bat" || goto :fail
 if not exist "%MYBACKUP%" goto :nobackup
 echo   This puts back THIS BOARD'S OWN factory backup:
@@ -60,4 +60,7 @@ echo      Still failing? Send a screenshot to whoever gave you this kit.
 :fail
 echo.
 call "%~dp0..\pause.bat"
+exit /b 1
+:stopped
+rem The person typed Q at the 5V warning: nothing was touched.
 exit /b 1

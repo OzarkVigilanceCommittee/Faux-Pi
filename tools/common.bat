@@ -22,7 +22,7 @@ set "CHECKPY=%ROOT%tools\check_backup.py"
 set "BACKUPS=%ROOT%backups"
 rem Each board's files live in backups\<board id>\ - tools\identify.bat sets
 rem MYBACKUP, MYMOD, MYMODPC, MYMODOS, STATUSFILE and FLASHLOG for the connected board.
-set "KITVER=V8.7(b) (2026-12-03)"
+set "KITVER=V8.8(b) (2026-12-03)"
 rem Save each connection's speed and time to flash_log.txt and a full copy of the
 rem Python tools' output to session_log.txt (both in the board's backup folder).
 set "FAUXPI_KITLOG=1"

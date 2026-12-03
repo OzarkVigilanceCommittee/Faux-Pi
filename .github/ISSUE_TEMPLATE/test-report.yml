@@ -12,7 +12,7 @@ body:
     id: version
     attributes:
       label: Kit version
-      description: First line of START HERE.txt, for example V8.7(b)
+      description: First line of START HERE.txt, for example V8.8(b)
     validations:
       required: true
   - type: dropdown
@@ -28,10 +28,18 @@ body:
   - type: dropdown
     id: calibration
     attributes:
-      label: Calibration option
+      label: How you calibrated after step 4
       options:
-        - 1 - per-chamber
-        - 2 - on-screen
+        - 1 - on the dryer (on-screen calibration)
+        - 2 - thermocouple readings + step 7
+        - 3 - not yet (developer's starting values only)
+    validations:
+      required: true
+  - type: input
+    id: stlink_volts
+    attributes:
+      label: Your ST-Link's 3.3V pin reading (volts)
+      description: The multimeter reading step 2 asked for (ST-Link plugged into the computer, not wired to the dryer), for example 3.29. Helps us spot clone ST-Links that put out too much.
     validations:
       required: true
   - type: dropdown
@@ -41,6 +49,7 @@ body:
       options:
         - Windows
         - Linux
+        - macOS
     validations:
       required: true
   - type: textarea

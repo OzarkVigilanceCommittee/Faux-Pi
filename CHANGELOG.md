@@ -4,7 +4,11 @@ The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
 
 ## Beta series
 
-- **V8.7(b), 2026-12-03 (current, public beta):** built from V8.7.4.dev. Step 4 flashes the
+- **V8.8(b), 2026-12-03 (current, public beta):** safety gate for the 5V pin and the ST-Link's
+  3.3V pin. Step 2 asks for a multimeter reading of the ST-Link's 3.3V pin and stops above 3.6 V
+  (a tester's clone read 4.7 V). Steps 2–5 open with a red NO 5V screen and wait for "3.3". Red NO 5V
+  callouts in the guides, START HERE and the cover note. Multimeter now required. 23 tests.
+- **V8.7(b), 2026-12-03:** built from V8.7.4.dev. Step 4 flashes the
   per-chamber build with on-screen calibration built in (no calibration-type menu), starting from
   the developer's 13-point values, then asks how you'll calibrate; on-screen points are kept only
   while their starting values are unchanged. Faster flashing (one connection per job, 1800 kHz with

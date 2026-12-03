@@ -160,6 +160,13 @@ def flush():
         _state["partial"] = ""
 
 
+def note(text):
+    """One plain flash_log.txt line, e.g. the step 2 reading of the ST-Link's 3.3V pin."""
+    if not enabled():
+        return
+    _write("flashlog", f"{stamp()} | kit {os.environ.get('KITVER', '')} | {text}\n")
+
+
 def connection(what, khz, seconds, result="ok"):
     """One flash_log.txt line per SWD connection attempt."""
     if not enabled():

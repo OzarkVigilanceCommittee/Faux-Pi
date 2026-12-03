@@ -1,4 +1,4 @@
-ON-SCREEN CALIBRATION - Faux Pi V8.7(b) (2026-12-03)
+ON-SCREEN CALIBRATION - Faux Pi V8.8(b) (2026-12-03)
 ==============================================================
 BETA. Tested on the developer's dryer (V8.4(b), Extra Crispy, 2026-11-28):
 calibrating a chamber on screen and keeping the points through a power cut.

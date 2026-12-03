@@ -218,6 +218,22 @@ def static_tests():
     name = "Logs: user folder paths (any spelling) and the account name are removed"
     RESULTS.append((name, r.returncode == 0, [(r.stdout + r.stderr).strip()]))
     print(f"\n===== {'PASS' if r.returncode == 0 else 'FAIL'}: {name}\n{r.stdout}{r.stderr}")
+    # The 5V warning / 3.3V pin check (tools/warn5v.py): answers as a person types them.
+    w5 = os.path.join(KIT, "tools", "warn5v.py")
+    env = {k: v for k, v in os.environ.items() if k not in ("FAUXPI_UNATTENDED", "FAUXPI_KITLOG")}
+    cases = [(["--measure"], "4.7\n", 1, "TOO HIGH"), (["--measure"], "5.02 V\n", 1, "TOO HIGH"),
+             (["--measure"], "3.29\n3.3\n", 0, "good"), (["--measure"], "2.1\n3,31\n3v3\n", 0, "too low"),
+             (["--measure"], "q\n", 1, "Stopped"), ([], "3.3\n", 0, "OK."), ([], "yes\nq\n", 1, "Not yet"),
+             ([], "", 1, "Stopped")]
+    bad = []
+    for args, stdin, want_rc, want in cases:
+        r = subprocess.run([sys.executable, "-I", w5, *args], input=stdin, capture_output=True,
+                           text=True, env=env)
+        if r.returncode != want_rc or want not in r.stdout:
+            bad.append(f"{args} {stdin!r}: exit {r.returncode}, wanted {want_rc} and '{want}'")
+    name = "5V warning: 3.3V pin reading above 3.6 V stops the step; Q stops; 3.3 goes on"
+    RESULTS.append((name, not bad, bad))
+    print(f"\n===== {'PASS' if not bad else 'FAIL'}: {name}" + ("\n  " + "\n  ".join(bad) if bad else ""))
 
 
 def network_tests():

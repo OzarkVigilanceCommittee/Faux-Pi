@@ -7,6 +7,12 @@
 
 # Faux Pi
 
+> [!CAUTION]
+> **NEVER connect the ST-Link's 5V pin.** 5 V on the dryer's 3.3 V pin **destroys the dryer's chip**,
+> instantly and for good. On most ST-Links the 3.3V and 5V pins sit side by side, and some clones put
+> out too much on the 3.3V pin itself (a tester measured 4.7 V). **Measure your ST-Link's 3.3V pin with
+> a multimeter before it touches the dryer: 3.0–3.6 V only.** Step 2 asks for the reading and stops above 3.6 V.
+
 [![Kit tests](https://github.com/OzarkVigilanceCommittee/Faux-Pi/actions/workflows/kit-tests.yml/badge.svg)](https://github.com/OzarkVigilanceCommittee/Faux-Pi/actions/workflows/kit-tests.yml)
 
 **Same Pi, Hotter Oven.** Faux Pi is a free kit that upgrades the firmware of the
@@ -14,7 +20,7 @@ Creality Space Pi X4 Lite filament dryer (model DB-06). The factory firmware sto
 75 °C. Faux Pi raises that to 90 °C, with optional 95 and 100 °C heat levels, and adds
 features Creality doesn't offer.
 
-> **Status: public beta (V8.7(b)).** Everything below has been tested on one dryer, the
+> **Status: public beta (V8.8(b)).** Everything below has been tested on one dryer, the
 > developer's. Your dryer is the real test: please
 > [send a test report](https://github.com/OzarkVigilanceCommittee/Faux-Pi/issues/new/choose).
 
@@ -80,7 +86,8 @@ Full details: [KNOWN ISSUES.txt](KNOWN%20ISSUES.txt) and
    (Linux and macOS: `bash fauxpi.sh`).
    Only move on when a step ends with **[OK]**.
 
-You need an ST-Link V2 programmer, a few 0.1" jumper wires and about an hour. A K-type
+You need an ST-Link V2 programmer, a few 0.1" jumper wires, **a multimeter** (any, with DC
+volts: step 2 asks you to measure the ST-Link's 3.3V pin) and about an hour. A K-type
 thermocouple meter is optional, for calibration. First-timers and classrooms: see
 [SCHOOL LAB EDITION](SCHOOL%20LAB%20EDITION/).
 

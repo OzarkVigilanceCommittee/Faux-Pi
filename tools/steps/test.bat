@@ -10,14 +10,10 @@ echo   Faux Pi by OzarkVigilanceCommittee
 echo   STEP 2 - TEST THE CONNECTION   (only looks, changes nothing)
 echo  =====================================================================
 echo.
-echo   Before you press a key, check:
-echo     [ ] Dryer power cord is UNPLUGGED from the wall
-echo     [ ] ST-Link is plugged into your computer
-echo     [ ] 4 wires:  3.3V-VCC (square hole)   SWDIO-DIO   SWCLK-CLK   GND-GND
-echo     [ ] Nothing on RST, nothing on 5V
-echo.
-call "%~dp0..\pause.bat"
 call "%~dp0..\common.bat" || goto :fail
+echo   Plug the ST-Link into your computer. Don't wire it to the dryer yet:
+echo   first you'll measure its 3.3V pin.
+call "%~dp0..\warn5v.bat" --measure || goto :stopped
 call "%~dp0..\probe_check.bat" || goto :fail
 
 rem One connection: chip status + its ID. Starts at the fastest SWD clock and
@@ -47,6 +43,8 @@ echo   Usually a wire problem. Check:
 echo     - Each pin is actually touching metal inside its hole (wiggle/press)
 echo     - SWDIO and SWCLK aren't swapped
 echo     - The 3.3V wire goes to the SQUARE hole (VCC), and GND is connected
+echo     - !!! NOTHING on the ST-Link's 5V pin: 5 V DESTROYS the dryer's chip.
+echo       On most ST-Links 3.3V and 5V sit side by side - check the label.
 echo     - With a multimeter: about 3.3 V between VCC and GND on the board
 echo       while the ST-Link is plugged in (0 V = the board has no power)
 echo     - Try a USB port on your computer itself (not a hub) or other jumper wires
@@ -59,4 +57,7 @@ exit /b 1
 :fail
 echo.
 call "%~dp0..\pause.bat"
+exit /b 1
+:stopped
+rem The person typed Q at the 5V warning: nothing was touched.
 exit /b 1

@@ -11,11 +11,9 @@ echo   STEP 3 - BACK UP THE DRYER'S CURRENT FIRMWARE   (read only, safe)
 echo   Then checks it matches the factory version this kit was made for.
 echo  =====================================================================
 echo.
-echo   Same setup as step 2: dryer UNPLUGGED from the wall, 4 wires on.
-echo   Keep the wires steady while it runs (a few seconds).
-echo.
-call "%~dp0..\pause.bat"
 call "%~dp0..\common.bat" || goto :fail
+echo   Same setup as step 2. Keep the wires steady while it runs (a few seconds).
+call "%~dp0..\warn5v.bat" || goto :stopped
 
 rem One pyOCD connection reads the chip's ID and the whole firmware.
 set "RAW=%TEMP%\fauxpi_backup.bin"
@@ -68,4 +66,7 @@ exit /b 1
 :fail
 echo.
 call "%~dp0..\pause.bat"
+exit /b 1
+:stopped
+rem The person typed Q at the 5V warning: nothing was touched.
 exit /b 1

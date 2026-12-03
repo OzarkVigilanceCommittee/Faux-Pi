@@ -1,6 +1,22 @@
-FAUX PI V8.7(b) BETA (2026-12-03)
+FAUX PI V8.8(b) BETA (2026-12-03)
 Creality Space Pi X4 Lite, 90 C mod (95 and 100 C heat levels too)
 =================================================
+
+#####################################################################
+##                                                                 ##
+##   !!!  NEVER CONNECT THE ST-LINK'S 5V PIN  !!!                  ##
+##                                                                 ##
+##   5 V on the dryer's 3.3 V pin DESTROYS THE DRYER'S CHIP,       ##
+##   instantly and for good. A dead chip can't be restored.        ##
+##                                                                 ##
+##   On most ST-Links the 3.3V and 5V pins sit SIDE BY SIDE, and   ##
+##   some clones put out too much on the 3.3V pin itself (a tester ##
+##   measured 4.7 V). MEASURE THE ST-LINK'S 3.3V PIN WITH A        ##
+##   MULTIMETER BEFORE IT TOUCHES THE DRYER: 3.0 to 3.6 V only.    ##
+##   Step 2 asks for that reading and stops above 3.6 V.           ##
+##                                                                 ##
+#####################################################################
+
 BETA SERIES. The alpha series closed at 7.5.8 (2026-11-26); everything it
 did is here. Step 4 flashes per-chamber calibration with ON-SCREEN
 calibration built in, then a choice of heat level:
@@ -44,15 +60,23 @@ LINUX and macOS: in a terminal in this folder run   bash fauxpi.sh
   the automated tests, but no Mac has flashed a dryer yet: reports welcome.
 
 WIRING  (dryer board header J25: VCC DIO CLK GND RST)
-   In the same order as the header, starting at the square VCC hole:
+   FIRST: MEASURE THE ST-LINK'S 3.3V PIN (a multimeter is required)
+     1. Plug the ST-Link into the computer. Nothing connected to the dryer.
+     2. Multimeter on DC volts (20 V range).
+     3. Black probe on the ST-Link's GND pin, red probe on its 3.3V pin.
+     4. About 3.3 V; 3.0 to 3.6 V is fine. ABOVE 3.6 V: DON'T USE THAT
+        ST-LINK. It's faulty and would destroy the dryer's chip.
+   THEN wire it, in the same order as the header, starting at the square
+   VCC hole:
    ST-Link 3.3V  -> VCC (the SQUARE hole)
    ST-Link SWDIO -> DIO
    ST-Link SWCLK -> CLK
    ST-Link GND   -> GND
    ST-Link RST   -> nothing
-   ST-Link 5V    -> nothing. Never connect 5V.
+   ST-Link 5V    -> NOTHING. NEVER. 5 V DESTROYS THE DRYER'S CHIP.
 
 RULES
+  - NEVER connect the ST-Link's 5V pin, and measure its 3.3V pin first (above).
   - Dryer power cord UNPLUGGED from the wall whenever it's open or wired.
   - The display stays dark while flashing. That's normal.
   - Step 4 only runs after step 3 says [OK] for that same board.

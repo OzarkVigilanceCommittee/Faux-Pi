@@ -1,8 +1,24 @@
-# Faux Pi V8.7(b): public beta
+# Faux Pi V8.8(b): public beta
+
+> [!CAUTION]
+> **NEVER connect the ST-Link's 5V pin.** 5 V on the dryer's 3.3 V pin **destroys the dryer's chip**,
+> instantly and for good. On most ST-Links the 3.3V and 5V pins sit side by side, and some clones put
+> out too much on the 3.3V pin itself (a tester measured 4.7 V). **Measure your ST-Link's 3.3V pin with
+> a multimeter before it touches the dryer: 3.0–3.6 V only.** Step 2 asks for the reading and stops above 3.6 V.
 
 **Same Pi, Hotter Oven.** A free firmware kit for the Creality Space Pi X4 Lite filament
-dryer (model DB-06). Download **FauxPi-V8.7b.zip** below, unzip it to a folder on your PC, then
+dryer (model DB-06). Download **FauxPi-V8.8b.zip** below, unzip it to a folder on your PC, then
 double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.txt and GUIDE.html explain each step.
+
+## New in V8.8(b): 5V and 3.3V safety
+
+- **Step 2 asks for a multimeter reading of your ST-Link's 3.3V pin** before it's wired to the
+  dryer. 3.0–3.6 V goes on; **above 3.6 V the step stops** and tells you not to use that ST-Link.
+  A multimeter (any, with DC volts) is now required.
+- **Steps 2, 3, 4 and 5 open with a red "NO 5V" screen** and the wiring check, and wait until you
+  type **3.3**. Q stops the step with nothing touched.
+- Red **NO 5V** callouts at the top of the guides, START HERE and the cover note, and a "measure the
+  3.3V pin" box before each wiring table. Nothing that goes onto the dryer changes.
 
 ## New in V8.7(b)
 

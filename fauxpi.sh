@@ -54,6 +54,8 @@ probe_check() {
 probe_help() {
   say
   bad " [X] The computer can't see the ST-Link."
+  say "     While you check it: VCC goes to the ST-Link's 3.3V pin."
+  bad "     !!! NOTHING on 5V - 5 V DESTROYS the dryer's chip."
   say "     1. Plug it firmly into a USB port (try another port)."
   say "     2. If it still isn't found, your user may not have permission to use it."
   say "        Run  bash fauxpi.sh setup  again and allow the USB rule, then"
@@ -78,13 +80,9 @@ identify() {   # $1 = "new" for step 3; $2 = "haveid" if step 3 already read the
 }
 
 checklist() {
-  say "  Before you press Enter:"
-  say "    [ ] Dryer power cord UNPLUGGED from the wall"
-  say "    [ ] ST-Link plugged in"
-  say "    [ ] 4 wires:  3.3V-VCC (square hole)   SWDIO-DIO   SWCLK-CLK   GND-GND"
-  say "    [ ] Nothing on RST, nothing on 5V"
-  say
-  pause
+  # The 5V warning (tools/warn5v.py), before every step that connects: a red screen,
+  # then it waits until the person types 3.3. Q stops the step with nothing touched.
+  "$VPY" -I "$ROOT/tools/warn5v.py" "$@"   # step 2 passes --measure (3.3V pin check)
 }
 
 # ---------------------------------------------------------------- 1 setup
@@ -167,7 +165,9 @@ cmd_setup() {
 cmd_test() {
   need_setup
   line; say "  STEP 2 - TEST THE CONNECTION   (only looks, changes nothing)"; line; say
-  checklist
+  say "  Plug the ST-Link into your computer. Don't wire it to the dryer yet:"
+  say "  first you'll measure its 3.3V pin."
+  checklist --measure || exit 1
   probe_check || exit 1
   # One connection: chip status + its ID, stepping down from the fastest clock.
   local rc=0
@@ -178,6 +178,8 @@ cmd_test() {
     bad "  [X] The ST-Link works, but it can't reach the dryer's chip."
     say "  Usually a wire problem: press/wiggle the pins, check SWDIO and SWCLK"
     say "  aren't swapped, that 3.3V goes to the SQUARE hole (VCC), and GND is connected."
+    bad "  !!! NOTHING on the ST-Link's 5V pin: 5 V DESTROYS the dryer's chip."
+    say "  On most ST-Links 3.3V and 5V sit side by side - check the label."
     say "  With a multimeter: about 3.3 V between VCC and GND on the board while the"
     say "  ST-Link is plugged in (0 V = the board has no power). Also try a USB port"
     say "  on the computer itself (not a hub) or other jumper wires."
@@ -193,7 +195,7 @@ cmd_backup() {
   need_setup
   line; say "  STEP 3 - BACK UP THE DRYER'S CURRENT FIRMWARE   (read only, safe)"
   say "  Then checks it matches the factory version this kit was made for."; line; say
-  checklist
+  checklist || exit 1
   # One connection reads the chip's ID and the whole firmware.
   local RAW="$TMPDIR/fauxpi_backup.bin" rc=0
   rm -f "$RAW"
@@ -275,7 +277,7 @@ calibrate_next() {   # shown right after a successful step 4
 cmd_flash() {
   need_setup
   line; say "  STEP 4 - FLASH THE MOD"; line; say
-  checklist
+  checklist || exit 1
   identify || exit 1
   local STATUS=""; [ -f "$STATUSFILE" ] && STATUS="$(head -n1 "$STATUSFILE" | tr -d '\r')"
   [ -f "$MYMOD" ] || STATUS=""
@@ -327,7 +329,7 @@ cmd_flash() {
 cmd_restore() {
   need_setup
   line; say "  RESTORE FACTORY FIRMWARE  (undo the mod, back to 75 C max)"; line; say
-  checklist
+  checklist || exit 1
   identify || exit 1
   [ -f "$MYBACKUP" ] || die " [X] There's no factory backup for this board yet.
      Run  bash fauxpi.sh backup  first. It saves a factory copy even if the

@@ -18,6 +18,11 @@
   th { font-weight: 600; background: #f1f1ee; }
   a { color: var(--accent); }
   .todo { background:#fff4d6; color: var(--warn); font-weight:600; padding: 0 4px; border-radius: 3px; }
+  .stop5v { background: #b3261e; color: #fff; border: 4px solid #6e130e; border-radius: 10px; padding: 16px 20px; margin: 20px 0; box-shadow: 0 0 0 4px #f6c9c5; }
+  .stop5v h3 { color: #fff; font-size: 22px; margin: 0 0 6px; text-transform: uppercase; }
+  .stop5v p { color: #fff; max-width: none; font-size: 17px; margin: 6px 0; }
+  .stop5v strong { color: #fff; text-decoration: underline; }
+  .stop5v .big { font-size: 42px; font-weight: 900; line-height: 1; margin: 2px 0 8px; letter-spacing: 2px; }
 </style>
 </head>
 <body>
@@ -27,12 +32,19 @@
 <p class="sub">2026-11-24 &middot; OzarkVigilanceCommittee</p>
 <p>Thanks for testing. Faux Pi raises the Creality Space Pi X4 Lite (model DB-06) maximum setting to 90 &deg;C. It has been tested on one dryer, so your unit is the real test.</p>
 
+<div class="stop5v" role="alert">
+<h3>&#9888; Before you connect anything</h3>
+<div class="big">NO 5V</div>
+<p><strong>Never connect the ST-Link's 5V pin.</strong> 5 V on the dryer's 3.3 V pin <strong>destroys the dryer's chip</strong>, instantly and for good.</p>
+<p>On most ST-Links the 3.3V and 5V pins sit side by side, and some clones put out too much on the 3.3V pin itself: a tester measured 4.7 V. <strong>Measure your ST-Link's 3.3V pin with a multimeter before it touches the dryer</strong> (3.0&ndash;3.6 V). Step 2 asks for the reading and stops above 3.6 V.</p>
+</div>
+
 <h2>What we're asking</h2>
 <p>Flash your dryer with the kit, run the short test plan in GUIDE.html, and send back the test report.</p>
 <table>
 <thead><tr><th>You have</th><th>Use this kit</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td>Windows PC</td><td>Faux Pi V8.7(b)</td><td>Double-click Faux Pi.bat and follow its menu</td></tr>
+<tr><td>Windows PC</td><td>Faux Pi V8.8(b)</td><td>Double-click Faux Pi.bat and follow its menu</td></tr>
 <tr><td>Linux PC</td><td>Same kit, <code>bash fauxpi.sh</code></td><td>Not yet tested on hardware: screenshot each step</td></tr>
 <tr><td>K-type thermocouple meter, and want to help test calibration</td><td>Same kit: the multimeter method with step 7, or on-screen calibration (built into step 4)</td><td>Your readings help confirm calibration on more dryers</td></tr>
 </tbody>
@@ -53,7 +65,7 @@
 <li><strong>Warranty:</strong> opening the dryer and changing its firmware voids it.</li>
 <li><strong>Heat:</strong> 90 &deg;C is above what Creality ships. Stay nearby for the first 90 &deg;C runs, and stop if you smell burning or see an error.</li>
 <li><strong>Spools and filament:</strong> use the filament maker's drying temperature, not the dryer's maximum. Hot settings can warp plastic spools and soften or fuse filament, and the air coming off the heater is hotter than the setting.</li>
-<li><strong>Wiring:</strong> unplug the dryer from the wall whenever the case is open or the ST-Link is attached. Never connect the ST-Link's 5V pin.</li>
+<li><strong>Wiring:</strong> unplug the dryer from the wall whenever the case is open or the ST-Link is attached. <strong>NEVER connect the ST-Link's 5V pin</strong>: 5 V destroys the dryer's chip. Measure the ST-Link's 3.3V pin before wiring it (3.0&ndash;3.6 V).</li>
 <li><strong>Undo:</strong> step 5 (Restore Factory Firmware) puts back the exact firmware that step 3 saved from your dryer. Keep your backups folder safe.</li>
 <li>The kit contains no Creality firmware. It is not affiliated with or endorsed by Creality, and you use it at your own risk.</li>
 </ul>
@@ -76,6 +88,7 @@
 <tbody>
 <tr><td>ST-Link V2 programmer (USB)</td><td>Required</td><td><a href="https://www.amazon.com/dp/B0D22S8WVX">ST-Link V2 (ASIN B0D22S8WVX)</a></td></tr>
 <tr><td>Jumper wire kit, 0.1" (2.54 mm): all the jumpers and extensions you need</td><td>Required</td><td><a href="https://www.amazon.com/dp/B07RX78T9L">Jumper wire kit (ASIN B07RX78T9L)</a></td></tr>
+<tr><td><strong>Multimeter</strong> (any cheap one with a DC volts setting)</td><td><strong>Required</strong>: to measure the ST-Link's 3.3V pin before it touches the dryer</td><td>Any brand. One with a K-type input also covers the meter below.</td></tr>
 <tr><td>K-type thermocouple meter with probes</td><td>Optional, for calibration</td><td><a href="https://www.amazon.com/Kamtop-Thermometer-Thermocouples-Temperature-Thermocouple/dp/B07DLW3MNV">KAMTOP dual-channel, 2 K-type probes</a></td></tr>
 <tr><td>3M 300LSE double-sided tape, 0.75" wide</td><td>Only if a rubber foot's adhesive tears</td><td><a href="https://www.amazon.com/dp/B00MVAW802">3M 300LSE, 3/4" &times; 20 ft (ASIN B00MVAW802)</a></td></tr>
 </tbody>

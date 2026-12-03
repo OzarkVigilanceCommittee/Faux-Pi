@@ -10,6 +10,27 @@ moves to release-candidate (RC) status once testing is done.
 
 BETA SERIES
 
+V8.8(b) (2026-12-03)  - PUBLIC BETA (FauxPi-V8.8b.zip)
+  SAFETY: THE 5V PIN AND THE ST-LINK'S 3.3V PIN. Nothing that goes onto the
+  dryer changes; the steps that connect to it get a safety gate.
+  - Why: 5 V on the dryer's 3.3 V pin destroys its chip for good. On most
+    ST-Links the 3.3V and 5V pins sit side by side, and a tester's clone
+    ST-Link measured 4.7 V on its pin marked 3.3V.
+  - STEP 2 NOW ASKS FOR A MULTIMETER READING of the ST-Link's 3.3V pin, taken
+    with the ST-Link plugged into the computer and NOT wired to the dryer.
+    3.0-3.6 V goes on; above 3.6 V stops the step ("don't use this ST-Link");
+    below 3.0 V asks to check the meter and measure again. The reading goes
+    in flash_log.txt. A multimeter (DC volts) is now required.
+  - STEPS 2, 3, 4 AND 5 (Windows and Linux) open with a red "NO 5V" screen
+    and the wiring check, and wait until you type 3.3 (Q stops, nothing
+    touched). New tools\warn5v.py, tools\warn5v.bat.
+  - The "can't reach the chip" and "can't see the ST-Link" help screens
+    repeat the 5V warning, since that's when people move wires.
+  - Red NO 5V callouts at the top of GUIDE, the School Lab GUIDE, START HERE
+    (both), the tester cover note, and a "measure the 3.3V pin" box before
+    each wiring table. AI ASSISTANT PROMPT and KNOWN ISSUES updated.
+  - New kit test: 3.3V pin readings and answers (23 tests).
+
 V8.7(b) (2026-12-03)  - PUBLIC BETA (FauxPi-V8.7b.zip)
   Built from V8.7.4.dev: brings in the dev line V8.6.dev - V8.7.4.dev, run
   on the developer's dryer (V8.6.dev flashed 2026-11-30, V8.7.3.dev flashed

@@ -1,6 +1,6 @@
 WHAT THIS KIT CHANGES
 =====================
-Faux Pi V8.7(b) (2026-12-03). Creality Space Pi X4 Lite
+Faux Pi V8.8(b) (2026-12-03). Creality Space Pi X4 Lite
 (model DB-06), control board Dryer_Pro_V14, MCU GD32F303CBT6.
 
 SUMMARY

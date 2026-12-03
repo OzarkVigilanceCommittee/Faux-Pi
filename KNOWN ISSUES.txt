@@ -3,6 +3,14 @@ KNOWN ISSUES
 Things we know about, or haven't been able to test yet. If you run into one
 of these, or anything else, put it in your test report.
 
+ST-LINK VOLTAGE (read this first)
+  - A tester's clone ST-Link measured 4.7 V on its pin marked 3.3V. The dryer's
+    chip is rated for 3.0-3.6 V, so an ST-Link like that can destroy it. From
+    V8.8(b), step 2 asks you to measure the ST-Link's 3.3V pin with a
+    multimeter before it touches the dryer, and stops if it reads above 3.6 V.
+    Don't use an ST-Link that reads high: use a different one.
+  - On most ST-Links the 3.3V and 5V pins sit side by side. NEVER connect 5V.
+
 TESTING SO FAR
   - Tested on one dryer only (Windows, board Dryer_Pro_V14). Other boards or
     production runs may behave differently.

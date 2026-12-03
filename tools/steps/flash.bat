@@ -11,11 +11,8 @@ echo   STEP 4 - FLASH THE MOD
 echo  =====================================================================
 echo.
 call "%~dp0..\common.bat" || goto :fail
-echo   Before you press a key:
-echo     [ ] Dryer power cord UNPLUGGED from the wall
-echo     [ ] 4 wires on, held steady (takes about 10-20 seconds)
-echo.
-call "%~dp0..\pause.bat"
+echo   Keep the 4 wires steady while it writes (about 10-20 seconds).
+call "%~dp0..\warn5v.bat" || goto :stopped
 call "%~dp0..\identify.bat" || goto :fail
 
 rem --- Safety gate: only flash after a good, checked backup OF THIS BOARD ---
@@ -183,4 +180,7 @@ exit /b 1
 :fail
 echo.
 call "%~dp0..\pause.bat"
+exit /b 1
+:stopped
+rem The person typed Q at the 5V warning: nothing was touched.
 exit /b 1
