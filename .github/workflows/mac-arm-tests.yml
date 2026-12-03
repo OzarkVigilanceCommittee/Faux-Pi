@@ -1,0 +1,29 @@
+# Faux Pi - the same tests as kit-tests.yml on an Apple-chip (arm64) Mac.
+# Runs weekly and on demand (Actions tab -> Mac tests (Apple chip) -> Run workflow),
+# not on every push: GitHub's Apple-chip runners are short on capacity, and a job
+# that never gets a runner is cancelled after 15 minutes. Keeping it here means a
+# capacity cancel never marks a commit as failed. Most testers' Macs are Apple-chip,
+# and pyOCD's USB parts differ by chip, so this coverage still matters.
+name: Mac tests (Apple chip)
+on:
+  schedule:
+    - cron: "17 9 * * 1"          # Mondays 09:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mac-arm-tests
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Tests (macos-latest, Apple chip)
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Setup + every step with a fake ST-Link
+        run: python -u dev/ci/run_tests.py

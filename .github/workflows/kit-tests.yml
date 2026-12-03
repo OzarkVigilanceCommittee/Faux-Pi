@@ -1,4 +1,7 @@
-# Faux Pi - automated tests on every push, on Windows, Linux and macOS.
+# Faux Pi - automated tests on every push, on Windows, Linux and macOS (Intel).
+# The Apple-chip Mac test runs weekly and on demand instead (mac-arm-tests.yml):
+# GitHub's Apple-chip runners are short on capacity, and a job that never gets a
+# runner is cancelled after 15 minutes, which marked commits as failed.
 # Real setup (Python environment, pyOCD, chip pack, self-test), then every step
 # with a fake ST-Link (dev/ci/mock_pyocd.py). No dryer and no firmware here:
 # the fake chip holds a made-up image, so the kit must refuse to back it up.
@@ -43,7 +46,7 @@ jobs:
             args: --network
           - os: ubuntu-latest
             args: ""
-          - os: macos-latest
+          - os: macos-26-intel      # standard Intel Mac (GitHub drops Intel Macs in fall 2027)
             args: ""
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
