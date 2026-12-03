@@ -75,11 +75,11 @@ HEAT LEVELS ABOVE 90 C
   - In F mode the menu stops 5 C below the chosen maximum.
 
 ON-SCREEN CALIBRATION AND ALWAYS ON
-  - On-screen calibration (step 4, option 2) passed its 18 emulation tests
+  - On-screen calibration (in every step 4 flash) passed its 18 emulation tests
     and, on the developer's dryer, calibration on screen and keeping the
     points through a power cut. Other dryers haven't tried it yet: check a
     chamber with a thermocouple after calibrating.
-  - The Always On drying timer (both step 4 options) passed its emulation
+  - The Always On drying timer (in every step 4 flash) passed its emulation
     tests and, on the developer's dryer, entry from both ends of the timer,
     a 50 C run, a power cut (the chamber stays off and the timer shows 48 h),
     Fahrenheit, the 90 C limit and two chambers on different jobs. An Always

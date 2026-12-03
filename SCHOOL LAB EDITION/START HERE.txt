@@ -1,4 +1,4 @@
-FAUX PI V8.5.4(b) BETA - SCHOOL LAB EDITION (2026-12-02)
+FAUX PI V8.7(b) - SCHOOL LAB EDITION (2026-12-02)
 =============================================================
 These are step-by-step instructions written for students and first-timers.
 The menu script (Faux Pi.bat) and the other files are in the main kit folder,
@@ -73,7 +73,7 @@ SEVERAL DRYERS
 OTHER FILES (in this folder: GUIDE, ON-SCREEN CALIBRATION, FILAMENT PRESETS and
 the calibration method page; everything else is in the main kit folder)
   GUIDE.html                  full instructions, photos and test plan
-  ON-SCREEN CALIBRATION.txt   step 4 option 2: calibrate on the dryer itself
+  ON-SCREEN CALIBRATION.txt   calibrate on the dryer itself (every step 4 flash)
   CALIBRATION - DMM and K-type method.html   measure your own correction
   FILAMENT PRESETS.txt        preset temperatures, drying times, humidity
   KNOWN ISSUES.txt            what hasn't been tested yet; read it first

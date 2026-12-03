@@ -207,4 +207,6 @@ def main():
 
 
 if __name__ == "__main__":
+    import kitlog
+    kitlog.start()            # copies this run's output to the board's session_log.txt
     sys.exit(main())

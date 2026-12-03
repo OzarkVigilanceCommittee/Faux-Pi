@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Emulation: both chambers busy at once, each with its own job .
+"""Emulation: both chambers busy at once, each with its own job (dev).
 
 python test_concurrent.py [scenario names] [oscal|percal]      Needs DFK_FACTORY (see README.txt).
 

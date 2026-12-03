@@ -16,15 +16,24 @@ echo   Keep the wires steady while it runs (a few seconds).
 echo.
 call "%~dp0..\pause.bat"
 call "%~dp0..\common.bat" || goto :fail
-call "%~dp0..\identify.bat" new || goto :fail
+
+rem One pyOCD connection reads the chip's ID and the whole firmware.
+set "RAW=%TEMP%\fauxpi_backup.bin"
+"%VPY%" -I "%FLASHER%" read "%RAW%" --uid "%TEMP%\board_id.bin"
+set "RC=%ERRORLEVEL%"
+if "%RC%"=="4" (
+  call "%~dp0..\probe_help.bat"
+  goto :fail
+)
+if not "%RC%"=="0" goto :readfail
+if not exist "%RAW%" goto :readfail
+call "%~dp0..\identify.bat" new haveid || goto :fail
 
 for /f %%T in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "STAMP=%%T"
 if not defined STAMP set "STAMP=%RANDOM%"
 set "OUT=%BACKUPS%\backup_%STAMP%.bin"
-
-"%VPY%" -I "%FLASHER%" read "%OUT%"
-if errorlevel 1 goto :readfail
-if not exist "%OUT%" goto :readfail
+move /y "%RAW%" "%OUT%" >nul || goto :readfail
+echo  Saved backups\%BOARD%\backup_%STAMP%.bin
 
 echo.
 echo  Checking the backup...

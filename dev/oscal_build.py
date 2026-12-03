@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Faux Pi - on-screen multi-point calibration patch (beta).
+"""Faux Pi - on-screen multi-point calibration patch (development build).
 
 Applies on top of a kit 90 C image (factory code + kit PATCHES). Hooks:
   0x08000924  sensor conversion   vldr s0,=50.0   -> bl conv_hook
@@ -26,7 +26,7 @@ REC_LEN = 8 + 2 * STRIDE + 4  # magic, n0, n1, ver, pad | points | crc32
 REC_MAGIC = 0x31434644       # 'DFC1'
 CS_MAGIC  = 0xCA1B0001
 
-# Always On drying timer. The factory keeps each chamber's time as seconds in a counter
+# Always On drying timer (dev). The factory keeps each chamber's time as seconds in a counter
 # (0x20000540 left, 0x20000544 right; 48 h = 0x2A300 is the factory maximum, steps of 30 min) and
 # the setting record at 0x20000748 (stride 5: +3 temperature C, +5 time in half-hours).
 # Ring: 0, 0.5 ... 48 h, ON, 0 ... (ON only when the chamber's setting is 90 C / 194 F or below).

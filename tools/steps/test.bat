@@ -20,20 +20,15 @@ call "%~dp0..\pause.bat"
 call "%~dp0..\common.bat" || goto :fail
 call "%~dp0..\probe_check.bat" || goto :fail
 
-echo  Talking to the dryer's chip...
-"%VPY%" -I "%ROOT%tools\pyocd_run.py" cmd -W -t gd32f303cb -f 500k -c status
-if errorlevel 1 goto :retry
-goto :ok
-
-:retry
-echo.
-echo  First try failed. Trying again at a slower speed...
-"%VPY%" -I "%ROOT%tools\pyocd_run.py" cmd -W -t gd32f303cb -f 200k -c status
-if errorlevel 1 goto :nochip
-goto :ok
-
-:ok
-"%VPY%" -I "%FLASHER%" uid "%TEMP%\board_id.bin" >nul 2>&1
+rem One connection: chip status + its ID. Starts at the fastest SWD clock and
+rem steps down (1800, 950, 480, 200 kHz) until the wires keep up.
+"%VPY%" -I "%FLASHER%" check "%TEMP%\board_id.bin"
+set "RC=%ERRORLEVEL%"
+if "%RC%"=="4" (
+  call "%~dp0..\probe_help.bat"
+  goto :fail
+)
+if not "%RC%"=="0" goto :nochip
 "%VPY%" -I "%ROOT%tools\board.py" show "%TEMP%\board_id.bin" "%BACKUPS%"
 echo.
 echo  =====================================================================

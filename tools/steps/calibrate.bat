@@ -14,8 +14,11 @@ echo  =====================================================================
 echo.
 echo   How to measure: "CALIBRATION - DMM and K-type method.html"
 echo.
+echo   Measure each chamber at 40, 55, 70, 85 and 100 C (95 for Crispy, 90 for
+echo   Original Recipe), with no on-screen points saved on the dryer.
+echo.
 echo   1. Notepad opens tools\calibration_points.csv. It has the
-echo      test unit's readings as examples - replace them with yours.
+echo      developer's readings as examples - replace them with yours.
 echo   2. Save and CLOSE Notepad to continue.
 echo.
 call "%~dp0..\pause.bat"
@@ -27,8 +30,9 @@ echo  Calculating...
 if errorlevel 1 goto :fail
 echo.
 echo  =====================================================================
-echo   [OK] Saved. Run step 4 (Flash the mod) and choose per-chamber
-echo   to put these values on the dryer.
+echo   [OK] Saved. Run step 4 (Flash the mod) to put these values on the
+echo   dryer. They become its starting values; step 4 clears any on-screen
+echo   points, because those were corrections to the old values.
 echo  =====================================================================
 echo.
 call "%~dp0..\pause.bat"

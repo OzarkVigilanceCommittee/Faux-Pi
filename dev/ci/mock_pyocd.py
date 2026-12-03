@@ -10,11 +10,16 @@ FAUXPI_MOCK_SCENARIO:
   nochip    ST-Link found, but the chip doesn't answer (Get IDCODE error)
   ok        ST-Link and chip answer. The chip's flash holds a made-up image
             (NOT Creality's firmware), so step 3 must refuse it.
+  badwrite  like ok, but every write changes one byte (verify must catch it)
+  slowonly  like ok, but every connection faster than 500 kHz fails with a
+            memory transfer error (long or loose wires), to test the
+            automatic step down to a slower SWD clock.
 
 It also starts a "load-svd" thread that fails with the same ParseError the
 real GigaDevice pack causes, to prove tools/pyocd_run.py hides it.
 """
 import os
+import shlex
 import sys
 import threading
 import xml.etree.ElementTree as ET
@@ -63,21 +68,35 @@ def main(argv):
             print("  0   STM32 STLink (mock) MOCK000001  n/a")
         return 0
     if scenario == "noprobe":
-        print("No available debug probes are connected")
-        return 1
+        print("No connected debug probes")      # what real pyOCD says for cmd/flash -W
+        return 3
     svd_noise()
     if scenario == "nochip":
         no_chip()
     if argv[0] == "cmd":
+        khz = next((int(argv[i + 1].rstrip("kK")) for i, a in enumerate(argv[:-1]) if a == "-f"), 1000)
+        if scenario == "slowonly" and khz > 500:
+            print("Error: memory transfer failed")
+            return 2
         cmds = [argv[i + 1] for i, a in enumerate(argv[:-1]) if a == "-c"]
         for c in cmds:
-            parts = c.split()
+            parts = shlex.split(c)
             if parts[0] == "status":
                 print("Core 0 status: Halted")
             elif parts[0] == "reset":
                 pass
+            elif parts[0] == "load":
+                data = open(parts[1], "rb").read()
+                off = int(parts[-1], 0) - FLASH_START
+                img = flash_image()
+                img[off:off + len(data)] = data
+                if scenario == "badwrite":
+                    img[off + 0x1234] ^= 0x01
+                with open(mem_path, "wb") as f:
+                    f.write(img)
+                print(f"[====================] 100% (mock loaded {len(data)} bytes)")
             elif parts[0] == "savemem":
-                addr, size, out = int(parts[1], 0), int(parts[2], 0), " ".join(parts[3:])
+                addr, size, out = int(parts[1], 0), int(parts[2], 0), parts[3]
                 if addr == UID_BLOCK:
                     data = (128).to_bytes(2, "little") + (64).to_bytes(2, "little") + b"\0" * 4 + bytes(range(0x30, 0x3C))
                 else:

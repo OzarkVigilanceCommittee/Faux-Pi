@@ -28,7 +28,7 @@ Up to {ob.MAXPTS} points per chamber, kept {ob.LIMITS["radius"]} C apart; correc
 {ob.LIMITS["dmin"]:+.0f}..{ob.LIMITS["dmax"]:+.0f} C. Points live in flash page 0x0801F000 (CRC-checked); the
 per-chamber base line (same values as percal.py) sits in the constants at 0x08007800.
 
-Always On drying timer: the time setting runs 0, 0.5 ... 48 h; UP past 48 h or DOWN past 0 h
+Always On drying timer (dev): the time setting runs 0, 0.5 ... 48 h; UP past 48 h or DOWN past 0 h
 selects Always On (time digits blink --:On:--), UP from it goes to 0 h, DOWN to 48 h. Only while the
 chamber's setting is 90 C or below; raising the setting above 90 C drops it (timer back to 48 h).
 Kept in RAM only: after a power cut the timer shows 48 h. Not used by Annealing mode.
@@ -79,14 +79,37 @@ def is_patched(buf):
 
 def base_values(buf):
     c1l, kl, c1r, kr = struct.unpack("<4f", bytes(buf[DATA_OFF:DATA_OFF + 16]))
-    return {{"left_scale": kl, "left_offset": c1l, "right_scale": kr, "right_offset": c1r}}
+    return {"left_scale": kl, "left_offset": c1l, "right_scale": kr, "right_offset": c1r}
+
+
+def base_text(vals):
+    """Starting values as text (saved next to a copy of the on-screen points)."""
+    return "".join(f"{k} = {vals[k]:.5f}\\n" for k in ("left_scale", "left_offset", "right_scale", "right_offset"))
+
+
+def read_base_text(text):
+    vals = {}
+    for line in text.splitlines():
+        if "=" in line:
+            k, v = (x.strip() for x in line.split("=", 1))
+            vals[k] = float(v)
+    return vals
+
+
+def same_base(a, b):
+    """True if two sets of starting values are the same (to the 5 decimals kept in files)."""
+    keys = ("left_scale", "left_offset", "right_scale", "right_offset")
+    try:
+        return all(abs(float(a[k]) - float(b[k])) < 5e-5 for k in keys)
+    except (KeyError, TypeError, ValueError):
+        return False
 
 
 def apply(buf, vals, keep_record=None):
     """Patch a kit 90 C image (bytearray) in place. keep_record: 2 KB page to carry over, or None."""
     for o, (old, new) in HOOKS.items():
         if bytes(buf[o:o + 4]) != old:
-            raise ValueError(f"unexpected bytes at 0x{{o:05X}}")
+            raise ValueError(f"unexpected bytes at 0x{o:05X}")
     span = DATA_OFF + DATA_LEN - CODE_OFF
     if any(b != 0xFF for b in buf[CODE_OFF:CODE_OFF + span]):
         raise ValueError("patch area not blank (per-chamber patch still applied?)")

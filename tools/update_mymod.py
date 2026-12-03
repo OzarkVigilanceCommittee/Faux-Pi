@@ -9,6 +9,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kitlog  # noqa: E402
+kitlog.start()                # copies this tool's output to the board's session_log.txt
 import check_backup as cb  # noqa: E402
 
 path = sys.argv[1]

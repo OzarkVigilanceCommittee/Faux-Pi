@@ -1,4 +1,4 @@
-ON-SCREEN CALIBRATION - Faux Pi V8.5.4(b) beta, school lab edition
+ON-SCREEN CALIBRATION - Faux Pi V8.7(b), school lab edition
 =================================================================
 BETA: tested on a real dryer (the developer's) and in a computer simulation
 of the dryer (results at the end of this file).
@@ -7,8 +7,8 @@ WHAT IT IS
   The dryer's temperature sensors aren't perfect: each chamber can read a few
   degrees too high or too low. "Calibrating" means telling the dryer how far
   off it is, so it heats to the temperature you actually set.
-  With step 4 option 2 you flash once, then calibrate each chamber using the
-  dryer's own buttons and a thermocouple. No computer needed after the flash.
+  Every step 4 flash includes it: you flash once, then calibrate each chamber
+  using the dryer's own buttons and a thermocouple. No computer needed after the flash.
 
 WHAT YOU NEED
   - A thermocouple and a meter that reads it (a multimeter with a K-type input
@@ -23,12 +23,12 @@ THE BUTTONS
   UP / DOWN = the buttons that raise and lower a setting.
 
 FLASH IT (once)
-  Do steps 1-3 as usual, then step 4 and type 2 for ON-SCREEN calibration.
-  At the heat level question press Enter for Original Recipe (90 C), the
+  Do steps 1-3 as usual, then step 4. At the heat level question press Enter for Original Recipe (90 C), the
   level for a school lab. (On-screen calibration works the same with Crispy
   95 C and Extra Crispy 100 C; those run hotter and aren't for a school lab.)
   Each chamber starts with the correction from
-  tools\per_chamber_calibration.txt (the same as option 1).
+  tools\per_chamber_calibration.txt. At the end, step 4 asks how you'll
+  calibrate: type 1 (on the dryer).
 
 CALIBRATE A CHAMBER
   1. Push the thermocouple in through that chamber's filament feed hole and fix
@@ -73,7 +73,9 @@ LIMITS (to keep it safe)
 
 KEEPING YOUR POINTS
   - The points are saved inside the dryer and stay after it's unplugged.
-  - Flashing step 4 option 2 again keeps them (the kit reads them first).
+  - Flashing step 4 again keeps them (the kit reads them first), unless the
+    starting values in tools\per_chamber_calibration.txt changed: then the
+    points no longer fit, and step 4 clears them and tells you.
   - Step 5 (back to factory) deletes them.
   - Step 3 saves a copy on the computer, and the step 6 report lists them.
 

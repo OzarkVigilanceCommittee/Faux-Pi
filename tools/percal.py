@@ -45,8 +45,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CAL_FILE = os.path.join(HERE, "per_chamber_calibration.txt")
 
 # Test unit values (2026-11-19/20 thermocouple sweep, 45-90 C, see the .txt file)
-DEFAULTS = {"left_scale": 1.1037, "left_offset": 58.96031,      # test unit, probe at the
-            "right_scale": 1.11483, "right_offset": 60.24714}    # spool, two nights
+DEFAULTS = {"left_scale": 1.11219, "left_offset": 59.36770,     # developer's dryer, probe at
+            "right_scale": 1.09486, "right_offset": 57.69876}    # the spool, 13 points 11-27/28
 LIMITS = {"scale": (0.80, 1.30), "offset": (30.0, 80.0)}
 
 

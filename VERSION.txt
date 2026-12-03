@@ -10,6 +10,41 @@ moves to release-candidate (RC) status once testing is done.
 
 BETA SERIES
 
+V8.7(b) (2026-12-03)  - PUBLIC BETA (FauxPi-V8.7b.zip)
+  Built from V8.7.4.dev: brings in the dev line V8.6.dev - V8.7.4.dev, run
+  on the developer's dryer (V8.6.dev flashed 2026-11-30, V8.7.3.dev flashed
+  2026-12-03, both verified).
+  - STEP 4 NO LONGER ASKS FOR A CALIBRATION TYPE. Every flash is the
+    per-chamber build with on-screen calibration built in, starting from the
+    developer's measured values. With no on-screen points saved it reads
+    exactly like the plain per-chamber build.
+  - AFTER SUCCESS, step 4 asks how you'll calibrate your own dryer: 1 on the
+    dryer itself (on-screen, no re-flash), 2 thermocouple readings at 40, 55,
+    70, 85 and 100 C per chamber + step 7 + step 4 again, or 3 later. The
+    choice goes in the flash log.
+  - ON-SCREEN POINTS FOLLOW THEIR STARTING VALUES: step 4 keeps the dryer's
+    points only if the starting values haven't changed, and clears them (and
+    says so) if they have. Step 3 saves the starting values next to its copy
+    of the points, so a re-flash can't bring back stale points.
+  - NEW STARTING VALUES: the developer's 13-point fit (2026-11-27/28), left
+    1.11219 / 59.36770, right 1.09486 / 57.69876. The calibration guide, step
+    7 and the calculator use 5 settings per chamber (40-100 C).
+  - FASTER FLASHING: one ST-Link connection per job instead of several, at
+    1800 kHz with automatic step-down to 950 / 480 / 200 kHz if the wires
+    can't keep up. Every read is size-checked and every write read back.
+    On the developer's dryer, steps 2 to 4 take about 16 s on the wire.
+  - LOGS SAVE THEMSELVES: in the board's backup folder, flash_log.txt gets
+    one line per connection (what it did, seconds, kHz), and session_log.txt
+    gets a full copy of what the kit's Python tools print, with your typed
+    answers. No user name: user-folder paths show as %USERPROFILE%.
+  - Fixed on the way: step 4's calibration-choice log lines (a ")" in the
+    version string broke them), the user-name filter for pyOCD's short paths,
+    and oscal.py's base_values().
+  - Kit tests: 22 (new: on-screen points keep/clear, logs, .bat bracket
+    scan, user-name filter).
+  - Fallback for an on-screen problem only, not in the menu:
+    set FAUXPI_PLAIN_PERCHAMBER=1, then run step 4.
+
 V8.5.4(b) (2026-12-02)  - PUBLIC BETA (FauxPi-V8.5.4b.zip)
   - WORDING ONLY: the run time now reads "120+ hours of long-term runs at
     100 C" (all of those runs are at 100 C), in place of "120+ hours of
@@ -23,8 +58,8 @@ V8.5.3(b) (2026-12-01)  - PUBLIC BETA (FauxPi-V8.5.3b.zip)
 
 V8.5.2(b) (2026-11-30)  - PUBLIC BETA (FauxPi-V8.5.2b.zip)
   - CODE TIDY-UP, nothing changes on the dryer or in the steps: the Python
-    tools share one colour file (tools\ui.py), so step 3's backup check now
-    shows its colours on every Windows console; the per-chamber check uses a
+    tools share one color file (tools\ui.py), so step 3's backup check now
+    shows its colors on every Windows console; the per-chamber check uses a
     named constant instead of raw bytes; a misplaced code comment is fixed;
     and setmax.py no longer prints a "SyntaxWarning" line the first time it
     runs on Python 3.12+.

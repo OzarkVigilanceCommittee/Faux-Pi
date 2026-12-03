@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Always On drying timer for the per-chamber build (beta, emulation-tested).
+"""Always On drying timer for the per-chamber build (emulation-tested, then run on a real dryer).
 
 The drying time runs 0, 0.5 ... 48 h; UP past 48 h or DOWN past 0 h selects Always On
 (the time digits blink --:On:--), UP from it goes to 0 h, DOWN to 48 h. Only while that
@@ -80,6 +80,10 @@ def strip(buf):
 
 
 if __name__ == "__main__":
+    import os
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import kitlog
+    kitlog.start()            # copies this run's output to the board's session_log.txt
     path = sys.argv[1]
     data = bytearray(open(path, "rb").read())
     try:

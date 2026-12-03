@@ -202,9 +202,21 @@ def main():
                 pts = oscal.read_points(data[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE])
                 n = (len(pts[0]), len(pts[1])) if pts else (0, 0)
                 print(f"  (Found the on-screen calibration build: {n[0]} left / {n[1]} right points.)")
+                saved = os.path.join(backups, "ONSCREEN_POINTS.bin")
+                base_file = os.path.join(backups, "ONSCREEN_BASE.txt")
                 if pts:
-                    with open(os.path.join(backups, "ONSCREEN_POINTS.bin"), "wb") as f:
+                    with open(saved, "wb") as f:
                         f.write(data[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE])
+                    # The points are corrections on top of these starting values;
+                    # step 4 only reuses them while the starting values stay the same.
+                    with open(base_file, "w", encoding="utf-8") as f:
+                        f.write(oscal.base_text(oscal.base_values(data)))
+                elif os.path.isfile(saved):
+                    # The dryer has none now (cleared on the dryer): set the old copy aside
+                    # so step 4 can't bring cleared points back.
+                    os.replace(saved, os.path.join(backups, "ONSCREEN_POINTS.cleared.bin"))
+                    if os.path.isfile(base_file):
+                        os.replace(base_file, os.path.join(backups, "ONSCREEN_BASE.cleared.txt"))
 
     # Permanent factory backup, never overwritten.
     if not os.path.isfile(mine_path):
@@ -249,4 +261,6 @@ def main():
 
 
 if __name__ == "__main__":
+    import kitlog
+    kitlog.start()            # copies this run's output to the board's session_log.txt
     sys.exit(main())

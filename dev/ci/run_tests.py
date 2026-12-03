@@ -120,8 +120,13 @@ def core_tests(setup):
     run("Test connection: chip doesn't answer", "test", "nochip", rc=1,
         must=["can't reach the dryer's chip", "GND"], mustnot=noisy)
     run("Test connection: chip answers", "test", "ok", rc=0, must=["[OK] CONNECTED"], mustnot=noisy)
-    run("Back up: unknown (fake) firmware is refused", "backup", "ok", stdin="\n\n\n", rc=1,
+    run("Test connection: steps down to a slower clock when the wires can't keep up", "test",
+        "slowonly", rc=0, must=["Trying again slower", "[OK] CONNECTED"], mustnot=noisy)
+    run("Back up: ID + firmware in ONE connection; unknown (fake) firmware is refused", "backup",
+        "ok", stdin="\n\n\n", rc=1, count=("> pyocd cmd (", 1),
         mustnot=["BACKUP DONE AND CHECKED"] + list(noisy[:2]))
+    log_test()
+    run("Back up: no ST-Link", "backup", "noprobe", stdin="\n\n\n", rc=1, must=["can't see the ST-Link"])
     run("Flash: refuses without a good backup", "flash", "ok", stdin="\n\n\n", rc=1,
         must=["No good backup"], mustnot=["Writing", "SUCCESS"])
     report = run("Test report", "report", rc=0, must=["TEST REPORT.txt"])
@@ -149,6 +154,70 @@ def core_tests(setup):
         stdin=menu_keys("g", "m", "q"), rc=0,
         must=["Guided stopped"], count=("can't see the ST-Link", 1))
     reset_board_state()
+
+
+def log_test():
+    """After step 2 runs and a step 3 that identified the board: the board's flash_log.txt
+    has one line per connection (step 2's, held until the board was known, included), and
+    session_log.txt has the tools' output with no home folder or user name in it."""
+    import glob
+    problems = []
+    logs = glob.glob(os.path.join(KIT, "backups", "*", "flash_log.txt"))
+    if len(logs) != 1:
+        problems.append(f"expected one board flash_log.txt, found {len(logs)}")
+    else:
+        fl = open(logs[0], encoding="utf-8", errors="replace").read()
+        for want in ("connection connect + read ID |", "kHz", "connection read |", "FAILED at 1800 kHz"):
+            if want not in fl:
+                problems.append(f"flash_log.txt has no '{want}'")
+        sl_path = os.path.join(os.path.dirname(logs[0]), "session_log.txt")
+        if not os.path.isfile(sl_path):
+            problems.append("no session_log.txt")
+        else:
+            sl = open(sl_path, encoding="utf-8", errors="replace").read()
+            for want in ("===== ", "fauxpi.py check", "fauxpi.py read", "check_backup.py", "> pyocd cmd ("):
+                if want not in sl:
+                    problems.append(f"session_log.txt has no '{want}'")
+            if "\x1b[" in sl:
+                problems.append("session_log.txt has color codes")
+            home = os.path.expanduser("~")
+            user = os.environ.get("USERNAME") or os.environ.get("USER") or ""
+            if home and home in sl:
+                problems.append("session_log.txt has the home folder path")
+            if len(user) > 2 and re.search(r"\b" + re.escape(user) + r"\b", sl):
+                problems.append("session_log.txt has the user name")
+    for f in ("fauxpi_pending_session.txt", "fauxpi_pending_flashlog.txt"):
+        if os.path.exists(os.path.join(KIT, "tmp", f)):
+            problems.append(f"held lines not filed: tmp/{f} still there")
+    name = "Logs: connection times in flash_log.txt, full output in session_log.txt"
+    RESULTS.append((name, not problems, problems))
+    print(f"\n===== {'PASS' if not problems else 'FAIL'}: {name}")
+    if problems:
+        print("  " + "\n  ".join(problems))
+
+
+def static_tests():
+    """Checks that need no dryer and no setup."""
+    r = subprocess.run([sys.executable, "-I", os.path.join(KIT, "dev", "ci", "bat_lint.py"), KIT],
+                       capture_output=True, text=True)
+    name = ".bat files: no %KITVER% (or other value with brackets) inside ( ) blocks"
+    RESULTS.append((name, r.returncode == 0, r.stdout.strip().splitlines()))
+    print(f"\n===== {'PASS' if r.returncode == 0 else 'FAIL'}: {name}\n{r.stdout}")
+    code = (
+        "import sys; sys.path.insert(0, sys.argv[1]); import kitlog as k\n"
+        "cases = {'Saved 20 bytes to C:/Users/SOMEON~1/Desktop/x.bin': 'Saved 20 bytes to %USERPROFILE%/Desktop/x.bin',\n"
+        "  'C:\\\\Users\\\\Some One\\\\Desktop\\\\kit': '%USERPROFILE%\\\\Desktop\\\\kit',\n"
+        "  '/home/alice/kit/tmp': '%USERPROFILE%/kit/tmp',\n"
+        "  'as kitlogtestuser now': 'as <user> now',\n"
+        "  '\\x1b[92m[OK]\\x1b[0m': '[OK]'}\n"
+        "bad = [(i, k._clean(i)) for i, o in cases.items() if k._clean(i) != o]\n"
+        "print(bad); sys.exit(1 if bad else 0)\n")
+    env = dict(os.environ, USERNAME="kitlogtestuser", USER="kitlogtestuser")
+    r = subprocess.run([sys.executable, "-I", "-c", code, os.path.join(KIT, "tools")],
+                       capture_output=True, text=True, env=env)
+    name = "Logs: user folder paths (any spelling) and the account name are removed"
+    RESULTS.append((name, r.returncode == 0, [(r.stdout + r.stderr).strip()]))
+    print(f"\n===== {'PASS' if r.returncode == 0 else 'FAIL'}: {name}\n{r.stdout}{r.stderr}")
 
 
 def network_tests():
@@ -185,12 +254,26 @@ def spaces_test():
         shutil.rmtree(os.path.dirname(dst), ignore_errors=True)
 
 
+def points_tests():
+    """Step 4 keeps on-screen points only while the starting values are unchanged."""
+    p = subprocess.run([sys.executable, "-u", os.path.join(KIT, "dev", "ci", "test_points.py")],
+                       capture_output=True, text=True, errors="replace")
+    print(p.stdout + p.stderr, flush=True)
+    for line in p.stdout.splitlines():
+        if line.startswith(("PASS  ", "FAIL  ")):
+            RESULTS.append(("On-screen points: " + line[6:], line.startswith("PASS"), [] if line.startswith("PASS") else [p.stdout[-800:]]))
+    if p.returncode != 0 and not any(r[0].startswith("On-screen points") and not r[1] for r in RESULTS):
+        RESULTS.append(("On-screen points tests ran", False, [p.stdout[-800:] + p.stderr[-800:]]))
+
+
 def main():
     args = sys.argv[1:]
     print(f"Faux Pi kit tests on {sys.platform}, kit folder {KIT}")
     if not WIN:
         print(subprocess.run([BASH, "--version"], capture_output=True, text=True).stdout.splitlines()[0])
+    static_tests()
     core_tests(setup="--no-setup" not in args)
+    points_tests()
     if WIN and "--network" in args:
         network_tests()
         spaces_test()

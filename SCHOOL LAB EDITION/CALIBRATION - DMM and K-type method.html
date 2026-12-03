@@ -39,8 +39,8 @@
 <body>
 
 <h1>Per-chamber calibration with a multimeter and a K-type thermocouple</h1>
-<p class="sub">Faux Pi V8.5.4(b), Creality Space Pi X4 Lite. You don't need AI or programming. You need a multimeter that can read a K-type thermocouple, about 2–4 hours (mostly waiting) and a calculator or spreadsheet.</p>
-<div class="box"><b>Easier option in this beta kit:</b> step 4 <b>option 2</b> (on-screen calibration) lets you do the whole calibration with the dryer's own buttons, one temperature at a time, with no math. See <code>ON-SCREEN CALIBRATION.txt</code>. This page is the method for option 1.</div>
+<p class="sub">Faux Pi V8.7(b), Creality Space Pi X4 Lite. You don't need AI or programming. You need a multimeter that can read a K-type thermocouple, about 2–4 hours (mostly waiting) and a calculator or spreadsheet.</p>
+<div class="box"><b>Easier option in this beta kit:</b> the <b>on-screen calibration</b> built into every step 4 flash lets you do the whole calibration with the dryer's own buttons, one temperature at a time, with no math. See <code>ON-SCREEN CALIBRATION.txt</code>. This page is the method with readings and step 7.</div>
 
 <div class="box toc noprint">
 <b>Contents</b>:
@@ -68,7 +68,7 @@
 <h2 id="need">2. What you need</h2>
 <ul>
   <li>A <b>multimeter with a K-type thermocouple input</b> (many cost about $15–30; school labs often have them) and its thin <b>wire probe with a small bead at the tip</b>. Two probes or two meters let you measure both chambers at once; one is fine if you have time.</li>
-  <li>The dryer already flashed with <b>this kit, step 4, option 1</b> (per-chamber): press Enter at <i>Calibration type</i>, then Enter again for Original Recipe (90 °C). Copy the four numbers from <code>tools\per_chamber_calibration.txt</code> onto the worksheet: you'll need them.</li>
+  <li>The dryer already flashed with <b>this kit's step 4</b> (press Enter for Original Recipe, 90 °C), with no on-screen points saved yet. Copy the four numbers from <code>tools\per_chamber_calibration.txt</code> onto the worksheet: you'll need them.</li>
   <li>A glass of crushed ice and water (for the probe check). Boiling water is optional.</li>
   <li>Masking tape, a timer, this worksheet and a pen.</li>
   <li>An empty cardboard spool (or a spool of filament that tolerates 90 °C) in the chamber you measure, to hold the probe in place. Keep the lid closed and the room at a normal temperature.</li>
@@ -103,7 +103,7 @@
 <p class="sub">Left to right: front feed hole, probe tip at the spool, and the rear feed hole (below the lid hinge, rubber plug removed) if you'd rather feed the probe in from the back.</p>
 
 <h2 id="measure">5. Measure</h2>
-<p>For each chamber, take readings at these settings: <b>40, 50, 60, 70, 80, 90 °C</b>. Six points per chamber is ideal. You need at least 3 points per chamber, spread over at least 20 °C. Go upwards, from cool to hot: heating up settles much faster than cooling down.</p>
+<p>For each chamber, take readings at these settings: <b>40, 55, 70, 85 and 100 °C</b> (95 if you flashed Crispy, 90 for Original Recipe). Five points per chamber is plenty: the correction is a straight line, and the developer's 13-point runs showed that more points barely change it. A two-probe meter measures both chambers at the same time. You need at least 3 points per chamber, spread over at least 20 °C. Go upwards, from cool to hot: heating up settles much faster than cooling down.</p>
 <ol>
   <li>Set the chamber's temperature to <b>40</b>, with drying time long enough (or no timer).</li>
   <li>Wait until the <b>display</b> shows the setting.</li>
@@ -200,13 +200,13 @@ check   =MAX(ABS(B2:B7 - (a*A2:A7 + b)))   worst error in °C; in older Excel pr
 L,50,PC,50.4
 R,40,PC,39.2</pre></li>
   <li>Save and close Notepad. Step 7 prints the fit for each chamber and its worst error, then saves <code>tools\per_chamber_calibration.txt</code>. The previous file is kept as <code>.previous.txt</code>.</li>
-  <li>Unplug the dryer, connect the ST-Link and run step <b>4</b> (Flash the mod) from the menu. Choose <b>1</b> (per-chamber) by pressing Enter.</li>
+  <li>Unplug the dryer, connect the ST-Link and run step <b>4</b> (Flash the mod) from the menu. Your values become the starting values; step 4 clears any on-screen points, because they were corrections to the old values.</li>
 </ol>
-<p><b>Route B: type the numbers yourself</b> (from Way 2 or 3). Open <code>tools\per_chamber_calibration.txt</code> in Notepad, change the four numbers, save, then run step 4 and choose option 1:</p>
-<pre>left_scale   = 1.10370
-left_offset  = 58.96031
-right_scale  = 1.11483
-right_offset = 60.24714</pre>
+<p><b>Route B: type the numbers yourself</b> (from Way 2 or 3). Open <code>tools\per_chamber_calibration.txt</code> in Notepad, change the four numbers, save, then run step 4 again. The kit's starting values look like this:</p>
+<pre>left_scale   = 1.11219
+left_offset  = 59.36770
+right_scale  = 1.09486
+right_offset = 57.69876</pre>
 
 <h2 id="verify">9. Check the result</h2>
 <p>After flashing, leave the probe in place and set <b>60 °C</b>. Once settled, the display and the corrected meter reading should agree within about <b>2 °C</b>. Repeat at <b>90 °C</b>.</p>
@@ -270,18 +270,18 @@ pyocd flash -t gd32f303cb --base-address 0x08000000 modded.bin</pre>
   <tr><td>702C–702F</td><td>FF FF FF FF</td><td class="l">right <b>offset</b> (float)</td></tr>
   <tr><td>7030–7033</td><td>FF FF FF FF</td><td class="l">right <b>scale</b> (float)</td></tr>
 </table>
-<p>Floats are IEEE-754 single precision, little-endian (low byte first). The test unit's values are left offset 58.96031 = <code>5C D7 6B 42</code>, left scale 1.1037 = <code>0B 46 8D 3F</code>, right offset 60.24714 = <code>12 FD 70 42</code>, right scale 1.11483 = <code>C0 B2 8E 3F</code>. To get the bytes for your own numbers:</p>
-<pre>Windows PowerShell:  ([BitConverter]::GetBytes([single]58.96031) | % { $_.ToString("X2") }) -join " "
-Python 3:            python3 -c "import struct; print(struct.pack('&lt;f', 58.96031).hex(' '))"</pre>
+<p>Floats are IEEE-754 single precision, little-endian (low byte first). The kit's starting values are left offset 59.36770 = <code>86 78 6D 42</code>, left scale 1.11219 = <code>3E 5C 8E 3F</code>, right offset 57.69876 = <code>88 CB 66 42</code>, right scale 1.09486 = <code>5F 24 8C 3F</code>. To get the bytes for your own numbers:</p>
+<pre>Windows PowerShell:  ([BitConverter]::GetBytes([single]59.36770) | % { $_.ToString("X2") }) -join " "
+Python 3:            python3 -c "import struct; print(struct.pack('&lt;f', 59.36770).hex(' '))"</pre>
 <p>The calculator above also prints these bytes.</p>
 <p><b>How the routine works:</b> the factory code converts both sensors with T = raw × 200 / 2²⁰ − 50. The call at 0924 jumps to the new routine. The routine checks whether the sensor being converted is the left one (its pointer is at RAM 0x2000013C), then uses that chamber's numbers: T = scale × (raw × 200 / 2²⁰) − offset. Humidity and everything else are untouched. The full commented listing is in <code>tools/percal.py</code>.</p>
 <p>After flashing, read the chip back and compare it with your edited file; the kit's step 4 does this automatically. If anything misbehaves, flash your untouched dump back.</p>
 
-<p class="sub" style="margin-top:30px">Faux Pi V8.5.4(b) beta (2026-12-02), by OzarkVigilanceCommittee. © 2026 OzarkVigilanceCommittee, CC BY 4.0 (LICENSE-DOCS.txt); the kit's code is MIT. Method developed on one test unit. Your results help: include your points in TEST REPORT.txt (step 6). Inspired by the original 90 °C mod by Alexey Verhogladov, https://github.com/verhogladov/creality-dryer-flasher</p>
+<p class="sub" style="margin-top:30px">Faux Pi V8.7(b) (2026-12-03), by OzarkVigilanceCommittee. © 2026 OzarkVigilanceCommittee, CC BY 4.0 (LICENSE-DOCS.txt); the kit's code is MIT. Method developed on one test unit. Your results help: include your points in TEST REPORT.txt (step 6). Inspired by the original 90 °C mod by Alexey Verhogladov, https://github.com/verhogladov/creality-dryer-flasher</p>
 
 <script>
-var SETS=[40,50,60,70,80,90];
-var NOW={L:[1.1037,58.96031],R:[1.11483,60.24714]};  // kit defaults (scale, offset)
+var SETS=[40,55,70,85,90];
+var NOW={L:[1.11219,59.36770],R:[1.09486,57.69876]};  // kit starting values (scale, offset)
 function grid(){
   var h='';
   ['L','R'].forEach(function(ch){

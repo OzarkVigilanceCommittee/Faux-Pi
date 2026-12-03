@@ -1,8 +1,28 @@
-# Faux Pi V8.5.4(b): public beta
+# Faux Pi V8.7(b): public beta
 
 **Same Pi, Hotter Oven.** A free firmware kit for the Creality Space Pi X4 Lite filament
-dryer (model DB-06). Download **FauxPi-V8.5.4b.zip** below, unzip it to a folder on your PC, then
+dryer (model DB-06). Download **FauxPi-V8.7b.zip** below, unzip it to a folder on your PC, then
 double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.txt and GUIDE.html explain each step.
+
+## New in V8.7(b)
+
+- **Step 4 no longer asks for a calibration type.** Every flash is the per-chamber build with
+  on-screen calibration built in, starting from the developer's measured values (13 settings per
+  chamber, 40–100 °C). With no on-screen points saved, it reads exactly like the plain per-chamber
+  build.
+- **Then it asks how you'll calibrate your own dryer:** 1 on the dryer itself (no re-flash), 2
+  thermocouple readings at 40, 55, 70, 85 and 100 °C per chamber, then step 7 and step 4 again, or
+  3 later. Your choice goes in the flash log.
+- **On-screen points follow their starting values.** Step 4 keeps your dryer's points only if the
+  starting values haven't changed, and tells you if it clears them.
+- **Faster flashing:** one ST-Link connection per job instead of several, at 1800 kHz with automatic
+  step-down (950 / 480 / 200 kHz) if the wires can't keep up. Every read is size-checked and every
+  write read back. On the developer's dryer, steps 2 to 4 take about 16 seconds on the wire.
+- **Logs save themselves:** your dryer's backup folder gets one `flash_log.txt` line per connection
+  (time and speed) and a `session_log.txt` with everything the kit's tools print. User-folder
+  paths are written as `%USERPROFILE%`, so no user name ends up in them.
+- **22 automated tests** (new: on-screen points, logs, a scan of the .bat files, the user-name
+  filter).
 
 ## New in V8.5.4(b)
 
@@ -11,8 +31,8 @@ double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.txt
 
 ## New in V8.5.2(b)
 
-- **Code tidy-up.** Nothing changes on the dryer or in the steps. The Python tools share one colour
-  file, so step 3's backup check shows its colours on every Windows console, and `setmax.py` no
+- **Code tidy-up.** Nothing changes on the dryer or in the steps. The Python tools share one color
+  file, so step 3's backup check shows its colors on every Windows console, and `setmax.py` no
   longer prints a `SyntaxWarning` line the first time it runs on Python 3.12 or newer.
 
 ## New in V8.5.1(b)
@@ -56,8 +76,9 @@ double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.txt
 - **Heat levels:** Original Recipe 90 °C (default), Crispy 95 °C, Extra Crispy 100 °C
   (factory maximum: 75 °C).
 - **40 °C warm hold** (factory minimum 45 °C) for printing straight from the dryer.
-- **Per-chamber calibration** (step 4, option 1) or **on-screen calibration** with the
-  dryer's own buttons (option 2).
+- **Per-chamber calibration with on-screen calibration built in:** step 4 starts both chambers
+  from the developer's measured values; fine-tune on the dryer's own buttons or with
+  thermocouple readings and step 7.
 - **Always On drying timer:** press past 48 h and the chamber dries until you stop it.
 - **Updated filament presets** (ABS, PETG, PA-CF, TPU) from manufacturers' drying data.
 - **Backup first, one-step restore:** step 3 saves your dryer's own firmware; step 5

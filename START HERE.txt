@@ -1,15 +1,17 @@
-FAUX PI V8.5.4(b) BETA (2026-11-30)
+FAUX PI V8.7(b) BETA (2026-12-03)
 Creality Space Pi X4 Lite, 90 C mod (95 and 100 C heat levels too)
 =================================================
 BETA SERIES. The alpha series closed at 7.5.8 (2026-11-26); everything it
-did is here. Adds, in step 4:
-ON-SCREEN calibration (option 2) and a choice of heat level:
+did is here. Step 4 flashes per-chamber calibration with ON-SCREEN
+calibration built in, then a choice of heat level:
   Original Recipe  90 C   tested
   Crispy           95 C   tested
   Extra Crispy    100 C   tested (both chambers at once; 120+ hours of long-term runs)
-Both options also add the ALWAYS ON drying timer (see "ALWAYS ON TIMER.txt").
-The single shared calibration offset is gone: calibration is per-chamber
-(option 1) or on-screen. On the developer's dryer so far: 100 C on both
+It also adds the ALWAYS ON drying timer (see "ALWAYS ON TIMER.txt").
+The single shared calibration offset is gone. Step 4 starts each chamber from
+values measured on the developer's dryer, then asks how you'll calibrate YOUR
+dryer: on the dryer itself (on-screen), or thermocouple readings at 40, 55,
+70, 85 and 100 C entered in step 7, then step 4 again. On the developer's dryer so far: 100 C on both
 chambers at once, 120+ hours of long-term runs at 100 C, per-chamber calibration within 1.5 C from
 40 to 100 C, on-screen calibration, and the Always On timer with both options,
 in C and F.
@@ -27,7 +29,7 @@ an [OK]. If a step ends with [X], fix what it says and press R to try it again
   1  Setup                      once; needs internet; no hardware
   2  Test connection            only reads; changes nothing
   3  Back up + check            saves and checks the dryer's firmware
-  4  Flash the mod              the mod (calibration type, then heat level)
+  4  Flash the mod              the mod (heat level), then how to calibrate
   5  Restore factory firmware   undo, any time
   6  Make test report           TEST REPORT.txt to send back
   7  Calibration helper         optional: thermocouple readings -> values
@@ -79,7 +81,7 @@ OTHER FILES
   TESTER COVER NOTE.html      what we're asking, what to send back, shopping list
   branding\                   Faux Pi logo files (see branding\README.txt)
   SCHOOL LAB EDITION\          the same instructions, step by step, for students
-  ON-SCREEN CALIBRATION.txt   step 4 option 2: calibrate on the dryer itself
+  ON-SCREEN CALIBRATION.txt   calibrate on the dryer itself (every step 4 flash)
   CALIBRATION - DMM and K-type method.html   measure your own calibration
   FILAMENT PRESETS.txt        preset temperatures, drying times, humidity
   AI ASSISTANT PROMPT.txt     paste into an AI assistant if you use one for help

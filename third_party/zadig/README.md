@@ -2,7 +2,7 @@
 
 **Zadig is a separate program by Pete Batard / Akeo Consulting, licensed under
 the GNU General Public License v3 (GPL-3.0). It is not part of the Dryer Flash
-Kit and is not covered by the kit's MIT licence.** It is included unmodified,
+Kit and is not covered by the kit's MIT license.** It is included unmodified,
 for convenience only, to install the WinUSB driver for the ST-Link on Windows.
 The kit never runs it automatically; you start it yourself if step 2 can't find
 the ST-Link.

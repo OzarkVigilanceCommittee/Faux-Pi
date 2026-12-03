@@ -32,6 +32,9 @@ export TMPDIR="$ROOT/tmp"
 mkdir -p "$TMPDIR" "$BACKUPS"
 KITVER="$(tr -d '\r' < "$ROOT/tools/common.bat" | sed -n 's/^set "KITVER=\(.*\)"$/\1/p')"   # BSD sed (macOS) has no \r
 [ -n "$KITVER" ] || KITVER="unknown"
+# Save each connection's speed and time to flash_log.txt and a full copy of the Python
+# tools' output to session_log.txt, both in the board's backup folder (tools/kitlog.py).
+export KITVER FAUXPI_KITLOG=1
 stamp() { date '+%a %m/%d/%Y %H:%M:%S'; }
 
 need_setup() {
@@ -43,27 +46,34 @@ probe_check() {
   say " Looking for the ST-Link..."
   local out; out="$("$VPY" -I "$ROOT/tools/pyocd_run.py" list 2>&1)"; say "$out"
   if printf '%s' "$out" | grep -qi "No available debug probes"; then
-    say
-    bad " [X] The computer can't see the ST-Link."
-    say "     1. Plug it firmly into a USB port (try another port)."
-    say "     2. If it still isn't found, your user may not have permission to use it."
-    say "        Run  bash fauxpi.sh setup  again and allow the USB rule, then"
-    say "        unplug and replug the ST-Link."
-    say "     (Check:  lsusb | grep -i 0483  should list the ST-Link.)"
-    return 1
+    probe_help; return 1
   fi
   ok " [OK] ST-Link found."; say
 }
 
-identify() {   # $1 = "new" for step 3
-  probe_check || return 1
-  say " Reading this board's ID..."
-  rm -f "$TMPDIR/board_id.bin"
-  "$VPY" -I "$FLASHER" uid "$TMPDIR/board_id.bin" >"$TMPDIR/uid_log.txt" 2>&1 || rm -f "$TMPDIR/board_id.bin"
+probe_help() {
+  say
+  bad " [X] The computer can't see the ST-Link."
+  say "     1. Plug it firmly into a USB port (try another port)."
+  say "     2. If it still isn't found, your user may not have permission to use it."
+  say "        Run  bash fauxpi.sh setup  again and allow the USB rule, then"
+  say "        unplug and replug the ST-Link."
+  say "     (Check:  lsusb | grep -i 0483  should list the ST-Link.)"
+}
+
+identify() {   # $1 = "new" for step 3; $2 = "haveid" if step 3 already read the ID
+  if [ "${2:-}" != "haveid" ]; then
+    say " Reading this board's ID..."
+    rm -f "$TMPDIR/board_id.bin"
+    local rc=0
+    "$VPY" -I "$FLASHER" uid "$TMPDIR/board_id.bin" >"$TMPDIR/uid_log.txt" 2>&1 || rc=$?
+    if [ $rc -eq 4 ]; then probe_help; return 1; fi
+    [ $rc -eq 0 ] || rm -f "$TMPDIR/board_id.bin"
+  fi
   local flag=""; [ "${1:-}" = "new" ] && flag="--new"
   "$VPY" -I "$ROOT/tools/board.py" select "$TMPDIR/board_id.bin" "$BACKUPS" "$TMPDIR/board.sh" $flag || return 1
   # shellcheck disable=SC1091
-  . "$TMPDIR/board.sh"
+  . "$TMPDIR/board.sh"; export FLASHLOG
   say
 }
 
@@ -159,22 +169,20 @@ cmd_test() {
   line; say "  STEP 2 - TEST THE CONNECTION   (only looks, changes nothing)"; line; say
   checklist
   probe_check || exit 1
-  say " Talking to the dryer's chip..."
-  if ! "$VPY" -I "$ROOT/tools/pyocd_run.py" cmd -W -t gd32f303cb -f 500k -c status; then
-    say; say " First try failed. Trying again at a slower speed..."
-    if ! "$VPY" -I "$ROOT/tools/pyocd_run.py" cmd -W -t gd32f303cb -f 200k -c status; then
-      say; line
-      bad "  [X] The ST-Link works, but it can't reach the dryer's chip."
-      say "  Usually a wire problem: press/wiggle the pins, check SWDIO and SWCLK"
-      say "  aren't swapped, that 3.3V goes to the SQUARE hole (VCC), and GND is connected."
-      say "  With a multimeter: about 3.3 V between VCC and GND on the board while the"
-      say "  ST-Link is plugged in (0 V = the board has no power). Also try a USB port"
-      say "  on the computer itself (not a hub) or other jumper wires."
-      line; exit 1
-    fi
+  # One connection: chip status + its ID, stepping down from the fastest clock.
+  local rc=0
+  "$VPY" -I "$FLASHER" check "$TMPDIR/board_id.bin" || rc=$?
+  if [ $rc -eq 4 ]; then probe_help; exit 1; fi
+  if [ $rc -ne 0 ]; then
+    say; line
+    bad "  [X] The ST-Link works, but it can't reach the dryer's chip."
+    say "  Usually a wire problem: press/wiggle the pins, check SWDIO and SWCLK"
+    say "  aren't swapped, that 3.3V goes to the SQUARE hole (VCC), and GND is connected."
+    say "  With a multimeter: about 3.3 V between VCC and GND on the board while the"
+    say "  ST-Link is plugged in (0 V = the board has no power). Also try a USB port"
+    say "  on the computer itself (not a hub) or other jumper wires."
+    line; exit 1
   fi
-  rm -f "$TMPDIR/board_id.bin"
-  "$VPY" -I "$FLASHER" uid "$TMPDIR/board_id.bin" >/dev/null 2>&1
   "$VPY" -I "$ROOT/tools/board.py" show "$TMPDIR/board_id.bin" "$BACKUPS"
   say; line; ok "  [OK] CONNECTED. The computer can talk to the dryer's chip."
   say "  Next:  bash fauxpi.sh backup"; line
@@ -186,12 +194,19 @@ cmd_backup() {
   line; say "  STEP 3 - BACK UP THE DRYER'S CURRENT FIRMWARE   (read only, safe)"
   say "  Then checks it matches the factory version this kit was made for."; line; say
   checklist
-  identify new || exit 1
-  local OUT; OUT="$BACKUPS/backup_$(date +%Y%m%d-%H%M%S).bin"
-  if ! "$VPY" -I "$FLASHER" read "$OUT" || [ ! -f "$OUT" ]; then
+  # One connection reads the chip's ID and the whole firmware.
+  local RAW="$TMPDIR/fauxpi_backup.bin" rc=0
+  rm -f "$RAW"
+  "$VPY" -I "$FLASHER" read "$RAW" --uid "$TMPDIR/board_id.bin" || rc=$?
+  if [ $rc -eq 4 ]; then probe_help; exit 1; fi
+  if [ $rc -ne 0 ] || [ ! -f "$RAW" ]; then
     say; line; bad "  [X] Couldn't read the firmware. Nothing was changed on the dryer."
     say "  Re-seat the wires, run the test step, then try again."; line; exit 1
   fi
+  identify new haveid || exit 1
+  local OUT; OUT="$BACKUPS/backup_$(date +%Y%m%d-%H%M%S).bin"
+  mv -f "$RAW" "$OUT"
+  say " Saved backups/$BOARD/$(basename "$OUT")"
   say; say " Checking the backup..."
   "$VPY" -I "$ROOT/tools/check_backup.py" "$OUT" "$BACKUPS"; local rc=$?
   local ST=""; [ -f "$STATUSFILE" ] && ST="$(head -n1 "$STATUSFILE" | tr -d '\r')"
@@ -227,6 +242,36 @@ ask_max() {
   FWFILE="$MAXFILE"
 }
 
+calibrate_next() {   # shown right after a successful step 4
+  say; say "  NEXT: CALIBRATE YOUR OWN DRYER"
+  say "  The temperatures now come from starting values measured on the"
+  say "  developer's dryer. Yours can be a few degrees off. With a K-type"
+  say "  thermocouple at the spool, pick how you want to correct them:"; say
+  say "    1 = On the dryer itself (no re-flash). At 4-5 settings per chamber,"
+  say "        match the display to the probe with the dryer's buttons."
+  say "        How: \"ON-SCREEN CALIBRATION.txt\"."
+  say "    2 = Readings on the computer. Write down the probe reading at 40, 55,"
+  say "        70, 85 and 100 C in each chamber (a two-probe meter does both"
+  say "        chambers at once), enter them with  bash fauxpi.sh calibrate,"
+  say "        then flash again. That clears any on-screen points, because they"
+  say "        were corrections to the old starting values."
+  say "        How: \"CALIBRATION - DMM and K-type method.html\"."
+  say "    3 = Later. The dryer works now; just know the display may be off by a"
+  say "        few degrees until you calibrate."; say
+  local CP=""; read -r -p "  Type 1, 2 or 3 [press Enter for 3]: " CP || CP=""
+  case "$CP" in
+    1) say; say "  On the dryer: probe at the spool, set the chamber, wait until steady,"
+       say "  hold UP+DOWN about 2 s until CAL blinks, press SET twice, then UP/DOWN"
+       say "  until the display matches the probe. SET saves. Details: ON-SCREEN CALIBRATION.txt"
+       printf '%s | kit %s | calibration next: on the dryer\n' "$(stamp)" "$KITVER" >> "$FLASHLOG" ;;
+    2) say; say "  Measure 40, 55, 70, 85 and 100 C in each chamber, then run"
+       say "  bash fauxpi.sh calibrate  and  bash fauxpi.sh flash  again."
+       printf '%s | kit %s | calibration next: readings + calibrate step\n' "$(stamp)" "$KITVER" >> "$FLASHLOG" ;;
+    *) say; say "  OK - calibrate later, with either method."
+       printf '%s | kit %s | calibration next: later\n' "$(stamp)" "$KITVER" >> "$FLASHLOG" ;;
+  esac
+}
+
 cmd_flash() {
   need_setup
   line; say "  STEP 4 - FLASH THE MOD"; line; say
@@ -242,29 +287,22 @@ cmd_flash() {
   esac
   "$VPY" -I "$ROOT/tools/update_mymod.py" "$MYMOD" || exit 1
 
-  say " ---------------------------------------------------------------------"
-  say "  CALIBRATION TYPE"
-  say "    1 = Per-chamber: each chamber gets its own temperature correction."
-  say "        Uses tools/per_chamber_calibration.txt.  [Enter]"
-  say "        Includes the Always On drying timer (beta)."
-  say "    2 = ON-SCREEN calibration (beta): start values as in 1,"
-  say "        then fine-tune on the dryer. See \"ON-SCREEN CALIBRATION.txt\"."
-  say "        Includes the Always On drying timer too (\"ALWAYS ON TIMER.txt\")."
-  say " ---------------------------------------------------------------------"
-  local CT FWFILE; CALNOTE=""
-  while :; do
-    read -r -p "  Type 1 or 2 [press Enter for 1]: " CT || CT=""; [ -n "$CT" ] || CT=1
-    case "$CT" in 1|2) break ;; esac
-  done
-  if [ "$CT" = "2" ]; then
-    "$VPY" -I "$ROOT/tools/make_oscal.py" "$MYMOD" "$MYMODOS" "$BACKUPS/ONSCREEN_POINTS.bin" || exit 1
-    FWFILE="$MYMODOS"; CALNOTE="on-screen calibration"
-    say; say "  Using the on-screen calibration build."
-  else
+  # Every flash gets the on-screen calibration build: with no on-screen points saved
+  # it reads exactly like the plain per-chamber build; how to calibrate is chosen
+  # after the flash. Fallback for an on-screen problem only (not in the menu):
+  #   FAUXPI_PLAIN_PERCHAMBER=1 bash fauxpi.sh flash
+  local FWFILE; CALNOTE=""
+  if [ -n "${FAUXPI_PLAIN_PERCHAMBER:-}" ]; then
     "$VPY" -I "$ROOT/tools/make_percal.py" "$MYMOD" "$MYMODPC" || exit 1
     "$VPY" -I "$ROOT/tools/aotimer.py" "$MYMODPC" || exit 1
     FWFILE="$MYMODPC"; CALNOTE="per-chamber, see tools/per_chamber_calibration.txt"
-    say; say "  Using per-chamber calibration."
+    say; say "  Using the PLAIN per-chamber build (FAUXPI_PLAIN_PERCHAMBER is set):"
+    say "  no on-screen calibration on the dryer."
+  else
+    "$VPY" -I "$ROOT/tools/make_oscal.py" "$MYMOD" "$MYMODOS" "$BACKUPS/ONSCREEN_POINTS.bin" || exit 1
+    FWFILE="$MYMODOS"; CALNOTE="on-screen calibration"
+    say; say "  Calibration: per-chamber starting values (above), with on-screen"
+    say "  calibration built in for fine-tuning on the dryer after this step."
   fi
   ask_max || exit 1
   say; say "  Heat level: $LEVEL ($MAXC C)"
@@ -273,8 +311,8 @@ cmd_flash() {
     printf '%s | kit %s | step 4 flash mod | %s %s C | calibration %s | board %s | backup check %s | RESULT OK, verified\n' \
       "$(stamp)" "$KITVER" "$LEVEL" "$MAXC" "$CALNOTE" "$BOARD" "$STATUS" >> "$FLASHLOG"
     say; line; ok "  [OK] SUCCESS - $LEVEL ($MAXC C) IS ON THE DRYER AND VERIFIED."
-    say "  Unplug the ST-Link, remove the 4 wires, put the dryer back together,"
-    say "  then do the first test run (see GUIDE.html)."; line
+    say "  Unplug the ST-Link, remove the 4 wires and put the dryer back together."; line
+    [ -n "${FAUXPI_PLAIN_PERCHAMBER:-}" ] || calibrate_next
   else
     printf '%s | kit %s | step 4 flash mod | %s %s C | calibration %s | RESULT FAILED\n' \
       "$(stamp)" "$KITVER" "$LEVEL" "$MAXC" "$CALNOTE" >> "$FLASHLOG"
@@ -314,7 +352,7 @@ cmd_report() {
   local RPT="$ROOT/TEST REPORT.txt" made=0
   if [ -x "$VPY" ]; then
     if "$VPY" -I "$ROOT/tools/board.py" last "$BACKUPS" "$TMPDIR/board.sh"; then
-      . "$TMPDIR/board.sh"
+      . "$TMPDIR/board.sh"; export FLASHLOG
       "$VPY" -I "$ROOT/tools/make_report.py" "$ROOT" "$KITVER" "$BACKUPS" "$BOARD" && made=1
     else
       say "  No dryer has been backed up in this folder yet, so the report covers the"
@@ -349,13 +387,17 @@ cmd_calibrate() {
   need_setup
   line; say "  STEP 7 - PER-CHAMBER CALIBRATION HELPER  (optional, no hardware)"; line
   say "  How to measure: \"CALIBRATION - DMM and K-type method.html\""
+  say "  Measure each chamber at 40, 55, 70, 85 and 100 C (95 for Crispy, 90 for"
+  say "  Original Recipe), with no on-screen points saved on the dryer."
   say "  Your editor opens tools/calibration_points.csv. Replace the example"
   say "  readings with yours, save, and close the editor to continue."; say
   pause
   "${EDITOR:-nano}" "$ROOT/tools/calibration_points.csv"
   say; say " Calculating..."
   if "$VPY" -I "$ROOT/tools/fit_calibration.py" "$ROOT/tools/calibration_points.csv"; then
-    say; ok "  [OK] Saved. Run  bash fauxpi.sh flash  and choose per-chamber."
+    say; ok "  [OK] Saved. Run  bash fauxpi.sh flash  to put these values on the dryer."
+    say "  They become its starting values; flashing clears any on-screen points,"
+    say "  because those were corrections to the old values."
   else
     die " [X] Nothing was changed. Fix the readings in the file and try again."
   fi

@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Faux Pi - Always On drying timer as a stand-alone patch (beta).
+"""Faux Pi - Always On drying timer as a stand-alone patch (development build).
 
 For the per-chamber build (step 4 option 1). The on-screen calibration build (option 2)
 carries the same feature inside oscal_build.py. Same behavior, same hook sites:

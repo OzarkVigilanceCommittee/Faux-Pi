@@ -11,12 +11,5 @@ if errorlevel 1 (
   echo.
   exit /b 0
 )
-echo.
-echo  [X] Your computer can't see the ST-Link.
-echo      1. Make sure it's plugged firmly into a USB port (try another port).
-echo      2. If it still isn't found, it needs the WinUSB driver:
-echo         in the kit folder open third_party\zadig and double-click
-echo         "zadig-2.9.exe", then follow the "USB driver" part of the guide
-echo         (Options - List All Devices, STM32 STLink, WinUSB). Then try again.
-echo.
+call "%~dp0probe_help.bat"
 exit /b 1

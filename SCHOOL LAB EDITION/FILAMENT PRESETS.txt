@@ -1,4 +1,4 @@
-FILAMENT PRESETS - Faux Pi V8.5.4(b) beta
+FILAMENT PRESETS - Faux Pi V8.7(b)
 =============================================
 The dryer has 9 filament presets. Picking one sets the chamber's starting
 TEMPERATURE. You can still change the temperature and time with the normal
@@ -12,8 +12,8 @@ Words used below:
   TDS   technical data sheet: the maker's own published facts for a filament.
   Desiccant  drying beads (like the packets in new shoes) kept with the spool.
 
-Temperatures are what the chamber air should reach. With calibration (step 4,
-option 1 or 3) the display is close to the real air temperature.
+Temperatures are what the chamber air should reach. With calibration (on-screen or step 7, after
+step 4) the display is close to the real air temperature.
 
  Preset  Factory  Kit    Drying time  Keep / print below
  ------  -------  -----  -----------  ------------------

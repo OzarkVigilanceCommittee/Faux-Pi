@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Emulation tests for the Always On drying timer: on-screen build (option 2) and
+"""Emulation tests for the Always On drying timer (dev): on-screen build (option 2) and
 per-chamber build + tools/aotimer.py (option 1), Celsius and Fahrenheit.
 
 python test_alwayson.py [test names]       Needs DFK_FACTORY (see README.txt).

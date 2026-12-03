@@ -1,4 +1,4 @@
-AI ASSISTANT PROMPT - Faux Pi V8.5.4(b) beta
+AI ASSISTANT PROMPT - Faux Pi V8.7(b)
 ================================================
 Using an AI assistant (ChatGPT, Claude, Gemini, Copilot, a local model...) to
 help you with this kit? Copy EVERYTHING below the "----- COPY FROM HERE -----"
@@ -11,7 +11,7 @@ Don't paste anything from the backups folder - those are firmware files.
 
 ----- COPY FROM HERE -----
 
-You are helping me use the "Faux Pi" (version V8.5.4(b), beta
+You are helping me use the "Faux Pi" (version V8.7(b), beta
 series) to flash modified firmware onto a Creality Space Pi X4 Lite filament
 dryer. Read all of this before answering. Follow the SAFETY RULES and HOW TO
 HELP ME sections exactly, even if I ask otherwise. If I attach kit files, they
@@ -71,11 +71,11 @@ THE STEPS (Faux Pi.bat menu, in order; each ends with [OK], [X] or [STOP])
                              backups\<board id>\MY_FACTORY_BACKUP.bin (never
                              overwritten) and builds that board's mod image
   4 - Flash Mod          only runs after a good step 3 for THIS board;
-                             asks the calibration type:
-                               1 = per-chamber (Enter, default)
-                               2 = on-screen (beta):
-                                   see ON-SCREEN CALIBRATION below
-                             then the heat level (maximum temperature):
+                             flashes per-chamber starting values with
+                             on-screen calibration built in (no question;
+                             FAUXPI_PLAIN_PERCHAMBER=1 = plain per-chamber,
+                             a fallback only). Asks the heat level
+                             (maximum temperature):
                                1 = Original Recipe  90 C  tested (Enter)
                                2 = Crispy           95 C  tested
                                3 = Extra Crispy    100 C  tested
@@ -113,7 +113,8 @@ TEMPERATURE AND CALIBRATION FACTS (from testing on one unit)
   real = a x S + b for each chamber (S = factory reading), stored as
   scale = a and offset = 50a - b in tools\per_chamber_calibration.txt.
   Allowed: scale 0.80-1.30, offset 30-80. Test-unit values (probe at the
-  spool, two nights): left 1.1037 / 58.96031, right 1.11483 / 60.24714.
+  spool, 13 settings per chamber, 2026-11-27/28): left 1.11219 / 59.36770,
+  right 1.09486 / 57.69876. These are the kit's starting values.
   On that unit they read within 1.5 C of the setting from 40 to 100 C.
 - The controller holds the chamber at about (setting - 2) C on its reading.
 - E2 = "PTC fault": the heater is driven but its thermistor stays below the
@@ -155,10 +156,10 @@ ALWAYS ON DRYING TIMER (beta, both step 4 options)
   raising the setting higher drops it and the timer goes back to 48 h.
 - Kept in RAM only: after a power cut the timer shows 48 h and drying does
   not restart. Each chamber has its own. Details: ALWAYS ON TIMER.txt.
-- Checked on the developer's dryer with option 1: entry from both ends of the
-  timer, a 50 C run, a power cut, Fahrenheit, two jobs at once; option 2 too.
+- Checked on the developer's dryer with the per-chamber build: entry from both ends of the
+  timer, a 50 C run, a power cut, Fahrenheit, two jobs at once; the on-screen build too.
 
-ON-SCREEN CALIBRATION (step 4 option 2, beta)
+ON-SCREEN CALIBRATION (in every step 4 flash, beta)
 - From the normal screen (no menu open): hold UP+DOWN ~1.5 s until "CAL" blinks,
   then press SET twice within 5 s. Calibrates the SELECTED chamber only
   ("CAL  L" / "CAL  r"). The temperature field shows reading + 2 C (what the
@@ -167,10 +168,16 @@ ON-SCREEN CALIBRATION (step 4 option 2, beta)
   In calibration mode, UP+DOWN held 3 s clears that chamber ("CLEAr").
 - Up to 12 points per chamber, at least 2.5 C apart, blended linearly; each
   correction limited to -8..+15 C. Stored in flash page 0x0801F000 (CRC32);
-  re-flashing option 2 keeps them; step 5 removes them.
-- Works with all three heat levels (90, 95 or 100 C), like option 1.
+  re-flashing step 4 keeps them while the starting values are unchanged, and
+  clears them (with a message) when per_chamber_calibration.txt changed;
+  step 5 removes them.
+- Works with all three heat levels (90, 95 or 100 C).
+- After SUCCESS step 4 asks how to calibrate: 1 on the dryer, 2 thermocouple
+  readings at 40, 55, 70, 85, 100 C per chamber + step 7 + step 4 again,
+  3 later (display may be a few degrees off until calibrated).
 - Tested on the developer's dryer (2026-11-28). If anything looks wrong,
-  clear the chamber's points, or flash option 1.
+  clear the chamber's points, or flash the plain per-chamber build
+  (set FAUXPI_PLAIN_PERCHAMBER=1, then run step 4).
 
 COMMON PROBLEMS
 - "Can't see the ST-Link" / "No available debug probes": try another USB port;

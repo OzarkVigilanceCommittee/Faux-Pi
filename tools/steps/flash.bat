@@ -36,24 +36,11 @@ echo.
 "%VPY%" -I "%ROOT%tools\update_mymod.py" "%MYMOD%"
 if errorlevel 1 goto :fail
 
-echo  ---------------------------------------------------------------------
-echo   CALIBRATION TYPE
-echo     1 = Per-chamber: each chamber gets its own temperature correction.
-echo         Uses tools\per_chamber_calibration.txt: values measured on the
-echo         test unit, or your own from step 7.  [Enter]
-echo         Includes the Always On drying timer (beta).
-echo     2 = ON-SCREEN calibration (beta): per-chamber start values as in 1,
-echo         then fine-tune on the dryer itself. See
-echo         "ON-SCREEN CALIBRATION.txt". Includes the Always On
-echo         drying timer too. Timer details: "ALWAYS ON TIMER.txt".
-echo  ---------------------------------------------------------------------
-:askct
-set "CT="
-set /p CT="  Type 1 or 2 [press Enter for 1]: "
-if not defined CT set "CT=1"
-if "%CT%"=="1" goto :percal
-if "%CT%"=="2" goto :oscal
-goto :askct
+rem Every flash gets the on-screen calibration build. With no on-screen points
+rem saved it reads exactly like the plain per-chamber build; how to calibrate is
+rem chosen after the flash. Fallback for an on-screen problem only (not in the
+rem menu): set FAUXPI_PLAIN_PERCHAMBER=1 before running this step.
+if defined FAUXPI_PLAIN_PERCHAMBER goto :percal
 
 :oscal
 "%VPY%" -I "%ROOT%tools\make_oscal.py" "%MYMOD%" "%MYMODOS%" "%BACKUPS%\ONSCREEN_POINTS.bin"
@@ -61,7 +48,8 @@ if errorlevel 1 goto :fail
 set "FWFILE=%MYMODOS%"
 set "CALNOTE=on-screen calibration"
 echo.
-echo   Using the on-screen calibration build.
+echo   Calibration: per-chamber starting values (above), with on-screen
+echo   calibration built in for fine-tuning on the dryer after this step.
 goto :doflash
 
 :percal
@@ -72,7 +60,8 @@ if errorlevel 1 goto :fail
 set "FWFILE=%MYMODPC%"
 set "CALNOTE=per-chamber, see tools\per_chamber_calibration.txt"
 echo.
-echo   Using per-chamber calibration.
+echo   Using the PLAIN per-chamber build (FAUXPI_PLAIN_PERCHAMBER is set):
+echo   no on-screen calibration on the dryer.
 
 :doflash
 echo.
@@ -122,9 +111,57 @@ if errorlevel 1 goto :flashfail
 echo.
 echo  =====================================================================
 echo   [OK] SUCCESS - %LEVEL% (%MAXC% C) IS ON THE DRYER AND VERIFIED.
-echo   Unplug the ST-Link from your computer, remove the 4 wires, put the
-echo   dryer back together, then do the first test run (see the test plan in GUIDE.html).
+echo   Unplug the ST-Link from your computer, remove the 4 wires and put the
+echo   dryer back together.
 echo  =====================================================================
+if defined FAUXPI_PLAIN_PERCHAMBER goto :plaindone
+echo.
+echo   NEXT: CALIBRATE YOUR OWN DRYER
+echo   The temperatures now come from starting values measured on the
+echo   developer's dryer. Yours can be a few degrees off. With a K-type
+echo   thermocouple at the spool, pick how you want to correct them:
+echo.
+echo     1 = On the dryer itself (no re-flash). At 4-5 settings per chamber,
+echo         match the display to the probe with the dryer's buttons.
+echo         How: "ON-SCREEN CALIBRATION.txt".
+echo     2 = Readings on the computer. Write down the probe reading at 40, 55,
+echo         70, 85 and 100 C in each chamber (a two-probe meter does both
+echo         chambers at once), enter them in step 7, then run step 4 again.
+echo         Step 4 then clears any on-screen points, because they were
+echo         corrections to the old starting values.
+echo         How: "CALIBRATION - DMM and K-type method.html".
+echo     3 = Later. The dryer works now; just know the display may be off by a
+echo         few degrees until you calibrate.
+echo.
+set "CALPICK="
+set /p CALPICK="  Type 1, 2 or 3 [press Enter for 3]: "
+rem Labels, not ( ) blocks: KITVER holds "(date)", and a ")" inside a block ends it.
+if "%CALPICK%"=="1" goto :calonscreen
+if "%CALPICK%"=="2" goto :calreadings
+echo.
+echo   OK - calibrate later. Choose 4 again after step 7, or use the dryer's
+echo   on-screen calibration any time.
+>>"%FLASHLOG%" echo %DATE% %TIME% ^| kit %KITVER% ^| calibration next: later
+goto :calend
+:calonscreen
+echo.
+echo   On the dryer: probe at the spool, set the chamber, wait until steady,
+echo   hold UP+DOWN about 2 s until CAL blinks, press SET twice, then UP/DOWN
+echo   until the display matches the probe. SET saves. Opening the guide...
+if not defined FAUXPI_UNATTENDED start "" notepad "%ROOT%ON-SCREEN CALIBRATION.txt"
+>>"%FLASHLOG%" echo %DATE% %TIME% ^| kit %KITVER% ^| calibration next: on the dryer
+goto :calend
+:calreadings
+echo.
+echo   Readings on the computer: measure 40, 55, 70, 85 and 100 C in each
+echo   chamber, then choose 7 in the Faux Pi menu, then 4 again.
+>>"%FLASHLOG%" echo %DATE% %TIME% ^| kit %KITVER% ^| calibration next: readings + step 7
+:calend
+echo.
+call "%~dp0..\pause.bat"
+exit /b 0
+
+:plaindone
 echo.
 call "%~dp0..\pause.bat"
 exit /b 0

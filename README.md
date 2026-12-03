@@ -14,7 +14,7 @@ Creality Space Pi X4 Lite filament dryer (model DB-06). The factory firmware sto
 75 °C. Faux Pi raises that to 90 °C, with optional 95 and 100 °C heat levels, and adds
 features Creality doesn't offer.
 
-> **Status: public beta (V8.5.4(b)).** Everything below has been tested on one dryer, the
+> **Status: public beta (V8.7(b)).** Everything below has been tested on one dryer, the
 > developer's. Your dryer is the real test: please
 > [send a test report](https://github.com/OzarkVigilanceCommittee/Faux-Pi/issues/new/choose).
 
@@ -26,10 +26,14 @@ features Creality doesn't offer.
   low-humidity chamber slows moisture pickup over long prints, at a gentler temperature.
   Pair it with the Always On timer to hold for as long as the print runs. The heater-fault
   check is retuned so low settings don't trip a false E2.
-- **Per-chamber calibration:** each chamber gets its own sensor correction. Measure your
-  own dryer with a thermocouple and step 7 works out the numbers.
-- **On-screen calibration** (step 4, option 2): correct each chamber's reading with the
-  dryer's own buttons; the corrections survive power cuts.
+- **Per-chamber calibration:** each chamber gets its own sensor correction. Step 4 starts
+  both chambers from values measured on the developer's dryer, then asks how you'll
+  calibrate yours: on the dryer itself, or with thermocouple readings and step 7.
+- **On-screen calibration**, built into every flash: correct each chamber's reading with
+  the dryer's own buttons, no re-flash; the corrections survive power cuts.
+- **Fast, logged flashing:** one ST-Link connection per job at up to 1800 kHz, stepping down
+  automatically if your wires can't keep up. Each connection's time and speed, and
+  everything the tools print, are saved in your dryer's backup folder.
 - **Always On drying timer:** press past 48 h (or below 0 h) and the timer shows a slowly
   blinking `--:On:--`; the chamber dries until you stop it. 90 °C and below, °C or °F,
   each chamber on its own. Nothing extra is written to the dryer's memory.

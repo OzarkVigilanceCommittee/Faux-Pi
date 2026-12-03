@@ -21,7 +21,7 @@ echo.
 echo     1  Setup                      once; needs internet; no hardware
 echo     2  Test connection            only reads; changes nothing
 echo     3  Back up + check            saves this dryer's own firmware
-echo     4  Flash the mod              calibration type, then heat level
+echo     4  Flash the mod              heat level, then how to calibrate
 echo     5  Restore factory firmware   undo, any time
 echo     6  Make test report           TEST REPORT.txt to send back
 echo     7  Calibration helper         optional: thermocouple readings

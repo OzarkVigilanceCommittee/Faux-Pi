@@ -1,7 +1,7 @@
 FAUX PI - ALWAYS ON DRYING TIMER (BETA)
 ===================================================================
-Comes with both step 4 builds in this kit: option 1 (per-chamber) and
-option 2 (on-screen calibration).
+Comes with every step 4 flash (the on-screen calibration build), and with the
+plain per-chamber fallback (FAUXPI_PLAIN_PERCHAMBER=1).
 
 WHAT IT DOES
   The drying time normally runs 0, 0.5, 1 ... 48 h in 30-minute steps.
@@ -33,17 +33,17 @@ TESTED SO FAR
     that never end, the 90 C / 194 F limit, Fahrenheit mode, both chambers on
     different jobs, a power cut, and (since V8.4) that only the time and its
     colons blink.
-  - Developer's dryer, option 1, V8.4(b), 2026-11-28 (right chamber, while
+  - Developer's dryer, per-chamber build, V8.4(b), 2026-11-28 (right chamber, while
     the left ran a temperature sweep): Always On reached from above 48 h and
     from below 0 h; held 50 C within tolerance; after a power cut the chamber
     stayed off and the timer showed 48 h.
   - Developer's dryer, 2026-11-28: the key icons stay lit during the blink,
     raising the setting past 90 C drops Always On (check 4), Fahrenheit mode,
     a timed run on one chamber ending while the other stays in Always On, and
-    the option 2 (on-screen) build.
+    the on-screen calibration build.
 
 FIRST CHECKS ON A REAL DRYER
-  1. Step 4 (option 1 or 2), Original Recipe. Set a chamber to 50 C.
+  1. Step 4, Original Recipe. Set a chamber to 50 C.
   2. Time setting: DOWN to 0 h, then once more: --:On:-- should blink, and
      the gear, UP, DOWN and L/R icons should stay lit (V8.3 blinked two of them).
      UP once: 0 h. DOWN once: back to --:On:--.

@@ -1,0 +1,121 @@
+# Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
+"""Step 4's on-screen points rule, with the fake ST-Link (no firmware needed).
+
+The fake chip holds a SYNTHETIC image: blank flash with only the factory bytes
+the on-screen patch hooks into, so oscal.apply() works on it. Checks:
+  1. dryer has points, same starting values  -> points kept
+  2. dryer has points, new starting values   -> points cleared, message shown
+  3. dryer has no points, backup copy made against the same values -> reused
+  4. backup copy made against other values   -> not carried over
+Run: python dev/ci/test_points.py   (exit 0 = all passed)
+"""
+import os
+import struct
+import subprocess
+import sys
+import tempfile
+
+KIT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(KIT, "tools"))
+import oscal  # noqa: E402
+
+A = {"left_scale": 1.11219, "left_offset": 59.36770, "right_scale": 1.09486, "right_offset": 57.69876}
+B = {"left_scale": 1.10000, "left_offset": 58.00000, "right_scale": 1.12000, "right_offset": 61.00000}
+FAILS = []
+
+
+def base_image():
+    img = bytearray(b"\xff" * 0x20000)
+    img[0:8] = (0x20001000).to_bytes(4, "little") + (0x08000101).to_bytes(4, "little")
+    for o, (old, new) in oscal.HOOKS.items():
+        img[o:o + 4] = old
+    return img
+
+
+def points_page(left, right):
+    page = bytearray(b"\xff" * oscal.REC_PAGE)
+    page[0:4] = struct.pack("<I", oscal.REC_MAGIC)
+    page[4], page[5], page[6], page[7] = len(left), len(right), 0, 0
+    for c, pts in ((0, left), (1, right)):
+        for i, (s, d) in enumerate(pts):
+            o = 8 + c * oscal.MAXPTS * 8 + 8 * i
+            page[o:o + 8] = struct.pack("<2f", s, d)
+    for c in (0, 1):            # unused slots: zero, as the firmware leaves them
+        for i in range(len(left if c == 0 else right), oscal.MAXPTS):
+            o = 8 + c * oscal.MAXPTS * 8 + 8 * i
+            page[o:o + 8] = b"\0" * 8
+    page[oscal.REC_LEN - 4:oscal.REC_LEN] = struct.pack("<I", oscal._crc(bytes(page[:oscal.REC_LEN - 4])))
+    assert oscal.read_points(page), "test record didn't decode"
+    return bytes(page)
+
+
+def build(vals, page=None):
+    img = base_image()
+    oscal.apply(img, vals, keep_record=page)
+    return img
+
+
+def flash(dryer, image, tmp):
+    mem, imgf = os.path.join(tmp, "mem.bin"), os.path.join(tmp, "image.bin")
+    open(mem, "wb").write(dryer)
+    open(imgf, "wb").write(image)
+    env = dict(os.environ, FAUXPI_MOCK_PYOCD=os.path.join(KIT, "dev", "ci", "mock_pyocd.py"),
+               FAUXPI_MOCK_MEM=mem, FAUXPI_MOCK_SCENARIO="ok", TMPDIR=tmp, TEMP=tmp, TMP=tmp)
+    p = subprocess.run([sys.executable, "-I", os.path.join(KIT, "tools", "fauxpi.py"), "write", imgf, "--yes"],
+                       env=env, capture_output=True, text=True, errors="replace")
+    return p.returncode, p.stdout + p.stderr, open(mem, "rb").read()
+
+
+def check(name, ok, out=""):
+    print(("PASS  " if ok else "FAIL  ") + name)
+    if not ok:
+        FAILS.append(name)
+        print(out[-1500:])
+
+
+def main():
+    pts = points_page([(45.0, 1.0), (75.0, 2.0)], [(50.0, -1.0)])
+    with tempfile.TemporaryDirectory() as tmp:
+        rc, out, mem = flash(build(A, pts), build(A), tmp)
+        got = oscal.read_points(mem[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE])
+        check("same starting values: dryer's points kept", rc == 0 and got and len(got[0]) == 2
+              and "Keeping the dryer's 2 left / 1 right" in out, out)
+
+        rc, out, mem = flash(build(A, pts), build(B), tmp)
+        got = oscal.read_points(mem[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE])
+        check("new starting values: dryer's points cleared", rc == 0 and got is None
+              and "CLEARING the dryer's 2 left / 1 right" in out, out)
+
+        rc, out, mem = flash(build(A), build(A, pts), tmp)      # image carries the backup copy
+        got = oscal.read_points(mem[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE])
+        check("dryer has none: backup copy (same values) reused", rc == 0 and got and len(got[1]) == 1
+              and "using the ones from this computer's backup" in out, out)
+
+        # make_oscal: backup copy made against other values is not carried over
+        bk = os.path.join(tmp, "bk")
+        os.makedirs(bk)
+        open(os.path.join(bk, "ONSCREEN_POINTS.bin"), "wb").write(pts)
+        open(os.path.join(bk, "ONSCREEN_BASE.txt"), "w").write(oscal.base_text(B))
+        src, dst = os.path.join(tmp, "mod.bin"), os.path.join(tmp, "os.bin")
+        open(src, "wb").write(base_image())
+        cal = os.path.join(KIT, "tools", "per_chamber_calibration.txt")
+        p = subprocess.run([sys.executable, "-I", os.path.join(KIT, "tools", "make_oscal.py"), src, dst,
+                            os.path.join(bk, "ONSCREEN_POINTS.bin")], capture_output=True, text=True)
+        img = open(dst, "rb").read() if os.path.exists(dst) else b""
+        check("make_oscal: backup points made against other values not carried over",
+              p.returncode == 0 and img and oscal.read_points(img[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE]) is None
+              and "aren't carried over" in p.stdout, p.stdout + p.stderr)
+        open(os.path.join(bk, "ONSCREEN_BASE.txt"), "w").write(
+            oscal.base_text(__import__("percal").read_values(cal)))
+        p = subprocess.run([sys.executable, "-I", os.path.join(KIT, "tools", "make_oscal.py"), src, dst,
+                            os.path.join(bk, "ONSCREEN_POINTS.bin")], capture_output=True, text=True)
+        img = open(dst, "rb").read()
+        check("make_oscal: backup points made against the same values carried over",
+              p.returncode == 0 and oscal.read_points(img[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE]) is not None,
+              p.stdout + p.stderr)
+    print(f"  {5 - len(FAILS)} passed, {len(FAILS)} failed")
+    return 1 if FAILS else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -114,5 +114,9 @@ def _cli(argv):
 
 
 if __name__ == "__main__":
+    import os
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import kitlog
+    kitlog.start()            # copies this run's output to the board's session_log.txt
     sys.exit(_cli(sys.argv[1:]))
 

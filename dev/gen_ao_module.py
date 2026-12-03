@@ -9,7 +9,7 @@ hooks = {a - 0x08000000: (o, enc_branch(a, labels[l], k == 'bl').hex()) for a, (
 hexlines = textwrap.wrap(code.hex(), 96)
 legacy = ''.join('\n    (bytes.fromhex("%s"),\n     {%s}),' % (c.hex(), ', '.join(f"0x{o:05X}: (bytes.fromhex('{a.hex()}'), bytes.fromhex('{b.hex()}'))" for o, (a, b) in sorted(h.items()))) for c, h in LEGACY)
 src = '''# Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Always On drying timer for the per-chamber build (beta, emulation-tested).
+"""Always On drying timer for the per-chamber build (DEV, emulation-tested).
 
 The drying time runs 0, 0.5 ... 48 h; UP past 48 h or DOWN past 0 h selects Always On
 (the time digits blink --:On:--), UP from it goes to 0 h, DOWN to 48 h. Only while that

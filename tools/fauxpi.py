@@ -1,15 +1,24 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
 """Faux Pi flasher: read and write the Space Pi X4 Lite firmware over SWD.
 
-  fauxpi.py read  OUT.bin                     read the whole 128 KB flash to a file
+  fauxpi.py check UID.bin                     step 2: talk to the chip, save its ID block
+  fauxpi.py read  OUT.bin [--uid UID.bin]     read the whole 128 KB flash (and the ID
+                                                  block) in one connection
   fauxpi.py write IMAGE.bin [--calibrate N]   flash IMAGE (+ optional offset), then
-                                                  read it back and compare every byte
+                                                  read it back and compare every byte,
+                                                  all in one connection
   fauxpi.py uid   OUT.bin                     read the chip's ID block (20 bytes from
                                                   0x1FFFF7E0: flash size + 96-bit unique ID)
   fauxpi.py selftest                          check this install without a board
 
 Uses pyOCD (Apache-2.0) through its documented command line, with an ST-Link.
-Exit code 0 = done and verified; anything else = not done.
+Each job is ONE pyOCD connection. It starts at the fastest SWD clock that
+worked last time (first time: 1800 kHz) and steps down to 950, 480 and
+200 kHz if the wires can't keep up. Every read is checked for size and every
+write is read back and compared, so a fast clock can't slip a bad byte past.
+Set FAUXPI_SWD_KHZ=480 (for example) to force one speed.
+
+Exit code 0 = done and verified; 4 = no ST-Link found; anything else = not done.
 Part of the Faux Pi, MIT license (see LICENSE.txt).
 """
 import argparse
@@ -19,15 +28,18 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kitlog  # noqa: E402
 from percal import BL_OFF as PERCAL_SITE, FACTORY_924 as PERCAL_SITE_FACTORY  # noqa: E402
 from ui import GREEN, YEL, RED, BOLD, RST  # noqa: E402
 
 TARGET = "gd32f303cb"
 MCU_FLASH_START = 0x08000000
 MCU_FLASH_BYTES = 128 * 1024
-SWD_KHZ = 500
+SPEEDS_KHZ = (1800, 950, 480, 200)   # ST-Link V2 clock steps, fastest first
+NO_PROBE = 4
 SENSOR_C_ADDR = 0x0A94            # float32: T = raw * 200 / 2^20 - CAL; factory 50.0
 SENSOR_C_FACTORY = 50.0
 OFFSET_LIMIT = 30.0          # the kit's step 4 limits this further (-30..+11)
@@ -48,14 +60,79 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
+RUNNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pyocd_run.py")
+SPEED_CACHE = os.path.join(tempfile.gettempdir(), "fauxpi_swd_khz.txt")
+
+
 def pyocd(*args):
-    """Run pyOCD from this Python install; return its exit code."""
+    """Run pyOCD from this Python install, showing its output; return (exit code, output)."""
     # pyocd_run.py = `python -m pyocd` minus a harmless SVD-loader traceback.
-    runner = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pyocd_run.py")
-    cmd = [sys.executable, "-I", runner, *args]
-    say("  > pyocd " + " ".join(args))
-    proc = subprocess.run(cmd)
-    return proc.returncode
+    sys.stdout.flush()
+    proc = subprocess.Popen([sys.executable, "-I", RUNNER, *args], stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT)
+    out = bytearray()
+    while True:
+        chunk = proc.stdout.read1(4096)
+        if not chunk:
+            break
+        out += chunk
+        sys.stdout.buffer.write(chunk)      # passed through as-is (progress bars too)
+        sys.stdout.buffer.flush()
+    return proc.wait(), out.decode("utf-8", "replace")
+
+
+def speeds(from_top=False):
+    """Speeds to try, fastest first, starting at the one that worked last time
+    (from_top: start at the fastest again, as step 2 does)."""
+    forced = os.environ.get("FAUXPI_SWD_KHZ", "").strip()
+    if forced.isdigit():
+        return [int(forced)]
+    if from_top:
+        return list(SPEEDS_KHZ)
+    try:
+        last = int(open(SPEED_CACHE).read().strip())
+    except (OSError, ValueError):
+        last = SPEEDS_KHZ[0]
+    return [k for k in SPEEDS_KHZ if k <= last] or [SPEEDS_KHZ[-1]]
+
+
+def remember_speed(khz):
+    try:
+        with open(SPEED_CACHE, "w") as f:
+            f.write(f"{khz}\n")
+    except OSError:
+        pass
+
+
+def no_probe_help():
+    say("  [X] No ST-Link found (the computer can't see it).", RED)
+
+
+def session(commands, done, what, from_top=False, give_up=lambda: False):
+    """Run pyOCD commands in ONE connection. done() says whether it worked
+    (files there, bytes right). On failure, try again at the next slower clock,
+    unless give_up() says more tries won't help. Returns True, False, or NO_PROBE."""
+    tried = speeds(from_top)
+    for i, khz in enumerate(tried):
+        if i and give_up():
+            return False
+        if i:
+            say(f"  Didn't work at {tried[i - 1]} kHz. Trying again slower ({khz} kHz)...", YEL)
+        t0 = time.monotonic()
+        say(f"  > pyocd cmd ({what}, SWD {khz} kHz)")
+        rc, out = pyocd("cmd", "-W", "-t", TARGET, "-f", f"{khz}k",
+                        *[a for c in commands for a in ("-c", c)])
+        secs = time.monotonic() - t0
+        if rc == 3 or "No connected debug probes" in out or "No available debug probes" in out:
+            kitlog.connection(what, khz, secs, "noprobe")
+            return NO_PROBE                 # pyOCD exits 3 when there's no ST-Link at all
+        if rc == 0 and done():
+            remember_speed(khz)
+            say(f"  ({what}: {secs:.1f} s at {khz} kHz)")
+            kitlog.connection(what, khz, secs)
+            return True
+        kitlog.connection(what, khz, secs, "failed")
+    return False
 
 
 def has_size(path, size):
@@ -68,15 +145,60 @@ def temp_file(tag):
     return path
 
 
-def read_board(dest):
-    if os.path.exists(dest):
-        os.remove(dest)
-    rc = pyocd("cmd", "-t", TARGET, "-f", f"{SWD_KHZ}k",
-               "-c", f"savemem {MCU_FLASH_START:#x} {MCU_FLASH_BYTES} {dest.replace(os.sep, '/')}",
-               "-c", "reset")
-    if rc or not has_size(dest, MCU_FLASH_BYTES):
-        return None
-    return open(dest, "rb").read()
+def posix(path):
+    return path.replace(os.sep, "/")
+
+
+def fresh(*paths):
+    for p in paths:
+        if p and os.path.exists(p):
+            os.remove(p)
+
+
+def savemem(addr, size, path):
+    return f'savemem {addr:#x} {size} "{posix(path)}"'      # quoted: paths may have spaces
+
+
+def finish(result, fail_text):
+    if result is NO_PROBE:
+        no_probe_help()
+        sys.exit(NO_PROBE)
+    if not result:
+        fail(fail_text)
+
+
+def cmd_check(args):
+    out = os.path.abspath(args.out)
+    fresh(out)
+    say("  Talking to the dryer's chip...", YEL)
+    finish(session(["status", savemem(UID_BLOCK, 20, out)], lambda: has_size(out, 20),
+                   "connect + read ID", from_top=True),
+           "  [X] The chip didn't answer. Check the 4 wires and that the dryer is unplugged.")
+    say("  [OK] The chip answered.", GREEN)
+    return 0
+
+
+def cmd_read(args):
+    out = os.path.abspath(args.out)
+    uid = os.path.abspath(args.uid) if args.uid else None
+    fresh(out, uid)
+    cmds = ([savemem(UID_BLOCK, 20, uid)] if uid else []) + \
+        [savemem(MCU_FLASH_START, MCU_FLASH_BYTES, out), "reset"]
+    say("  Reading the dryer's firmware...", YEL)
+    finish(session(cmds, lambda: has_size(out, MCU_FLASH_BYTES) and (not uid or has_size(uid, 20)),
+                   "read"),
+           "  [X] Read failed. Check the 4 wires and that the dryer is unplugged.")
+    say(f"  Read all {MCU_FLASH_BYTES} bytes.", GREEN)
+    say(f"  sha256 {sha256(open(out, 'rb').read())}")
+    return 0
+
+
+def cmd_uid(args):
+    out = os.path.abspath(args.out)
+    fresh(out)
+    finish(session([savemem(UID_BLOCK, 20, out), "reset"], lambda: has_size(out, 20), "read ID"),
+           "  [X] Couldn't read the chip's ID. Check the 4 wires.")
+    return 0
 
 
 def load_image(path):
@@ -105,50 +227,41 @@ def with_calibration(buf, offset):
     return buf
 
 
-def cmd_read(args):
-    say("  Reading the dryer's firmware (about 15 seconds)...", YEL)
-    data = read_board(os.path.abspath(args.out))
-    if data is None:
-        fail("  [X] Read failed. Check the 4 wires and that the dryer is unplugged.")
-    say(f"  Saved {args.out}", GREEN)
-    say(f"  sha256 {sha256(data)}")
-    return 0
-
-
-def cmd_uid(args):
-    out = os.path.abspath(args.out)
-    if os.path.exists(out):
-        os.remove(out)
-    rc = pyocd("cmd", "-t", TARGET, "-f", f"{SWD_KHZ}k",
-               "-c", f"savemem {UID_BLOCK:#x} 20 {out.replace(os.sep, '/')}", "-c", "reset")
-    if rc or not has_size(out, 20):
-        fail("  [X] Couldn't read the chip's ID. Check the 4 wires.")
-    return 0
-
-
 def keep_onscreen_points(buf):
-    """For an on-screen-calibration image: copy the points already saved on the dryer
-    (flash page 0x0801F000) into the image, so re-flashing doesn't lose them."""
+    """For an on-screen-calibration image: carry over the points already saved on the
+    dryer (flash page 0x0801F000), so re-flashing doesn't lose them - but only while the
+    starting values stay the same. Each point is a correction on top of the starting
+    values, so with new starting values (for example your own from step 7) the old
+    points would stack on the new values: then they're cleared."""
     import oscal  # noqa: E402
     if not oscal.is_patched(buf):
         return buf
-    page_file = temp_file("points")
+    dump = temp_file("current")
     try:
-        say("  Reading the on-screen calibration points already on the dryer...", YEL)
-        rc = pyocd("cmd", "-t", TARGET, "-f", f"{SWD_KHZ}k", "-c",
-                   f"savemem {MCU_FLASH_START + oscal.REC_OFF:#x} {oscal.REC_PAGE} {page_file.replace(os.sep, '/')}")
-        page = open(page_file, "rb").read() if not rc and has_size(page_file, oscal.REC_PAGE) else None
+        say("  Reading what's on the dryer now, to check its on-screen points...", YEL)
+        fresh(dump)
+        finish(session([savemem(MCU_FLASH_START, MCU_FLASH_BYTES, dump)],
+                       lambda: has_size(dump, MCU_FLASH_BYTES), "read current firmware"),
+               "  [X] Couldn't read the dryer. Check the wires and run this step again.")
+        current = open(dump, "rb").read()
     finally:
-        if os.path.exists(page_file):
-            os.remove(page_file)
-    if page is None:
-        fail("  [X] Couldn't read the dryer's saved points. Check the wires and run this step again.")
-    pts = oscal.read_points(page)
+        fresh(dump)
+    page = current[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE]
+    pts = oscal.read_points(page) if oscal.is_patched(current) else None
+    new_base = oscal.base_values(buf)
     if pts:
-        buf[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE] = page
-        say(f"  Keeping {len(pts[0])} left / {len(pts[1])} right on-screen points.", GREEN)
+        n = f"{len(pts[0])} left / {len(pts[1])} right"
+        if oscal.same_base(oscal.base_values(current), new_base):
+            buf[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE] = page
+            say(f"  Keeping the dryer's {n} on-screen points (same starting values).", GREEN)
+        else:
+            buf[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE] = b"\xff" * oscal.REC_PAGE
+            say(f"  CLEARING the dryer's {n} on-screen points: the starting values changed,", YEL)
+            say("  and those points were corrections to the old ones. Calibrate on the dryer", YEL)
+            say("  again afterwards if you want on-screen points on top of the new values.", YEL)
     elif oscal.read_points(buf[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE]):
-        say("  The dryer has no saved points; using the ones from this computer's backup.", YEL)
+        say("  The dryer has no saved points; using the ones from this computer's backup", YEL)
+        say("  (made against these same starting values).", YEL)
     else:
         say("  No on-screen points saved yet.")
     return buf
@@ -173,25 +286,38 @@ def cmd_write(args):
 
     tmp = temp_file("write")
     back = temp_file("verify")
+    state = {"mismatch": False, "mismatches": 0}
+
+    def verified():
+        ok = has_size(back, MCU_FLASH_BYTES) and open(back, "rb").read() == image
+        state["mismatch"] = has_size(back, MCU_FLASH_BYTES) and not ok
+        if state["mismatch"]:
+            state["mismatches"] += 1
+            say("  [!] Read-back didn't match the file.", YEL)
+        fresh(back)
+        return ok
+
     try:
         with open(tmp, "wb") as f:
             f.write(image)
-        say("  Writing...", YEL)
-        if pyocd("flash", "-t", TARGET, "-f", f"{SWD_KHZ}k",
-                 "--base-address", f"{MCU_FLASH_START:#x}", tmp) != 0:
+        fresh(back)
+        say("  Writing, then reading it back to check every byte...", YEL)
+        result = session(["reset halt", f'load "{posix(tmp)}" {MCU_FLASH_START:#x}',
+                          savemem(MCU_FLASH_START, MCU_FLASH_BYTES, back), "reset"],
+                         verified, "write + verify",
+                         give_up=lambda: state["mismatches"] >= 2)   # a wrong read-back twice: stop
+        if result is NO_PROBE:
+            finish(result, "")
+        if not result:
+            if state["mismatch"]:
+                fail("  [X] VERIFY FAILED: what's on the dryer doesn't match the file.\n"
+                     "      Re-seat the wires and run this step again.")
             fail("  [X] Writing failed. Re-seat the wires and run this step again.\n"
                  "      (A half-written dryer is fine: it can always be flashed again.)")
-        say("  Reading it back to check every byte...", YEL)
-        got = read_board(back)
-        if got != image:
-            fail("  [X] VERIFY FAILED: what's on the dryer doesn't match the file.\n"
-                 "      Re-seat the wires and run this step again.")
         say("  [OK] Verified: all 131072 bytes match.", GREEN)
         return 0
     finally:
-        for p in (tmp, back):
-            if os.path.exists(p):
-                os.remove(p)
+        fresh(tmp, back)
 
 
 def cmd_selftest(_args):
@@ -203,8 +329,7 @@ def cmd_selftest(_args):
     import check_backup  # noqa: F401,E402
     import percal  # noqa: F401,E402
     import pyocd as _p  # noqa: E402
-    runner = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pyocd_run.py")
-    rc = subprocess.run([sys.executable, "-I", runner, "--version"],
+    rc = subprocess.run([sys.executable, "-I", RUNNER, "--version"],
                         stdout=subprocess.DEVNULL).returncode
     assert rc == 0, "tools/pyocd_run.py didn't start pyOCD"
     say(f"  [OK] Self-test passed (pyOCD {_p.__version__}).", GREEN)
@@ -214,8 +339,11 @@ def cmd_selftest(_args):
 def main():
     parser = argparse.ArgumentParser(prog="fauxpi", description="Faux Pi flasher")
     sub = parser.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("check")
+    c.add_argument("out")
     r = sub.add_parser("read")
     r.add_argument("out")
+    r.add_argument("--uid", default=None, help="also save the chip's ID block here")
     w = sub.add_parser("write")
     w.add_argument("image")
     w.add_argument("--calibrate", type=float, default=None)
@@ -224,11 +352,12 @@ def main():
     u.add_argument("out")
     sub.add_parser("selftest")
     args = parser.parse_args()
-    return {"read": cmd_read, "write": cmd_write, "uid": cmd_uid,
+    return {"check": cmd_check, "read": cmd_read, "write": cmd_write, "uid": cmd_uid,
             "selftest": cmd_selftest}[args.cmd](args)
 
 
 if __name__ == "__main__":
+    kitlog.start()            # copies this run's output to the board's session_log.txt
     try:
         sys.exit(main())
     except KeyboardInterrupt:
