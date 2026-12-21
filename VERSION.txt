@@ -181,7 +181,7 @@ V8.4(b) (2026-11-27)  - PUBLIC BETA from 2026-11-29 (GitHub release
     ALWAYS ON TIMER, AI ASSISTANT PROMPT, GUIDE, TESTER COVER NOTE,
     dev\EMULATION RESULTS). The step 4 warning for Crispy and Extra Crispy now
     says they have passed on the developer's dryer only. Firmware unchanged.
-  - Crispy and Extra Crispy are no longer labelled experimental: both have
+  - Crispy and Extra Crispy are no longer labeled experimental: both have
     run on the developer's dryer. The step 4 menu marks all three levels
     tested and no longer asks for Y above 90 C; the docs keep the advice to
     use a thermocouple and stay nearby for the first hot runs.
