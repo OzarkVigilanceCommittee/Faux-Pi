@@ -94,14 +94,25 @@ thermocouple meter is optional, for calibration. First-timers and classrooms: se
 **Unplug the dryer from the wall whenever the case is open or the ST-Link is attached,
 and never connect the ST-Link's 5V pin.**
 
-## Automated tests
+## How it's tested
 
-Every change runs the kit on fresh Windows, Linux and macOS machines on GitHub (the badge
-above): real setup, then every step with a fake ST-Link and chip (`dev/ci/`). The tests
-cover no ST-Link, a chip that doesn't answer, a chip with made-up firmware that step 3 must
-refuse and step 4 must not flash, a test report free of personal paths, the menu's status,
-retry and Guided mode, and on Windows the network-drive stop. Real flashing needs a dryer,
-and the firmware emulator tests need Creality's firmware, so those run privately.
+- **Measured, not assumed.** Calibration comes from a K-type thermocouple at the spool,
+  read at 13 settings from 40 to 100 °C on each chamber, then fitted per chamber (within
+  1.5 °C across the range). The developer's dryer has 120+ hours of long-term runs at 100 °C.
+- **Whole-firmware emulation.** Each firmware change runs in an ARM emulator with modeled
+  sensors, heaters, display, keys and flash memory before it goes near a dryer. See
+  [dev/EMULATION RESULTS.txt](dev/EMULATION%20RESULTS.txt). These tests need Creality's
+  firmware, so they run privately.
+- **Automated kit tests on every change.** GitHub runs the kit on fresh Windows, Linux and
+  macOS machines (the badge above): a real setup, then every step against a fake ST-Link
+  and chip (`dev/ci/`). The tests cover a missing ST-Link, a chip that doesn't answer, made-up
+  firmware that step 3 must refuse and step 4 must not flash, a test report free of personal
+  paths, the menu's status, retry and Guided mode, and on Windows the network-drive stop.
+- **Fail-safe by design.** The kit backs up the factory firmware before anything else,
+  refuses firmware it doesn't recognize, and reads back every byte after each flash.
+- **Field reports feed the process.** A tester's clone ST-Link put out 4.7 V on its 3.3V
+  pin. V8.8(b) answered with a required multimeter reading in step 2 that stops above
+  3.6 V, and a NO 5V screen before every step that connects to the dryer.
 
 ## Reporting results
 
