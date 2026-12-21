@@ -22,7 +22,7 @@ did is here. Step 4 flashes per-chamber calibration with ON-SCREEN
 calibration built in, then a choice of heat level:
   Original Recipe  90 C   tested
   Crispy           95 C   tested
-  Extra Crispy    100 C   tested (both chambers at once; 120+ hours of long-term runs)
+  Extra Crispy    100 C   tested (both chambers at once; 120+ hours of long-term runs at 100 C)
 It also adds the ALWAYS ON drying timer (see "ALWAYS ON TIMER.txt").
 The single shared calibration offset is gone. Step 4 starts each chamber from
 values measured on the developer's dryer, then asks how you'll calibrate YOUR
@@ -57,7 +57,7 @@ LINUX and macOS: in a terminal in this folder run   bash fauxpi.sh
   Python 3.8-3.13 with venv (Debian/Ubuntu: sudo apt install python3-venv;
   macOS: python.org or Homebrew). On Linux, setup offers a one-time USB rule
   for the ST-Link; macOS needs no rule or driver. No Zadig. macOS is covered by
-  the automated tests, but no Mac has flashed a dryer yet: reports welcome.
+  the automated tests, and a tester has flashed this beta from a Mac (2026-12-09).
 
 WIRING  (dryer board header J25: VCC DIO CLK GND RST)
    FIRST: MEASURE THE ST-LINK'S 3.3V PIN (a multimeter is required)

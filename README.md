@@ -11,7 +11,8 @@
 > **NEVER connect the ST-Link's 5V pin.** 5 V on the dryer's 3.3 V pin **destroys the dryer's chip**,
 > instantly and for good. On most ST-Links the 3.3V and 5V pins sit side by side, and some clones put
 > out too much on the 3.3V pin itself (a tester measured 4.7 V). **Measure your ST-Link's 3.3V pin with
-> a multimeter before it touches the dryer: 3.0–3.6 V only.** Step 2 asks for the reading and stops above 3.6 V.
+> a multimeter before it touches the dryer: 3.0–3.6 V only.** The kit asks for the reading before it
+> connects to the dryer and stops above 3.6 V.
 
 [![Kit tests](https://github.com/OzarkVigilanceCommittee/Faux-Pi/actions/workflows/kit-tests.yml/badge.svg)](https://github.com/OzarkVigilanceCommittee/Faux-Pi/actions/workflows/kit-tests.yml)
 
@@ -20,8 +21,12 @@ Creality Space Pi X4 Lite filament dryer (model DB-06). The factory firmware sto
 75 °C. Faux Pi raises that to 90 °C, with optional 95 and 100 °C heat levels, and adds
 features Creality doesn't offer.
 
-> **Status: public beta (V8.8(b)).** Everything below has been tested on one dryer, the
-> developer's. Your dryer is the real test: please
+**How it's tested:** 120+ hours of long-term runs at 100 °C, thermocouple calibration at 13
+settings per chamber, whole-firmware emulation, and automated kit tests on Windows, Linux and
+macOS on every change. [Details below](#how-its-tested).
+
+> **Status: public beta (V8.8(b)).** Everything below has been tested on the developer's
+> dryer, and a tester has flashed this beta from a Mac. Your dryer is the real test: please
 > [send a test report](https://github.com/OzarkVigilanceCommittee/Faux-Pi/issues/new/choose).
 
 ## What you get
@@ -32,9 +37,9 @@ features Creality doesn't offer.
   low-humidity chamber slows moisture pickup over long prints, at a gentler temperature.
   Pair it with the Always On timer to hold for as long as the print runs. The heater-fault
   check is retuned so low settings don't trip a false E2.
-- **Per-chamber calibration:** each chamber gets its own sensor correction. Step 4 starts
-  both chambers from values measured on the developer's dryer, then asks how you'll
-  calibrate yours: on the dryer itself, or with thermocouple readings and step 7.
+- **Per-chamber calibration:** each chamber gets its own sensor correction. The flash starts
+  both chambers from values measured on the developer's dryer, then the kit asks how you'll
+  calibrate yours: on the dryer itself, or with thermocouple readings entered in the kit.
 - **On-screen calibration**, built into every flash: correct each chamber's reading with
   the dryer's own buttons, no re-flash; the corrections survive power cuts.
 - **Fast, logged flashing:** one ST-Link connection per job at up to 1800 kHz, stepping down
@@ -45,7 +50,7 @@ features Creality doesn't offer.
   each chamber on its own. Nothing extra is written to the dryer's memory.
 - **Updated filament presets** (ABS, PETG, PA-CF, TPU) from manufacturers' drying data.
 - **Safety first:** the kit saves your dryer's own factory firmware before changing
-  anything (step 5 restores it), checks the factory version by checksum, verifies every
+  anything (the kit's undo step restores it), checks the factory version by checksum, verifies every
   write and keeps the factory protections (heater stop at 140 °C, sensor and lid checks).
 
 ## Protect your spools and filament
@@ -62,7 +67,7 @@ picking a setting that's too hot for your filament or spool.
   a probe in that airflow read about 102 °C at a 90 °C setting.
 - **Check the spool and filament after the first hour** of a new hot run.
 
-## Tested so far (one dryer: the developer's)
+## Tested so far (the developer's dryer unless noted)
 
 | Feature | Result |
 | --- | --- |
@@ -73,7 +78,7 @@ picking a setting that's too hot for your filament or spool.
 | Filament presets | Passed |
 | Backup, flash, verify, restore, test report | Passed (Windows) |
 | On-screen calibration | Passed: calibration on screen, points kept through a power cut |
-| Linux script | Checked without a dryer only |
+| Linux and macOS script | macOS: a tester flashed this beta on a real dryer (2026-12-09). Linux: checked without a dryer only |
 
 Full details: [KNOWN ISSUES.txt](KNOWN%20ISSUES.txt) and
 [WHAT THIS KIT CHANGES.txt](WHAT%20THIS%20KIT%20CHANGES.txt).
@@ -87,7 +92,7 @@ Full details: [KNOWN ISSUES.txt](KNOWN%20ISSUES.txt) and
    Only move on when a step ends with **[OK]**.
 
 You need an ST-Link V2 programmer, a few 0.1" jumper wires, **a multimeter** (any, with DC
-volts: step 2 asks you to measure the ST-Link's 3.3V pin) and about an hour. A K-type
+volts: the kit asks you to measure the ST-Link's 3.3V pin) and about an hour. A K-type
 thermocouple meter is optional, for calibration. First-timers and classrooms: see
 [SCHOOL LAB EDITION](SCHOOL%20LAB%20EDITION/).
 
@@ -126,7 +131,7 @@ dryer's own firmware.
 
 | Path | What it is |
 | --- | --- |
-| `Faux Pi.bat`, `tools/steps/`, `fauxpi.sh` | The menu and its steps, for Windows and Linux |
+| `Faux Pi.bat`, `tools/steps/`, `fauxpi.sh` | The menu and its steps, for Windows, and for Linux and macOS |
 | `tools/` | The patch builders, checks and helpers the steps call |
 | `dev/` | Patch sources and the emulator test suite (needs your own factory dump; none is included) |
 | `branding/` | Logo pack: SVG and PNG, text converted to shapes |
