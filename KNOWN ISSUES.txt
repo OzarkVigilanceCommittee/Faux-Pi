@@ -111,7 +111,8 @@ SETUP (STEP 1)
 
 MACOS
   - bash fauxpi.sh runs on macOS (setup, menu and every step are checked by
-    the automated tests on GitHub), but no Mac has flashed a real dryer yet.
+    the automated tests on GitHub), and a tester flashed this beta on a real
+    dryer from a Mac (2026-12-09).
     Before V8.5.1, setup's USB-rule question crashed on the Mac's older bash,
     and the menu showed "FAUX PI unknown". Both fixed.
 

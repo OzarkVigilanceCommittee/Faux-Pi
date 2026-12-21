@@ -1,5 +1,9 @@
 EMULATION TEST RESULTS - V8.4, last full run 2026-11-27
 =======================================================
+Scope: these results are from the last full run, at V8.4. Since then V8.7(b)
+changed the calibration starting values and made the per-chamber build with
+on-screen calibration the only flash option (see VERSION.txt); this suite has
+not been re-run as a whole since. The kit tests (dev/ci) run on every change.
 On-screen calibration part unchanged since V8.0(b); the Always On part changed in V8.4.
 Whole firmware in an ARM emulator with modeled sensors, heaters, LCD, keys and flash.
 
