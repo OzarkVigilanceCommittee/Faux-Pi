@@ -2,6 +2,7 @@
 backups/
 tmp/
 .venv/
+.venv-linux/
 TEST REPORT.txt
 tools/per_chamber_calibration.previous.txt
 tools/calibration_points.before-*.csv
