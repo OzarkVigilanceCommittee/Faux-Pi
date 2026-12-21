@@ -4,6 +4,11 @@ The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
 
 ## Beta series
 
+- **Unreleased (docs only):** review fixes. Safety lines no longer say the dryer "can't be bricked":
+  a failed flash can be run again and step 5 restores, but 5 V on the 3.3 V pin destroys the chip.
+  README download name, School Lab step 4 menu, calibration page step 4 prompt, tester cover note
+  (date, heat-level warnings, last hardware run), on-screen calibration and filament preset notes.
+  Nothing changes on the dryer.
 - **V8.8(b), 2026-12-03 (current, public beta):** safety gate for the 5V pin and the ST-Link's
   3.3V pin. Step 2 asks for a multimeter reading of the ST-Link's 3.3V pin and stops above 3.6 V
   (a tester's clone read 4.7 V). Steps 2–5 open with a red NO 5V screen and wait for "3.3". Red NO 5V

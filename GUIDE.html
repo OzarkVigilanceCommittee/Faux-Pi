@@ -68,7 +68,7 @@
 
 
 <div class="callout warn"><strong>Read this first</strong>
-This modifies the dryer's firmware and voids its warranty. The kit saves your original firmware first and can always put it back. You can't brick the dryer this way. It's for the <strong>Space Pi X4 Lite only</strong>; the kit refuses to flash if your dryer's program code doesn't match the known factory version.</div>
+This modifies the dryer's firmware and voids its warranty. The kit saves your original firmware first and can always put it back. Flashing can't break the dryer: if a flash fails or stops partway, run the step again, and step 5 puts the factory program back. Wiring can: 5 V on the 3.3 V pin destroys the chip for good (see NO 5V). It's for the <strong>Space Pi X4 Lite only</strong>; the kit refuses to flash if your dryer's program code doesn't match the known factory version.</div>
 
 <div class="callout bad"><strong>Heat levels above 90 °C</strong>
 <p>Original Recipe (90 °C) is the default. Crispy (95) and Extra Crispy (100) are tested on the developer's dryer. In emulation the firmware's heater over-temperature stop (E1) tripped; on the developer's dryer Extra Crispy ran with no E code on each chamber alone and on both at once, and that dryer has 120+ hours of long-term runs at 100 °C so far. Other dryers are untested, so choose them only with a thermocouple in the chamber and someone nearby. Details: KNOWN ISSUES.txt.</p></div>
@@ -233,7 +233,7 @@ Your untouched original is saved as <code>backups\&lt;board id&gt;\MY_FACTORY_BA
   <tr><td>"can't see the ST-Link"</td><td>Another USB port, then Zadig (step 2).</td></tr>
   <tr><td>"can't reach the dryer's chip" / "Get IDCODE error"</td><td>Re-seat the pins, check DIO/CLK aren't swapped, check 3.3V is on the square pad and GND is connected. With a multimeter: about 3.3 V between VCC and GND on the board. Try a USB port on the computer itself, not a hub.</td></tr>
   <tr><td>Message about ST-Link firmware too old</td><td>Update the stick with ST's free ST-Link upgrade tool, then retry.</td></tr>
-  <tr><td>Step 4 ends in [X]</td><td>Re-seat the wires and run it again. You can't brick it this way.</td></tr>
+  <tr><td>Step 4 ends in [X]</td><td>Re-seat the wires and run it again. A failed flash can't break the dryer; step 5 puts the factory program back.</td></tr>
   <tr><td>E2 (the manual calls it a PTC/heater error) or another error during a test</td><td>Unplug it. Note which side of the display shows it. Run step 5 to go back to factory, then send the report and photos.</td></tr>
 </table>
 
