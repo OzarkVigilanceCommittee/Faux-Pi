@@ -2,6 +2,8 @@ ON-SCREEN CALIBRATION - Faux Pi V8.8(b) (2026-12-03)
 ==============================================================
 BETA. Tested on the developer's dryer (V8.4(b), Extra Crispy, 2026-11-28):
 calibrating a chamber on screen and keeping the points through a power cut.
+Built into every step 4 flash since then; since V8.7(b) your saved points are
+kept when you flash again with the same starting values.
 Emulation tests are listed at the end of this file.
 
 Step-by-step version for students and first-timers: SCHOOL LAB EDITION folder.

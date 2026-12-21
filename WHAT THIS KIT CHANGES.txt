@@ -200,8 +200,10 @@ report what you find (step 6).
 SAFETY NET
 ----------
 Step 3 saves the factory firmware as backups\<board id>\MY_FACTORY_BACKUP.bin
-(never overwritten). Step 5 writes it back in about a minute. A dryer can't be
-bricked this way: the SWD connection always works.
+(never overwritten). Step 5 writes it back in about a minute. Flashing can't
+break the dryer: if a flash fails or stops partway, run the step again, and
+step 5 puts the factory program back. Wiring can: 5 V on the dryer's 3.3 V pin
+destroys the chip for good, so never connect the ST-Link's 5V pin.
 
 Faux Pi by OzarkVigilanceCommittee.
 Copyright (c) 2026 OzarkVigilanceCommittee.

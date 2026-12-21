@@ -190,8 +190,9 @@ COMMON PROBLEMS
 - ST-Link found but can't reach the chip: wire contact (press/wiggle pins),
   SWDIO/SWCLK swapped, 3.3V not on the square hole. Step 2 retries at 200 kHz.
 - "Space in the folder path": move the folder to C:\FauxPi-Beta.
-- Write or verify failed: re-seat wires and run the step again. A half-written
-  chip is not bricked; SWD always works, and step 5 restores.
+- Write or verify failed: re-seat wires and run the step again. A failed or
+  half-written flash can't break the dryer; step 5 restores. Wiring can: 5 V
+  on the 3.3 V pin destroys the chip for good (NO 5V).
 - E2 after flashing: note which side of the display shows it and the setting;
   re-flash step 4 with per-chamber calibration (Enter) and report it.
 

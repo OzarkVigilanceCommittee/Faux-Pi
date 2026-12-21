@@ -83,7 +83,9 @@ RULES
   - [X] or STOP: stop and send a screenshot to whoever gave you the kit.
   - Count your pins before closing the case. If a rubber foot's adhesive is
     damaged, replace it with 3M 300LSE double-sided tape.
-  - The dryer can't be bricked this way. Step 5 always brings it back.
+  - Flashing can't break the dryer: if a flash fails or stops partway, run
+    the step again, and step 5 puts the factory program back. Wiring can:
+    5 V on the 3.3 V pin destroys the chip for good (see the box at the top).
   - Spools and filament: use the filament maker's drying temperature, not the
     dryer's maximum. Hot settings can warp plastic spools and soften or fuse
     filament (KNOWN ISSUES.txt, SPOOLS AND FILAMENT).

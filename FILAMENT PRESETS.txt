@@ -52,7 +52,7 @@ PUBLISHED DRYING SETTINGS (temperature / time)
   PETG   Polymaker PolyLite PETG 65 C / 6 h; Bambu 60-70 C / 8 h;
          Prusament PETG 55 C / 6 h; Overture 65 C / 7 h
   PET    Bambu PET-CF 75-85 C / 8-12 h; Siraya Tech PET-CF/GF 100-120 C /
-         4-6 h only if it shows moisture (above this dryer's 90 C limit)
+         4-6 h only if it shows moisture (above the 90 C Original Recipe limit; Extra Crispy reaches 100 C)
   PC     Polymaker PolyLite PC and PolyMax PC-FR 75 C / 6 h; Bambu 75-85 C /
          8 h; Prusament PC Blend 85 C / 5 h; Overture 75 C / 7 h
   ASA    Polymaker ASA 70 C / 7 h; Bambu 75-85 C / 8 h; Prusament ASA
