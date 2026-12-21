@@ -80,7 +80,7 @@ Full details: [KNOWN ISSUES.txt](KNOWN%20ISSUES.txt) and
 
 ## Getting started
 
-1. Download the kit zip (FauxPi-V8.4.1b.zip) from the **Releases** page (it includes the USB driver tool).
+1. Download the kit zip (`FauxPi-V8.8b.zip`, or the latest release) from the **Releases** page (it includes the USB driver tool).
 2. Read **START HERE.txt**, then **GUIDE.html**.
 3. Double-click **`Faux Pi.bat`** on Windows and follow its menu, or press **G** for Guided
    (Linux and macOS: `bash fauxpi.sh`).

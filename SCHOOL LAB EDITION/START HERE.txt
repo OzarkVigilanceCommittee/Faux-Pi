@@ -77,16 +77,18 @@ SAFETY RULES
   - [X] or STOP: stop, take a screenshot, and send it to whoever gave you the
     kit (or show your teacher).
   - Count your pins and wires before closing the case.
-  - The dryer can't be broken this way: step 5 always puts it back.
+  - Flashing can't break the dryer: if a flash fails or stops partway, run
+    the step again, and step 5 puts the factory program back. Wiring can:
+    5 V on the 3.3 V pin destroys the chip for good (see the box at the top).
 
 WHAT YOU GET
-  Settings from 40 to 90 C, filament presets from the makers' own drying data
-  (FILAMENT PRESETS.txt), and a temperature correction for each chamber.
-  Step 4 asks which kind:
-    Enter (1)  per-chamber correction (test unit's values, or your own)
-    3          on-screen calibration (beta): fine-tune each chamber with the
-               dryer's buttons and a thermocouple. ON-SCREEN CALIBRATION.txt
-    2          older single correction for both chambers
+  Settings from 40 C up to Original Recipe (90 C, the limit for a school lab),
+  filament presets from the makers' own drying data (FILAMENT PRESETS.txt),
+  and a temperature correction for each chamber, with on-screen calibration
+  built into every step 4 flash. Step 4 asks which heat level you want
+  (press Enter for Original Recipe), flashes, then asks how you'll calibrate
+  this dryer: 1 with the dryer's own buttons (ON-SCREEN CALIBRATION.txt),
+  2 with thermocouple readings and step 7, or 3 later.
 
 SEVERAL DRYERS
   The kit tells dryers apart by a unique ID number built into each chip, and
