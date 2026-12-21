@@ -12,5 +12,7 @@ jobs:
       - name: No firmware images or personal backups committed
         run: |
           if git ls-files | grep -Ei '\.(bin|hex)$|^backups/'; then echo "Firmware or backups found"; exit 1; fi
+      - name: Docs follow the writing rules
+        run: python3 dev/ci/docs_lint.py
       - name: Python files compile
         run: python3 -m py_compile tools/*.py dev/*.py

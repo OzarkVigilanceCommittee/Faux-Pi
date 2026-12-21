@@ -18,6 +18,10 @@ The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
   steps are listed and gets a one-line testing summary near the top. The first macOS flash on
   a tester's dryer (2026-12-09) is in README, START HERE, KNOWN ISSUES and the cover note.
   EMULATION RESULTS says what changed since its last full run. Nothing changes on the dryer.
+- **Unreleased (repo):** Kit checks now runs `dev/ci/docs_lint.py`, which checks the writing
+  rules on every push (NO 5V first, claim wording, step order, box headers, on-screen colors,
+  US spelling, privacy). Cover note colors its [OK],
+  [X] and STOP. Nothing changes on the dryer.
 - **V8.8(b), 2026-12-03 (current, public beta):** safety gate for the 5V pin and the ST-Link's
   3.3V pin. Step 2 asks for a multimeter reading of the ST-Link's 3.3V pin and stops above 3.6 V
   (a tester's clone read 4.7 V). Steps 2–5 open with a red NO 5V screen and wait for "3.3". Red NO 5V

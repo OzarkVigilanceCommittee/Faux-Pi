@@ -23,6 +23,8 @@
   .stop5v p { color: #fff; max-width: none; font-size: 17px; margin: 6px 0; }
   .stop5v strong { color: #fff; text-decoration: underline; }
   .stop5v .big { font-size: 42px; font-weight: 900; line-height: 1; margin: 2px 0 8px; letter-spacing: 2px; }
+  .ok { color:#1b7f3b; font-weight:600; }
+  .bad { color:#b3261e; font-weight:600; }
 </style>
 </head>
 <body>
@@ -49,12 +51,12 @@
 <tr><td>K-type thermocouple meter, and want to help test calibration</td><td>Same kit: the multimeter method with step 7, or on-screen calibration (built into step 4)</td><td>Your readings help confirm calibration on more dryers</td></tr>
 </tbody>
 </table>
-<p>Start with START HERE.txt, then GUIDE.html. Only move on after a step says [OK].</p>
+<p>Start with START HERE.txt, then GUIDE.html. Only move on after a step says <span class="ok">[OK]</span>.</p>
 
 <h2>Time and what to send back</h2>
 <ul>
 <li><strong>Time:</strong> about 1 hour to set up and flash, then roughly 8 hours of test runs spread over a few days. You must be nearby for every run at 90 &deg;C and above (Crispy 95 &deg;C and Extra Crispy 100 &deg;C too).</li>
-<li><strong>Send back:</strong> TEST REPORT.txt (made by step 6), with the blanks filled in. Add screenshots of any [X] or STOP message, and any error code (E1, E2...) with which side, what temperature, and how long into the run.</li>
+<li><strong>Send back:</strong> TEST REPORT.txt (made by step 6), with the blanks filled in. Add screenshots of any <span class="bad">[X]</span> or <span class="bad">STOP</span> message, and any error code (E1, E2...) with which side, what temperature, and how long into the run.</li>
 <li><strong>Where:</strong> <a href="https://github.com/OzarkVigilanceCommittee/Faux-Pi/issues/new/choose">Faux Pi on GitHub</a>: New issue › Test report, then drag in TEST REPORT.txt (free GitHub account). No account? Send it back the way you received the kit.</li>
 <li><strong>By:</strong> no fixed deadline. Reports in the first few weeks help most.</li>
 <li><strong>Never send</strong> anything from the backups folder. It is your dryer's own firmware.</li>
