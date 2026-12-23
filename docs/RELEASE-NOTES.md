@@ -1,5 +1,7 @@
 # Faux Pi V8.14(b): public beta
 
+## [⬇ Download the kit: FauxPi-V8.14b.zip](https://github.com/OzarkVigilanceCommittee/Faux-Pi/releases/download/v8.14-beta/FauxPi-V8.14b.zip)
+
 > [!CAUTION]
 > **NEVER connect the ST-Link's 5V pin.** 5 V on the dryer's 3.3 V pin **destroys the dryer's chip**,
 > instantly and for good. On most ST-Links the 3.3V and 5V pins sit side by side, and some clones put
@@ -7,7 +9,7 @@
 > a multimeter before it touches the dryer: 3.0–3.6 V only.** Step 2 asks for the reading and stops above 3.6 V.
 
 **Same Pi, Hotter Oven.** A free firmware kit for the Creality Space Pi X4 Lite filament
-dryer (model DB-06). Download **FauxPi-V8.14b.zip** below, unzip it to a folder on your PC, then
+dryer (model DB-06). Download **FauxPi-V8.14b.zip** with the link above (not "Source code"), unzip it to a folder on your PC, then
 double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.pdf and GUIDE.html explain each step.
 
 ## New in V8.14(b): a fan edge case fixed, and steadier heat
@@ -36,6 +38,9 @@ double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.pdf
 
 To update: run steps 3 and 4 again. Calibration points saved on the dryer are kept if the starting values
 haven't changed.
+
+<details>
+<summary><b>What changed in older versions</b></summary>
 
 ## New in V8.8(b): 5V and 3.3V safety
 
@@ -113,6 +118,8 @@ haven't changed.
 - Better help when the dryer's chip doesn't answer (`Get IDCODE error`): check GND,
   measure about 3.3 V between VCC and GND, try a USB port on the computer and other wires.
 - Firmware, heat levels and steps are unchanged from V8.4(b).
+
+</details>
 
 ## What's in it
 

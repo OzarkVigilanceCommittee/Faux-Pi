@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="76" viewBox="0 0 420 76" role="img" aria-label="Download the Faux Pi kit">
+  <rect width="420" height="76" rx="14" fill="#A8151C"/>
+  <path d="M50 18v26m-12-11 12 12 12-12M34 56h32" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="90" y="48" fill="#FFFFFF" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="29" font-weight="700" textLength="296" lengthAdjust="spacingAndGlyphs">Download the kit</text>
+</svg>
