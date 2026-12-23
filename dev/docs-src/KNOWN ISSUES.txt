@@ -89,8 +89,10 @@ SERIAL PORT J26
     that left the screen black. The only change since is that the screen now
     shows UPdAtE, seen on the dryer in the last two updates. The changed one
     passed the same tests in the emulator.
-  - Nobody has confirmed that the board's low-voltage side is isolated from
-    mains. Use a USB isolator between the laptop and the adapter.
+  - It isn't proven that the board's low-voltage side is isolated from mains.
+    On the developer's dryer, unplugged, a multimeter found no connection
+    between J26 GND and either flat prong of the plug. That doesn't show that
+    the insulation holds at mains voltage. Use a USB isolator between the laptop and the adapter.
   - The adapter must be unplugged from the laptop during any ST-Link step. A
     connected one is the likely cause of a flash that failed part way
     (2026-12-19; running step 4 again fixed it).

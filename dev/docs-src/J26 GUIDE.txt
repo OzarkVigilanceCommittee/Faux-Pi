@@ -7,14 +7,18 @@ without it.
 
 ##############################################################
 ##  !!  THE DRYER HAS MAINS POWER WHILE YOU USE J26  !!     ##
-##  Nobody has confirmed that its board is isolated from   ##
-##  mains. PUT A USB ISOLATOR BETWEEN THE LAPTOP AND THE    ##
+##  Its board may not be isolated from mains (see below).   ##
+##  PUT A USB ISOLATOR BETWEEN THE LAPTOP AND THE           ##
 ##  ADAPTER. Wire J26 only with the dryer UNPLUGGED from    ##
 ##  the wall, and close the case before you plug it in.     ##
 ##############################################################
 
 BEFORE YOU WIRE
 ---------------
+  - On the developer's dryer, unplugged, a multimeter found no connection
+    between J26 GND and either flat prong of the plug. That's a good sign, but
+    it doesn't show that the insulation holds at mains voltage, or that your
+    dryer is the same. Use the isolator.
   - Never touch the board while the dryer is plugged in.
   - Connect signals and GND only. The adapter's VCC pin stays EMPTY. 5 V on
     the board destroys the dryer's chip.
