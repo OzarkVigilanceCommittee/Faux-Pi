@@ -33,6 +33,11 @@ WHICH FILE FOR WHAT
                                   icon-512.png. Use the knob below 32 px.
   social/github-avatar.png        500 x 500, logo on cream, for a GitHub
                                   profile or organization picture.
+  social/cards-v8.14/             3200 x 1800 picture cards for posts about the
+                                  V8.14(b) release. Cards 1 to 4 go together in
+                                  that order; the rest stand alone. The wireless
+                                  add-on on wireless-in-progress.png is not
+                                  released yet.
 
 COLORS
   Ink (dark brown)    #2B1F17     Background cream  #F6EFE3
