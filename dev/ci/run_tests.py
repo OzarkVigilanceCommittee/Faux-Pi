@@ -134,14 +134,17 @@ def mismatch_test():
         print("  " + "\n  ".join(problems))
 
 
-# Takes the dryer's chip out of pyOCD's saved list, like a failed download does.
+# Takes the dryer's chip and the rest of its pack out of pyOCD's saved list, like a
+# failed download does.
 DROP_CHIP = """
 import json, cmsis_pack_manager
 path = cmsis_pack_manager.Cache(True, False).index_path
-index = json.load(open(path))
-left = {k: v for k, v in index.items() if not k.upper().startswith("GD32F303C")}
-assert len(left) < len(index), "the chip wasn't in the list"
-json.dump(left, open(path, "w"))
+index = json.load(open(path, encoding="utf-8"))
+pack = lambda device: (device["from_pack"]["vendor"], device["from_pack"]["pack"])
+chip = next(v for k, v in index.items() if k.upper().startswith("GD32F303CB"))
+left = {k: v for k, v in index.items() if pack(v) != pack(chip)}
+with open(path, "w", encoding="utf-8") as f:
+    json.dump(left, f)
 """
 
 
