@@ -7,7 +7,7 @@ echo  Looking for the ST-Link...
 type "%TEMP%\probes.txt"
 findstr /i /c:"No available debug probes" "%TEMP%\probes.txt" >nul
 if errorlevel 1 (
-  echo  [OK] ST-Link found.
+  echo %OKC% [OK] ST-Link found.%ENDC%
   echo.
   exit /b 0
 )

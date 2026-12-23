@@ -161,6 +161,29 @@ def t_set_exits():
     check(d.u8(0x20000534) == 6, "exit press must not open the menu")
     return "set press saves -2 and exits immediately"
 
+def t_chamber_key_leaves_without_saving():
+    """The chamber button leaves CAL and drops the unsaved change; a CLEAr already done stays."""
+    b = boot(); d = b.d; w0 = len(d.flash_writes)
+    enter_cal(b, 'L'); T0 = fwT(d, 0)
+    for _ in range(3): b.press('up', hold=100, gap=300)
+    b.press('chamber', hold=100, gap=300)
+    check(cs(d)['state'] == ob.ST_IDLE and cs(d)['k'] == 0, f"still in cal: {cs(d)}")
+    check(d.u8(0x200004CC) == 0, "the press must not also switch chamber")
+    b.run(8000)
+    check(len(d.flash_writes) == w0 and ram_rec(d)['n'] == (0, 0), "something was saved")
+    check(abs(fwT(d, 0) - T0) < 0.3, f"the reading kept the change: {T0} -> {fwT(d, 0)}")
+    enter_cal(b, 'L'); hold(b, ('chamber',), 1500); b.run(300)          # held long: the factory start, as in V8.12.dev
+    check(cs(d)['state'] == ob.ST_CAL and d.u8(0x20000550) != 0 and d.u8(0x20000551) == 0, f"long press in CAL: {cs(d)}")
+    b.press('chamber', hold=100, gap=300); check(cs(d)['state'] == ob.ST_IDLE and d.u8(0x20000550) != 0, "short press must leave CAL and keep the chamber running")
+    hold(b, ('chamber',), 1500); b.run(300); check(d.u8(0x20000550) == 0, "long press outside CAL stops it")
+    enter_cal(b, 'L'); b.press('up', hold=100, gap=300); b.press('set', hold=100, gap=1500)
+    check(ram_rec(d)['n'] == (1, 0), "SET no longer saves")
+    enter_cal(b, 'L'); hold(b, ('up', 'down'), 3500); b.run(300); b.press('chamber', hold=100, gap=1500)
+    check(cs(d)['state'] == ob.ST_IDLE and ram_rec(d)['n'] == (0, 0), "CLEAr then chamber button")
+    check(flash_rec(d.flash_image())['n'] == (0, 0), "cleared points came back in flash")
+    no_flash_errors(d)
+    return "chamber button leaves CAL without saving, doesn't switch chamber; a long press still starts it as before; SET still saves; a finished CLEAr stays"
+
 def t_reboot_persist():
     b = boot(); d = b.d
     enter_cal(b, 'L'); [b.press('up', hold=100, gap=300) for _ in range(2)]; b.press('set', hold=100, gap=300)
@@ -367,7 +390,7 @@ def t_press_reliability():
         check(cs(d)['state'] == ob.ST_IDLE, f"cycle {i} exit")
     return "24/24 adjustment taps and 8/8 enter-leave cycles registered (45-130 ms taps)"
 
-TESTS = [t_formula_bitexact, t_regression_identity, t_entry_and_display, t_entry_negative, t_adjust_timeout_save, t_set_exits,
+TESTS = [t_formula_bitexact, t_regression_identity, t_entry_and_display, t_entry_negative, t_adjust_timeout_save, t_set_exits, t_chamber_key_leaves_without_saving,
          t_reboot_persist, t_right_only, t_multipoint, t_replace_and_capacity, t_clear, t_limits,
          t_hold_keeps_alive_and_entry_lock, t_settings_coexist, t_bad_record, t_press_reliability, t_closed_loop, t_fuzz]
 

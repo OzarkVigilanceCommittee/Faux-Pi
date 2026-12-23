@@ -104,7 +104,7 @@ Test runs after flashing - one line each:
   L | 40 C | 30 min |        |        |
   R | 40 C | 30 min |        |        |
 
-Presets: each of the 9 shows the temperature in FILAMENT PRESETS.txt? (y/n):
+Presets: each of the 9 shows the temperature in FILAMENT PRESETS.pdf? (y/n):
 
 Clicking near the heater? (y/n)          :
 Anything odd (smell, noise, case warping):

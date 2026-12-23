@@ -43,7 +43,7 @@ if exist "%STATUSFILE%" set /p ST=<"%STATUSFILE%"
 if not "%RC%"=="0" goto :stop
 echo.
 echo  =====================================================================
-echo   [OK] BACKUP DONE AND CHECKED.
+echo %OKC%  [OK] BACKUP DONE AND CHECKED.%ENDC%
 echo   Board %BOARD% %BOARDLABEL%
 echo   Its copy is in backups\%BOARD%\MY_FACTORY_BACKUP.bin
 echo   Next: choose 4 (Flash the mod) in the menu
@@ -55,7 +55,7 @@ exit /b 0
 :readfail
 echo.
 echo  =====================================================================
-echo   [X] Couldn't read the firmware. Nothing was changed on the dryer.
+echo %BADC%  [X] Couldn't read the firmware. Nothing was changed on the dryer.%ENDC%
 echo   Re-seat the wires, run step 2 (Test connection), then try again.
 echo  =====================================================================
 :stop

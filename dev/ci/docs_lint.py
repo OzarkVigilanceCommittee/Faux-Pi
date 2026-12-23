@@ -17,16 +17,18 @@ The rules:
      (README before "Getting started", guides before the Step 1 heading).
   8. Privacy: no real user names in paths; tester handles only in
      CONTRIBUTORS.md and release-note credits.
+  9. PDFs: each text in dev/docs-src has its PDF in the kit, built from the text as
+     it is now (dev/make_doc_pdfs.py).
 Judgment calls (tone, clarity, accuracy) need a human review.
 """
-import os, re, subprocess, sys
+import hashlib, os, re, subprocess, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 os.chdir(ROOT)
 
 # History files record what was true at the time; claim and spelling rules
 # that police current wording skip them.
-HISTORY = {'CHANGELOG.md', 'VERSION.txt', 'RELEASE-NOTES.md'}
+HISTORY = {'docs/CHANGELOG.md', 'docs/VERSION.txt', 'docs/RELEASE-NOTES.md'}
 LEGAL = {'LICENSE.txt', 'LICENSE-DOCS.txt', 'THIRD-PARTY NOTICES.txt'}
 GUIDES = ['GUIDE.html', 'SCHOOL LAB EDITION/GUIDE.html']
 
@@ -66,7 +68,7 @@ for f in files:
         bad(f, 0, 'local or personal file committed (virtual environment, cache, backup or firmware image)')
 
 # 2. NO 5V warning comes first.
-for f in GUIDES + ['TESTER COVER NOTE.html']:
+for f in GUIDES + ['docs/TESTER COVER NOTE.html']:
     t = strip_images(read(f))
     body = t[t.find('<body'):]
     first_box = re.search(r'<div class="(stop5v|callout)', body)
@@ -76,7 +78,7 @@ t = read('README.md')
 caution = t.find('[!CAUTION]')
 if caution < 0 or caution > t.find('\n## ') or '5V' not in t[caution:caution + 300]:
     bad('README.md', 0, 'README must open with the [!CAUTION] NO 5V box, before the first section')
-for f in ['START HERE.txt', 'SCHOOL LAB EDITION/START HERE.txt']:
+for f in ['dev/docs-src/START HERE.txt', 'dev/docs-src/SCHOOL LAB EDITION/START HERE.txt']:
     if not re.search(r"NEVER CONNECT THE ST-LINK'S 5V PIN|NO 5V", '\n'.join(read(f).split('\n')[:40])):
         bad(f, 0, 'the NO 5V warning must be in the first 40 lines')
 
@@ -157,7 +159,7 @@ for f in GUIDES:
         bad(f, 0, 'names a step before the Step 1 heading', m.group(0))
 
 # 8. Privacy: no real user names in paths; tester handles only where credits are allowed.
-CREDIT_OK = {'CONTRIBUTORS.md', 'RELEASE-NOTES.md'}
+CREDIT_OK = {'docs/CONTRIBUTORS.md', 'docs/RELEASE-NOTES.md'}
 HANDLES = ['SK360', 'confuzled-dev']
 EXAMPLE_NAMES = {'JOHNSM~1'}  # made-up names the docs use on purpose
 for f in [x for x in files if x.endswith(('.txt', '.md', '.html', '.bat', '.sh', '.py', '.yml'))
@@ -173,6 +175,17 @@ for f in [x for x in files if x.endswith(('.txt', '.md', '.html', '.bat', '.sh',
         for h in HANDLES:
             if re.search(r'\b' + re.escape(h) + r'\b', t, re.I):
                 bad(f, 0, f'tester handle "{h}" only in CONTRIBUTORS.md and release-note credits')
+
+# 9. PDFs match their text. make_doc_pdfs.py ends each PDF with its text's checksum.
+SRC = 'dev/docs-src/'
+for f in [x for x in files if x.startswith(SRC) and x.endswith('.txt')]:
+    pdf = f[len(SRC):-4] + '.pdf'
+    if pdf not in files:
+        bad(f, 0, f'no PDF for this text: {pdf} (run dev/make_doc_pdfs.py)')
+        continue
+    want = hashlib.sha256(open(f, 'rb').read().replace(b'\r\n', b'\n')).hexdigest().encode()
+    if want not in open(pdf, 'rb').read()[-200:]:
+        bad(pdf, 0, 'the PDF is older than its text (run dev/make_doc_pdfs.py)')
 
 if problems:
     print('Docs check: %d problem(s). The rules are listed at the top of dev/ci/docs_lint.py.' % len(problems))

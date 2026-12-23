@@ -1,0 +1,111 @@
+FAUX PI - ANNEALING MODE
+========================
+Part of every step 4 flash. Emulation-tested (dev\test_anneal.py) and run once on
+the developer's dryer: 45 C for 30 minutes on an earlier development build
+(2026-12-20), with no fault. No run yet at the material temperatures below, and no
+printed part has been annealed and measured. Try a part you can afford to lose.
+
+WHAT IT DOES
+  Runs a heat-treatment program on one chamber: ramp up slowly, hold (soak),
+  then cool down slowly, for printed parts (not spools). It moves the
+  chamber's target temperature through the dryer's own control, the same way
+  UP and DOWN do during a run, so the factory heater limits and E codes still
+  apply. Nothing extra is written to the dryer's memory.
+
+THE FAUX PI MENU (UP + DOWN)
+  1. Normal screen, select the chamber with the chamber button.
+  2. Hold UP and DOWN together for about 2 seconds until "CAL" blinks in the
+     filament-name area. Let go.
+  3. UP or DOWN scrolls the menu: CAL, AnnEAL. (AnnEAL only shows while the
+     selected chamber is idle.)
+  4. Press SET twice to open the blinking item.
+  The chamber button, or 5 s with no key, closes the menu. CAL works exactly
+  as before (see ON-SCREEN CALIBRATION.pdf).
+
+ANNEALING SETUP
+  The name area shows the preset, the setting digits its soak temperature, and
+  the time digits its soak time.
+  - UP / DOWN: next or previous preset.            SET: go to the temperature.
+  - UP / DOWN: soak temperature, 1 C steps, 40 C up to your heat level.
+                                                   SET: go to the soak time.
+  - UP / DOWN: soak time, 30-minute steps, 0.5 to 24 h.  SET: start.
+  - Chamber button, or 15 s with no key: leave setup, nothing starts.
+
+WHILE IT RUNS (that chamber selected)
+  Name area   HEAt (ramp), HoLd (soak), CooL (cooldown), donE (finished)
+  Setting     the current target (it moves 1 C at a time in HEAt and CooL)
+  Reading     the chamber temperature, as usual
+  Time        HEAt / CooL: time left in that stage; HoLd: soak time left
+  - HEAt starts at 40 C, not at the chamber's own temperature.
+  - The soak clock only runs once the chamber is within 2 C of the target.
+  - The dryer holds its own reading 2 C under the target and shows reading + 2,
+    in every run, not only here (43 on the sensor for a 45 C soak; a probe at
+    the spool read 45.6-47.3 C).
+  - The heater stays on a little in CooL, on purpose: the target comes down
+    slowly and the heater keeps the chamber from cooling faster than that.
+  - At 40 C the run ends and the heater goes off; the fan runs on for 2 minutes
+    to even out the heat left in the heater, then stops. Parts stay
+    in the closed dryer.
+  - SET shows the preset, soak temperature and soak time for 3 s. The factory
+    menu stays closed on that chamber so the program can't be changed under
+    it. Select the other chamber to use its menu as normal.
+  - Stop: long-press the chamber button, as with any run.
+  - donE stays until you press any key.
+  - Annealing screens show Celsius, like calibration.
+
+PRESETS (soak temperature, soak time, ramp, cooldown)
+  PLA     PLA, PLA+          55 C   6 h   1 C/min  0.5 C/min
+  Ht-PLA  annealing PLA      90 C   1 h   2 C/min  1 C/min
+  AbS     ABS                85 C   4 h   1 C/min  0.5 C/min
+  ASA     ASA                90 C   4 h   1 C/min  0.5 C/min
+  PC      PC                 90 C   2 h   2 C/min  0.3 C/min
+  nyLon   PA6, PA12          90 C   8 h   1 C/min  0.5 C/min
+  PA-CF   PA-CF, PA-GF      100 C   8 h   1 C/min  0.5 C/min
+  PAHt    PAHT-CF, PPA-CF   100 C  10 h   1 C/min  0.5 C/min
+  PEt-CF  PET-CF, PET-GF     80 C for 1 h, then 100 C  14 h  1 C/min  0.5 C/min
+  Above your heat level (Original Recipe 90 C, Crispy 95 C) a preset soaks at
+  the heat level instead. Sources and reasoning: the Annealing Mode design
+  document (manufacturer data from Polymaker, Bambu Lab, Prusa, Siraya Tech,
+  UltiMaker). Regular PLA stays below its ~60 C softening point; use Ht-PLA
+  only for PLA sold for annealing.
+  No PETG preset: PETG barely crystallizes, so annealing gains little below its
+  ~80 C softening point (Bambu: not recommended; Prusa: no gain below 110 C).
+
+GOOD PRACTICE (every manufacturer agrees)
+  - Keep supports on; pack thin or overhanging parts in fine sand or salt.
+  - Don't open the door or force-cool; let the closed dryer cool.
+  - Measure a test part before and after: parts shrink, most in Z.
+  - Anneal printed parts, not spools (spools deform at 70-90 C).
+
+LIMITS
+  - Kept in RAM only. After a power cut the chamber stays off and the program
+    is gone.
+  - Starting annealing turns Always On off on that chamber.
+  - Not in the plain per-chamber fallback (FAUXPI_PLAIN_PERCHAMBER=1).
+
+TESTED SO FAR (emulation, dev\test_anneal.py, 16 tests)
+  Menu: opens on CAL, scrolls to AnnEAL and back, chamber key and 5 s close
+  it, holding the combo doesn't scroll, CAL still enters calibration. Setup:
+  preset names, 100 C on the setting digits, wrap-around, temperature capped at
+  the heat level (90 C dryer), time field, 15 s timeout, chamber key cancels.
+  Runs: a full PLA ramp-soak-cool run ends the run at 40 C and shows donE; the
+  soak clock waits for a cold chamber; PET-CF holds at 80 C before 100 C;
+  chamber long-press stops it; SET shows the program without opening the
+  menu; the other chamber's menu, start and stop work meanwhile; AnnEAL isn't
+  offered on a running chamber; a whole run writes nothing to flash; the fan runs
+  on 2 minutes after donE, and stays on if the chamber is started again meanwhile.
+
+FIRST CHECKS ON A REAL DRYER
+  1. Menu: UP + DOWN 2 s, CAL blinks; UP shows AnnEAL; chamber button closes.
+  2. CAL item, SET twice: calibration opens as before.
+  3. AnnEAL with an empty chamber and a thermocouple: PLA, soak 45 C, 0.5 h.
+     HEAt should count up 1 C a minute, HoLd count down, CooL count down to 40 C,
+     then donE, chamber off.
+  4. During the run: SET shows PLA / 45 / 00:30:00 for 3 s; the other chamber
+     can be selected and started; a long press stops the annealing chamber.
+  5. At donE the fan runs on about 2 minutes, then stops.
+
+Faux Pi by OzarkVigilanceCommittee.
+Copyright (c) 2026 OzarkVigilanceCommittee.
+Code: MIT license (LICENSE.txt). Documents and photos: CC BY 4.0
+(LICENSE-DOCS.txt). Credit and use of the name: NOTICE.txt.

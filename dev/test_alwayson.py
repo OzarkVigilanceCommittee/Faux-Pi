@@ -7,7 +7,7 @@ python test_alwayson.py [test names]       Needs DFK_FACTORY (see README.txt).
 import os, sys, struct
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
-import mkimg, setmax, percal, aotimer
+import mkimg, setmax, percal, aotimer, check_backup
 import oscal_build as ob, ao_build as ab
 from harness import Board
 from tools_t import INV
@@ -19,12 +19,18 @@ SETT = (0x2000074B, 0x20000750)
 KIND = 'oscal'      # set by the runner: 'oscal' (option 2) or 'percal' (option 1 + aotimer)
 UNIT = 0x20000748
 
+def start_settings(img):
+    """Saved settings the checks count from, whatever the backup in DFK_FACTORY holds: both chambers 75 C, 4 h."""
+    rec = bytes([0] + [0, 50, 75, 1, 8] * 2 + [0])
+    img[0x1F800:0x1F810] = rec + struct.pack('<I', check_backup.settings_crc(rec))
+
 def image(maxc=90):
     if KIND == 'oscal':
         img = bytearray(mkimg.oscal(mkimg.base_from_percal(percal.read_values())))
     else:
         img = bytearray(mkimg.kit_percal()); aotimer.apply(img)
     if maxc != 90: setmax.apply(img, maxc)
+    start_settings(img)
     return bytes(img)
 
 def time_digits(lcd):

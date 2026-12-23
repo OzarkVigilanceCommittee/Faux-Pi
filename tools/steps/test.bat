@@ -28,7 +28,7 @@ if not "%RC%"=="0" goto :nochip
 "%VPY%" -I "%ROOT%tools\board.py" show "%TEMP%\board_id.bin" "%BACKUPS%"
 echo.
 echo  =====================================================================
-echo   [OK] CONNECTED. Your computer can talk to the dryer's chip.
+echo %OKC%  [OK] CONNECTED. Your computer can talk to the dryer's chip.%ENDC%
 echo   Next: choose 3 (Back up + check) in the menu
 echo  =====================================================================
 echo.
@@ -38,7 +38,7 @@ exit /b 0
 :nochip
 echo.
 echo  =====================================================================
-echo   [X] The ST-Link works, but it can't reach the dryer's chip.
+echo %BADC%  [X] The ST-Link works, but it can't reach the dryer's chip.%ENDC%
 echo   Usually a wire problem. Check:
 echo     - Each pin is actually touching metal inside its hole (wiggle/press)
 echo     - SWDIO and SWCLK aren't swapped

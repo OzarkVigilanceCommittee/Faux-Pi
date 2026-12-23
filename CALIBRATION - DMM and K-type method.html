@@ -39,9 +39,9 @@
 <body>
 
 <h1>Per-chamber calibration with a multimeter and a K-type thermocouple</h1>
-<p class="sub">Faux Pi V8.8(b), Creality Space Pi X4 Lite. You don't need AI or programming. You need a cheap multimeter with a K-type input, about 2–4 hours (mostly waiting) and a calculator or spreadsheet.</p>
+<p class="sub">Faux Pi V8.14(b), Creality Space Pi X4 Lite. You don't need AI or programming. You need a cheap multimeter with a K-type input, about 2–4 hours (mostly waiting) and a calculator or spreadsheet.</p>
 
-<div class="box"><b>Easier in this beta:</b> the <b>on-screen calibration</b> built into every step 4 flash calibrates each chamber with the dryer's own buttons, no math: see <code>ON-SCREEN CALIBRATION.txt</code>. This page is the method with readings and step 7. A step-by-step edition for students is in the folder <code>SCHOOL LAB EDITION</code>.</div>
+<div class="box"><b>Easier in this beta:</b> the <b>on-screen calibration</b> built into every step 4 flash calibrates each chamber with the dryer's own buttons, no math: see <code>ON-SCREEN CALIBRATION.pdf</code>. This page is the method with readings and step 7. A step-by-step edition for students is in the folder <code>SCHOOL LAB EDITION</code>.</div>
 
 <div class="box toc noprint">
 <b>Contents</b>:
@@ -240,7 +240,7 @@ pyocd cmd -t gd32f303cb -c "savemem 0x08000000 131072 factory.bin" -c reset
 # flash the edited copy
 pyocd flash -t gd32f303cb --base-address 0x08000000 modded.bin</pre>
 
-<h3>A. Limits, heater-fault fix and filament presets (23 bytes, always)</h3>
+<h3>A. Limits, heater-fault fix, Celsius only and filament presets (24 bytes, always)</h3>
 <table>
   <tr><th>Offset</th><th>Factory</th><th>New</th><th class="l">Meaning</th></tr>
   <tr><td>1090</td><td>2D</td><td>28</td><td class="l">setting minimum, left chamber: 45 → 40 °C</td></tr>
@@ -250,6 +250,7 @@ pyocd flash -t gd32f303cb --base-address 0x08000000 modded.bin</pre>
   <tr><td>1460</td><td>2D</td><td>28</td><td class="l">heating lower bound, left</td></tr>
   <tr><td>14C8</td><td>2D</td><td>28</td><td class="l">heating lower bound, right</td></tr>
   <tr><td>2E5E</td><td>E1</td><td>AF</td><td class="l">heater-fault (E2) threshold 45.0 → 35.0 °C</td></tr>
+  <tr><td>4AEA</td><td>06</td><td>05</td><td class="l">SET pages 6 → 5: the C/F page is gone (Celsius only). Set the dryer to °C before you flash.</td></tr>
   <tr><td>531C, 53F0, 5402</td><td>4B</td><td>5A</td><td class="l">menu maximum, °C: 75 → 90</td></tr>
   <tr><td>531E, 5332, 53BC</td><td>A7</td><td>B9</td><td class="l">menu maximum, °F: 167 → 185 (185 °F = 85 °C)</td></tr>
   <tr><td>536A, 5450, 5464</td><td>2D</td><td>28</td><td class="l">menu minimum, °C: 45 → 40</td></tr>
@@ -259,7 +260,11 @@ pyocd flash -t gd32f303cb --base-address 0x08000000 modded.bin</pre>
   <tr><td>6A05</td><td>4B</td><td>55</td><td class="l">preset PA-CF: 75 → 85 °C</td></tr>
   <tr><td>6A0C</td><td>3C</td><td>41</td><td class="l">preset TPU: 60 → 65 °C</td></tr>
 </table>
-<p>That's the complete list: 23 bytes. Bytes 0FA7, 14EC–14ED and 1512–1513 stay at factory (see WHAT THIS KIT CHANGES.txt, KEPT AT FACTORY).</p>
+<<<<<<< HEAD
+<p>That's the complete list: 23 bytes. Bytes 0FA7, 14EC–14ED and 1512–1513 stay at factory (see docs\WHAT THIS KIT CHANGES.pdf, KEPT AT FACTORY).</p>
+=======
+<p>That's the complete list: 24 bytes. Bytes 0FA7, 14EC–14ED and 1512–1513 stay at factory (see WHAT THIS KIT CHANGES.pdf, KEPT AT FACTORY).</p>
+>>>>>>> refs/heads/dev
 
 <h3>B. Calibration: per-chamber (leave 0A94 at its factory 50.0)</h3>
 <table>
@@ -278,7 +283,7 @@ Python 3:            python3 -c "import struct; print(struct.pack('&lt;f', 59.36
 <p><b>How the routine works:</b> the factory code converts both sensors with T = raw × 200 / 2²⁰ − 50. The call at 0924 jumps to the new routine. The routine checks whether the sensor being converted is the left one (its pointer is at RAM 0x2000013C), then uses that chamber's numbers: T = scale × (raw × 200 / 2²⁰) − offset. Humidity and everything else are untouched. The full commented listing is in <code>tools/percal.py</code>.</p>
 <p>After flashing, read the chip back and compare it with your edited file; the kit's step 4 does this automatically. If anything misbehaves, flash your untouched dump back.</p>
 
-<p class="sub" style="margin-top:30px">Faux Pi V8.8(b) (2026-12-03), by OzarkVigilanceCommittee. © 2026 OzarkVigilanceCommittee, CC BY 4.0 (LICENSE-DOCS.txt); the kit's code is MIT. Method developed on one test unit. Your results help: include your points in TEST REPORT.txt (step 6). Inspired by the original 90 °C mod by Alexey Verhogladov, https://github.com/verhogladov/creality-dryer-flasher</p>
+<p class="sub" style="margin-top:30px">Faux Pi V8.14(b) (2026-12-23), by OzarkVigilanceCommittee. © 2026 OzarkVigilanceCommittee, CC BY 4.0 (LICENSE-DOCS.txt); the kit's code is MIT. Method developed on one test unit. Your results help: include your points in TEST REPORT.txt (step 6). Inspired by the original 90 °C mod by Alexey Verhogladov, https://github.com/verhogladov/creality-dryer-flasher</p>
 
 <script>
 var SETS=[40,55,70,85,100];

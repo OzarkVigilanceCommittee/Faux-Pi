@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Always On drying timer for the per-chamber build (emulation-tested, then run on a real dryer).
+"""Always On drying timer for the per-chamber build (DEV, emulation-tested).
 
 The drying time runs 0, 0.5 ... 48 h; UP past 48 h or DOWN past 0 h selects Always On
 (the time digits blink --:On:--), UP from it goes to 0 h, DOWN to 48 h. Only while that
@@ -92,4 +92,4 @@ if __name__ == "__main__":
         print(f"  [X] Can't add the Always On timer: {e}")
         sys.exit(1)
     open(path, "wb").write(bytes(data))
-    print("  Added the Always On drying timer (see ALWAYS ON TIMER.txt).")
+    print("  Added the Always On drying timer (see ALWAYS ON TIMER.pdf).")

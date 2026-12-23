@@ -24,6 +24,7 @@ Part of the Faux Pi, MIT license (see LICENSE.txt).
 import argparse
 import hashlib
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -64,6 +65,19 @@ RUNNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pyocd_run.py"
 SPEED_CACHE = os.path.join(tempfile.gettempdir(), "fauxpi_swd_khz.txt")
 
 
+# pyOCD lines that are normal on this chip but look alarming, or show the Windows user
+# folder: kept out of the window, still written to session_log.txt (kitlog.log_only).
+#   "0001565 W Invalid coresight component, cidr=0x0 [rom_table]"  every connection; harmless
+#   "Saved 131072 bytes to C:/Users/<name>/.../fauxpi_backup.bin"   the kit says what it saved
+QUIET_LINES = re.compile(rb"^(\d+ W Invalid coresight component, cidr=0x0 \[rom_table\]"
+                         rb"|Saved \d+ bytes to .*)\r?$")
+
+
+def _show(data):
+    sys.stdout.buffer.write(data)
+    sys.stdout.buffer.flush()
+
+
 def pyocd(*args):
     """Run pyOCD from this Python install, showing its output; return (exit code, output)."""
     # pyocd_run.py = `python -m pyocd` minus a harmless SVD-loader traceback.
@@ -71,13 +85,36 @@ def pyocd(*args):
     proc = subprocess.Popen([sys.executable, "-I", RUNNER, *args], stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT)
     out = bytearray()
+    held = b""          # start of a line that may turn out to be a QUIET_LINES line
     while True:
         chunk = proc.stdout.read1(4096)
         if not chunk:
             break
         out += chunk
-        sys.stdout.buffer.write(chunk)      # passed through as-is (progress bars too)
-        sys.stdout.buffer.flush()
+        data = held + chunk
+        held = b""
+        *lines, rest = data.split(b"\n")
+        show = bytearray()
+        for ln in lines:
+            if QUIET_LINES.match(ln):
+                if show:
+                    _show(bytes(show))
+                    show = bytearray()
+                kitlog.log_only(ln.decode("utf-8", "replace").rstrip("\r"))
+            else:
+                show += ln + b"\n"
+        # pyOCD's log lines start with a time in digits, "Saved" lines with S: wait for the
+        # end of those. Anything else (progress bars redrawn with \r) is shown at once.
+        if rest[:1].isdigit() or rest[:1] == b"S":
+            held = rest
+        else:
+            show += rest
+        if show:
+            _show(bytes(show))
+    if held and not QUIET_LINES.match(held):
+        _show(held)
+    elif held:
+        kitlog.log_only(held.decode("utf-8", "replace").rstrip("\r"))
     return proc.wait(), out.decode("utf-8", "replace")
 
 
@@ -234,7 +271,13 @@ def keep_onscreen_points(buf):
     values, so with new starting values (for example your own from step 7) the old
     points would stack on the new values: then they're cleared."""
     import oscal  # noqa: E402
-    if not oscal.is_patched(buf):
+    import uartstat  # noqa: E402   (changes one call in the on-screen code: compare without it)
+    import j26cmd  # noqa: E402     (changes the same call again: take it out first)
+    import safetystops  # noqa: E402   (step 4 puts it on last: take it out before the others)
+
+    def plain(b):
+        return uartstat.without(j26cmd.without(safetystops.without(b)))
+    if not oscal.is_patched(plain(buf)):
         return buf
     dump = temp_file("current")
     try:
@@ -247,7 +290,7 @@ def keep_onscreen_points(buf):
     finally:
         fresh(dump)
     page = current[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE]
-    pts = oscal.read_points(page) if oscal.is_patched(current) else None
+    pts = oscal.read_points(page) if oscal.is_patched(plain(current)) else None
     new_base = oscal.base_values(buf)
     if pts:
         n = f"{len(pts[0])} left / {len(pts[1])} right"

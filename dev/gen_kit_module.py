@@ -1,6 +1,6 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
 """Generate tools/oscal.py for the kit: pre-assembled patch, no assembler needed at run time."""
-import oscal_build as ob, textwrap, struct, sys
+import oscal_build as ob, anneal_build as an, textwrap, struct, sys
 from oscal_legacy import LEGACY
 
 def legacy_src():
@@ -14,6 +14,8 @@ hooks = {}
 for addr, (orig, kind, lab) in ob.HOOKS.items():
     hooks[addr - 0x08000000] = (orig, ob.enc_branch(addr, labels[lab], kind == 'bl').hex())
 hexlines = textwrap.wrap(code.hex(), 96)
+ann_blob, _, _ = an.assemble()
+annlines = textwrap.wrap(ann_blob.hex(), 96)
 src = '# Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)\n' + f'''"""On-screen calibration patch for the Space Pi X4 Lite (beta, emulation-tested).
 
 One flash gives 90 C plus calibration done on the dryer itself:
@@ -27,6 +29,11 @@ blended linearly, beyond the outermost points the nearest point's correction app
 Up to {ob.MAXPTS} points per chamber, kept {ob.LIMITS["radius"]} C apart; corrections limited to
 {ob.LIMITS["dmin"]:+.0f}..{ob.LIMITS["dmax"]:+.0f} C. Points live in flash page 0x0801F000 (CRC-checked); the
 per-chamber base line (same values as percal.py) sits in the constants at 0x08007800.
+
+Faux Pi menu (dev): the UP + DOWN hold opens a menu, CAL first; UP/DOWN scroll to AnnEAL
+(Annealing Mode: material presets, ramp, soak, cooldown on the selected chamber), SET twice
+opens the blinking item. Annealing code and presets sit at 0x{an.ANN:08X}..0x{an.ANN_END:08X}
+(ANN below). RAM only: nothing extra is written to flash.
 
 Always On drying timer (dev): the time setting runs 0, 0.5 ... 48 h; UP past 48 h or DOWN past 0 h
 selects Always On (time digits blink --:On:--), UP from it goes to 0 h, DOWN to 48 h. Only while the
@@ -48,6 +55,9 @@ REC_MAGIC = 0x{ob.REC_MAGIC:08X}
 MAXPTS = {ob.MAXPTS}
 CODE = bytes.fromhex(
 ''' + "".join(f'    "{h}"\n' for h in hexlines) + f'''    )
+ANN_OFF = 0x{an.ANN - 0x08000000:05X}           # Faux Pi menu + Annealing Mode code and presets
+ANN = bytes.fromhex(
+''' + "".join(f'    "{h}"\n' for h in annlines) + f'''    )
 HOOKS = {{''' + "".join(f"\n    0x{o:05X}: (bytes.fromhex('{a}'), bytes.fromhex('{b}')),".rstrip(',') + ("," ) for o, (a, b) in sorted(hooks.items())) + f'''
 }}
 DATA_TEMPLATE = bytes.fromhex("{ob.data_block(ob.IDENTITY).hex()}")
@@ -66,7 +76,10 @@ def data_block(vals):
 
 def _match(buf):
     """The (code, hooks) version this image carries, or None."""
-    for code, hooks in [(CODE, HOOKS)] + LEGACY:
+    if bytes(buf[ANN_OFF:ANN_OFF + len(ANN)]) == ANN and bytes(buf[CODE_OFF:CODE_OFF + len(CODE)]) == CODE and \\
+            all(bytes(buf[o:o + 4]) == new for o, (old, new) in HOOKS.items()):
+        return CODE, HOOKS
+    for code, hooks in LEGACY:
         if bytes(buf[CODE_OFF:CODE_OFF + len(code)]) == code and \\
                 all(bytes(buf[o:o + 4]) == new for o, (old, new) in hooks.items()):
             return code, hooks
@@ -113,7 +126,10 @@ def apply(buf, vals, keep_record=None):
     span = DATA_OFF + DATA_LEN - CODE_OFF
     if any(b != 0xFF for b in buf[CODE_OFF:CODE_OFF + span]):
         raise ValueError("patch area not blank (per-chamber patch still applied?)")
+    if any(b != 0xFF for b in buf[ANN_OFF:ANN_OFF + len(ANN)]):
+        raise ValueError("annealing area not blank")
     buf[CODE_OFF:CODE_OFF + len(CODE)] = CODE
+    buf[ANN_OFF:ANN_OFF + len(ANN)] = ANN
     buf[DATA_OFF:DATA_OFF + DATA_LEN] = data_block(vals)
     for o, (old, new) in HOOKS.items():
         buf[o:o + 4] = new
@@ -127,6 +143,7 @@ def strip(buf):
         for o, (old, new) in m[1].items():
             buf[o:o + 4] = old
         buf[CODE_OFF:DATA_OFF + DATA_LEN] = b"\\xff" * (DATA_OFF + DATA_LEN - CODE_OFF)
+        buf[ANN_OFF:ANN_OFF + len(ANN)] = b"\\xff" * len(ANN)
         buf[REC_OFF:REC_OFF + REC_PAGE] = b"\\xff" * REC_PAGE
 
 

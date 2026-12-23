@@ -28,7 +28,7 @@ echo  Canceled. Nothing was changed.
 goto :fail
 
 :nobackup
-echo  [X] There's no factory backup for this board yet.
+echo %BADC% [X] There's no factory backup for this board yet.%ENDC%
 echo      Run step 3 (Back up + check) first. It reads the dryer and
 echo      saves a factory copy, even if the dryer already has a mod on it
 echo      (the mod is undone and the result is checked against factory).
@@ -46,7 +46,7 @@ if errorlevel 1 goto :flashfail
 >>"%FLASHLOG%" echo %DATE% %TIME% ^| kit %KITVER% ^| step 5 restore factory ^| choice %CH% ^| RESULT OK, verified
 echo.
 echo  =====================================================================
-echo   [OK] FACTORY FIRMWARE RESTORED AND VERIFIED.
+echo %OKC%  [OK] FACTORY FIRMWARE RESTORED AND VERIFIED.%ENDC%
 echo  =====================================================================
 echo.
 call "%~dp0..\pause.bat"
@@ -55,7 +55,7 @@ exit /b 0
 :flashfail
 >>"%FLASHLOG%" echo %DATE% %TIME% ^| kit %KITVER% ^| step 5 restore factory ^| choice %CH% ^| RESULT FAILED
 echo.
-echo  [X] Didn't complete. Re-seat the wires and run this again.
+echo %BADC% [X] Didn't complete. Re-seat the wires and run this again.%ENDC%
 echo      Still failing? Send a screenshot to whoever gave you this kit.
 :fail
 echo.

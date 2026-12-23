@@ -77,7 +77,7 @@ if __name__ == "__main__":
         print(f"  [X] Can't add the Always On timer: {e}")
         sys.exit(1)
     open(path, "wb").write(bytes(data))
-    print("  Added the Always On drying timer (see ALWAYS ON TIMER.txt).")
+    print("  Added the Always On drying timer (see ALWAYS ON TIMER.pdf).")
 '''
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'aotimer.py')
 open(out, 'w', newline='\r\n').write(src)

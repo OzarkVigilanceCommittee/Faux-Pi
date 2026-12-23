@@ -1,6 +1,12 @@
 @echo off
 rem Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
 rem Shared settings for the kit's scripts. Faux Pi.bat and tools\steps\*.bat call this.
+rem Colors: [OK] lines green, [X] and [STOP] lines red, as the guides show them.
+rem (Windows 10 and later; ESC is the escape character that starts a color code.)
+for /f %%A in ('echo prompt $E^| cmd') do set "ESC=%%A"
+set "OKC=%ESC%[92m"
+set "BADC=%ESC%[91m"
+set "ENDC=%ESC%[0m"
 set "ROOT=%~dp0.."
 for %%I in ("%ROOT%") do set "ROOT=%%~fI\"
 rem Python can't build its environment on a network share (mapped drive or
@@ -22,7 +28,7 @@ set "CHECKPY=%ROOT%tools\check_backup.py"
 set "BACKUPS=%ROOT%backups"
 rem Each board's files live in backups\<board id>\ - tools\identify.bat sets
 rem MYBACKUP, MYMOD, MYMODPC, MYMODOS, STATUSFILE and FLASHLOG for the connected board.
-set "KITVER=V8.8(b) (2026-12-03)"
+set "KITVER=V8.14(b) (2026-12-23)"
 rem Save each connection's speed and time to flash_log.txt and a full copy of the
 rem Python tools' output to session_log.txt (both in the board's backup folder).
 set "FAUXPI_KITLOG=1"
@@ -38,13 +44,13 @@ exit /b 0
 
 :nosetup
 echo.
-echo  [X] Setup hasn't been run yet. Choose 1 (Setup) in the Faux Pi menu first.
+echo %BADC% [X] Setup hasn't been run yet. Choose 1 (Setup) in the Faux Pi menu first.%ENDC%
 echo.
 exit /b 1
 
 :network
 echo.
-echo  [X] This folder is on a NETWORK drive:
+echo %BADC% [X] This folder is on a NETWORK drive:%ENDC%
 echo        %ROOT%
 echo      Python can't set itself up there, and your dryer's backup belongs
 echo      on your PC anyway. Copy the whole kit folder to your PC (for example
@@ -55,7 +61,7 @@ exit /b 1
 
 :spaces
 echo.
-echo  [X] The folder this is in has a SPACE somewhere in its location:
+echo %BADC% [X] The folder this is in has a SPACE somewhere in its location:%ENDC%
 echo        %ROOT%
 echo      The flashing tool can't handle spaces. Move the whole kit
 echo      folder to  C:\FauxPi-Beta

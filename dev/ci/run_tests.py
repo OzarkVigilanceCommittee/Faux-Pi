@@ -103,6 +103,37 @@ def reset_board_state():
             os.remove(p)
 
 
+def mismatch_test():
+    """Step 3 on unknown firmware: the mismatch package exists, holds the report and the
+    dump, and the report (the part people may post) carries no computer path."""
+    import glob
+    import zipfile
+    problems = []
+    rpts = glob.glob(os.path.join(KIT, "backups", "*", "FIRMWARE MISMATCH", "FIRMWARE MISMATCH REPORT.txt"))
+    zips = glob.glob(os.path.join(KIT, "backups", "*", "FIRMWARE MISMATCH", "FauxPi-firmware-mismatch-*.zip"))
+    if len(rpts) != 1 or len(zips) != 1:
+        problems.append(f"expected 1 report + 1 zip, found {len(rpts)} + {len(zips)}")
+    else:
+        text = open(rpts[0], encoding="utf-8").read()
+        names = zipfile.ZipFile(zips[0]).namelist()
+        if not any(n.endswith(".bin") for n in names) or "FIRMWARE MISMATCH REPORT.txt" not in names:
+            problems.append(f"zip holds {names}")
+        bins = [n for n in names if n.endswith(".bin")]
+        if bins and len(zipfile.ZipFile(zips[0]).read(bins[0])) != 128 * 1024:
+            problems.append("firmware in the zip isn't 128 KB")
+        home = os.path.expanduser("~")
+        for bad in (home, KIT, "Users", "/home/"):
+            if bad and bad in text:
+                problems.append(f"report shows {bad!r}")
+        if "sha256" not in text:
+            problems.append("report has no checksum")
+    RESULTS.append(("Back up: unknown firmware makes a private mismatch package + a postable report",
+                    not problems, problems))
+    print(f"\n===== {'PASS' if not problems else 'FAIL'}: mismatch package")
+    if problems:
+        print("  " + "\n  ".join(problems))
+
+
 def core_tests(setup):
     noisy = ("ParseError", "load-svd", "Traceback")
     if setup:
@@ -124,7 +155,9 @@ def core_tests(setup):
         "slowonly", rc=0, must=["Trying again slower", "[OK] CONNECTED"], mustnot=noisy)
     run("Back up: ID + firmware in ONE connection; unknown (fake) firmware is refused", "backup",
         "ok", stdin="\n\n\n", rc=1, count=("> pyocd cmd (", 1),
-        mustnot=["BACKUP DONE AND CHECKED"] + list(noisy[:2]))
+        mustnot=["BACKUP DONE AND CHECKED"] + list(noisy[:2]),
+        must=["different version", "FIRMWARE MISMATCH REPORT.txt", "send PRIVATELY"])
+    mismatch_test()
     log_test()
     run("Back up: no ST-Link", "backup", "noprobe", stdin="\n\n\n", rc=1, must=["can't see the ST-Link"])
     run("Flash: refuses without a good backup", "flash", "ok", stdin="\n\n\n", rc=1,
@@ -154,6 +187,23 @@ def core_tests(setup):
         stdin=menu_keys("g", "m", "q"), rc=0,
         must=["Guided stopped"], count=("can't see the ST-Link", 1))
     reset_board_state()
+
+
+def j26_test():
+    """The J26 log tool starts with the kit's own Python and lists the serial ports; the port is never guessed."""
+    tool = os.path.join(KIT, "J26 USB logger", "laptop", "fauxpi_bridge.py")
+    p = subprocess.run([sys.executable, "-I", tool, "ports"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
+    out = p.stdout.decode("utf-8", "replace")
+    sys.path.insert(0, os.path.dirname(tool))
+    import fauxpi_bridge as fb
+    fb.save_settings = lambda cfg: None
+    fb.usb_ports = lambda: [("COM4", "Some printer", None), ("COM9", "USB Serial Port", next(iter(fb.TTL_VIDS)))]
+    port = fb.pick_port({})
+    why = [] if p.returncode == 0 and "Traceback" not in out else [out[-300:]]
+    if port != "COM9":
+        why.append(f"picked {port}, not the USB-TTL adapter")
+    RESULTS.append(("J26 log: starts, lists ports, picks the USB-TTL adapter", not why, why))
+    print(f"\n===== {'FAIL' if why else 'PASS'}: J26 log tool {why}")
 
 
 def log_test():
@@ -290,6 +340,7 @@ def main():
     static_tests()
     core_tests(setup="--no-setup" not in args)
     points_tests()
+    j26_test()
     if WIN and "--network" in args:
         network_tests()
         spaces_test()
