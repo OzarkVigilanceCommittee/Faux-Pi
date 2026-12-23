@@ -34,7 +34,7 @@ CALIBRATE A CHAMBER
   1. Push the thermocouple in through that chamber's filament feed hole and fix
      the tip where the filament sits: in open air, halfway between the spool's
      center and its outer edge, at the top, touching nothing (photos in
-     GUIDE.html). Keep the lid closed and the meter outside the dryer.
+     GUIDE.pdf). Keep the lid closed and the meter outside the dryer.
   2. Start the chamber at a temperature, for example 60 C. Wait until the meter
      reading is steady: it changes by less than 0.3 C in 2 minutes. This
      usually takes 12-20 minutes.

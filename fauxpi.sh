@@ -257,7 +257,7 @@ calibrate_next() {   # shown right after a successful step 4
   say "        chambers at once), enter them with  bash fauxpi.sh calibrate,"
   say "        then flash again. That clears any on-screen points, because they"
   say "        were corrections to the old starting values."
-  say "        How: \"CALIBRATION - DMM and K-type method.html\"."
+  say "        How: \"CALIBRATION - DMM and K-type method.pdf\"."
   say "    3 = Later. The dryer works now; just know the display may be off by a"
   say "        few degrees until you calibrate."; say
   local CP=""; read -r -p "  Type 1, 2 or 3 [press Enter for 3]: " CP || CP=""
@@ -396,7 +396,7 @@ cmd_report() {
 cmd_calibrate() {
   need_setup
   line; say "  STEP 7 - PER-CHAMBER CALIBRATION HELPER  (optional, no hardware)"; line
-  say "  How to measure: \"CALIBRATION - DMM and K-type method.html\""
+  say "  How to measure: \"CALIBRATION - DMM and K-type method.pdf\""
   say "  Measure each chamber at 40, 55, 70, 85 and 100 C (95 for Crispy, 90 for"
   say "  Original Recipe), with no on-screen points saved on the dryer."
   say "  Your editor opens tools/calibration_points.csv. Replace the example"

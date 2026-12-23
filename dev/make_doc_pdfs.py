@@ -1,24 +1,31 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Builds the kit's PDF documents from their text in dev/docs-src.
+"""Builds the kit's PDF documents from their text in dev/docs-src and from the markdown guides.
 
 dev/docs-src/KNOWN ISSUES.txt becomes KNOWN ISSUES.pdf in the kit folder, and so on.
+GUIDE.md becomes GUIDE.pdf next to it, and so on for every file in GUIDES: people read the
+markdown on GitHub and the PDF in the kit.
 Edit the text, run this, then update SHA256SUMS.txt. Each PDF ends with the checksum of its
 text, so dev/ci/docs_lint.py can tell when a PDF is out of date.
 
-Needs Chromium with Playwright: pip install playwright; playwright install chromium
+Needs Chromium with Playwright: pip install playwright markdown-it-py; playwright install chromium
 (or set CHROMIUM to the program file of a Chromium you already have)
 Run from the kit folder: python3 dev/make_doc_pdfs.py [part of a file name]
 """
+import base64
 import hashlib
 import html
 import os
 import re
 import sys
+import urllib.parse
 
+from markdown_it import MarkdownIt
 from playwright.sync_api import sync_playwright
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(KIT, "dev", "docs-src")
+GUIDES = ["GUIDE.md", "CALIBRATION - DMM and K-type method.md", "docs/TESTER COVER NOTE.md",
+          "SCHOOL LAB EDITION/GUIDE.md", "SCHOOL LAB EDITION/CALIBRATION - DMM and K-type method.md"]
 BULLET = re.compile(r"^( *)(- |\d\. )")
 CSS = """
 @page { size: Letter; margin: 17mm 18mm 18mm }
@@ -32,6 +39,27 @@ pre { font: 8.6pt/1.4 'Cascadia Mono', 'Liberation Mono', Consolas, monospace; b
 .stop { border: .8mm solid #c4161c; background: #fdecec; color: #7d0d11; padding: 3mm 4mm; margin: 0 0 4mm; break-inside: avoid }
 .stop b { font-size: 13pt }
 """
+GUIDE_CSS = """
+a { color: #8a4b08 } code { font: 9pt 'Cascadia Mono', 'Liberation Mono', Consolas, monospace; background: #f6eedf; padding: 0 1mm }
+pre code { font-size: inherit; background: none; padding: 0 } h3 { font-size: 11.5pt } ol { padding-left: 7mm }
+kbd { font: 9pt 'Cascadia Mono', 'Liberation Mono', Consolas, monospace; border: .2mm solid #b9a98f; border-radius: 1mm; padding: 0 1.2mm }
+table { border-collapse: collapse; width: 100%; margin: 0 0 4mm; break-inside: avoid } tr { break-inside: avoid }
+th, td { text-align: left; vertical-align: top; padding: 1.3mm 2mm; border-bottom: .2mm solid #d9ccb5 } th { background: #fbf5ea }
+table.photos { table-layout: fixed; break-inside: avoid } table.photos thead { display: table-row-group }
+table.photos th { background: none } table.photos th, table.photos td { border: 0 } table.photos img { max-height: 72mm }
+td:empty { height: 6mm }
+img { max-width: 100% } body > img, p > img, table img { width: auto; max-height: 55mm; break-after: avoid } p > img + img, p > img:has(+ img) { max-width: 32% }
+ul.check { list-style: none; padding-left: 0 }
+.ok { color: #1b7f3b } .bad { color: #b3261e }
+.box { border-left: 1.2mm solid #2457a6; background: #f3f6fb; padding: 2.5mm 4mm 1.5mm; margin: 0 0 4mm; break-inside: avoid }
+.box.warning { border-color: #d98200; background: #fdf6e7 }
+.box.caution { border: 1mm solid #6e130e; background: #b3261e; color: #fff; font-size: 11.5pt; padding: 4mm 5mm 2.5mm }
+.box.caution h1 { font-size: 27pt; border: 0; padding: 0; margin: 0 0 2mm } .box.caution strong { text-decoration: underline }
+.box.caution > p:first-child strong { text-decoration: none; font-size: 14pt }
+"""
+# On-screen text keeps the colors the scripts print: [OK] green, [X] and STOP red.
+GREEN = r"\[OK\]|PERFECT MATCH"
+RED = r"\[X\]|STOP\b|NEVER connect|NOTHING"
 
 
 def is_heading(line, following):
@@ -146,25 +174,70 @@ def blocks(block):
     return out
 
 
+def slug(text):
+    """The anchor GitHub gives a heading."""
+    return re.sub(r"[^\w\- ]", "", text.strip().lower()).replace(" ", "-")
+
+
+def render_guide(text, folder):
+    """A markdown guide as HTML: GitHub's boxes, photos built in, links to kit files as file names."""
+    out = MarkdownIt("commonmark", {"html": True}).enable("table").render(text)
+    out = re.sub(r"<(h[1-3])>(.*?)</\1>", lambda m: '<%s id="%s">%s</%s>' % (
+        m[1], slug(html.unescape(re.sub("<[^>]+>", "", m[2]))), m[2], m[1]), out)
+    out = re.sub(r"<blockquote>\s*<p>\[!(\w+)\]\s*", lambda m: '<div class="box %s"><p>' % m[1].lower(), out)
+    out = out.replace("<p></p>", "").replace("</blockquote>", "</div>")
+    out = re.sub(r"<ul>(?=\s*<li>\[ \])", '<ul class="check">', out).replace("<li>[ ] ", "<li>\u2610 ")
+    out = re.sub(r"<table>(?=\s*<thead>\s*<tr>\s*<th><img)", '<table class="photos">', out)
+    for words, color in ((GREEN, "ok"), (RED, "bad")):
+        out = re.sub(r"<strong>(?=%s)" % words, '<strong class="%s">' % color, out)
+
+    def picture(m):
+        path = os.path.join(folder, urllib.parse.unquote(m[1]))
+        kind = "svg+xml" if path.endswith(".svg") else "jpeg"
+        with open(path, "rb") as f:
+            return 'src="data:image/%s;base64,%s"' % (kind, base64.b64encode(f.read()).decode())
+
+    def link(m):
+        target = urllib.parse.unquote(html.unescape(m[1]))
+        if re.match(r"https?:|#", target):
+            return m[0]
+        name = os.path.basename(target)
+        return "<b>%s</b>" % (html.escape(name[:-3] + ".pdf") if name.endswith(".md") and m[2] == name[:-3] else m[2])
+
+    # Red words are pictures on GitHub, which can't color text; the PDF prints them as text.
+    out = re.sub(r'<img src="[^"]*nothing-ever\.svg" alt="([^"]+)"[^>]*>', r'<strong class="bad">\1</strong>', out)
+    out = re.sub(r"<source [^>]*>", "", out)
+    out = re.sub(r'(?<=\s)src="([^"]+)"', picture, out)
+    return re.sub(r'<a href="([^"]+)">(.*?)</a>', link, out)
+
+
 def main():
     want = sys.argv[1].lower() if len(sys.argv) > 1 else ""
     with sync_playwright() as pw:
         page = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM")).new_page()
-        for folder, _, names in os.walk(SRC):
-            for name in sorted(n for n in names if n.endswith(".txt") and want in n.lower()):
-                src = os.path.join(folder, name)
-                dst = os.path.join(KIT, os.path.relpath(src, SRC))[:-4] + ".pdf"
-                raw = open(src, "rb").read().replace(b"\r\n", b"\n")
-                page.set_content(f"<!doctype html><html lang='en'><meta charset='utf-8'><title>{html.escape(name[:-4])}"
-                                 f"</title><style>{CSS}</style>{render(raw.decode('utf-8'))}</html>")
-                foot = ("<div style='font:7.5pt Arial;color:#777;width:100%;padding:0 18mm;display:flex;"
-                        "justify-content:space-between'><span>Faux Pi: " + html.escape(name[:-4]) +
-                        "</span><span><span class='pageNumber'></span> of <span class='totalPages'></span></span></div>")
-                pdf = page.pdf(prefer_css_page_size=True, print_background=True, display_header_footer=True,
-                               header_template="<span></span>", footer_template=foot)
-                with open(dst, "wb") as f:
-                    f.write(pdf.rstrip() + b"\n%text-sha256:" + hashlib.sha256(raw).hexdigest().encode() + b"\n")
-                print(os.path.relpath(dst, KIT))
+        jobs = [(os.path.join(folder, n), os.path.join(KIT, os.path.relpath(os.path.join(folder, n), SRC)))
+                for folder, _, names in os.walk(SRC) for n in sorted(names) if n.endswith(".txt")]
+        jobs += [(os.path.join(KIT, *g.split("/")),) * 2 for g in GUIDES]
+        for src, dst in jobs:
+            name, ext = os.path.splitext(os.path.basename(src))
+            if want not in os.path.basename(src).lower():
+                continue
+            dst = os.path.splitext(dst)[0] + ".pdf"
+            with open(src, "rb") as f:
+                raw = f.read().replace(b"\r\n", b"\n")
+            text = raw.decode("utf-8")
+            guide = ext == ".md"
+            page.set_content(f"<!doctype html><html lang='en'><meta charset='utf-8'><title>{html.escape(name)}"
+                             f"</title><style>{CSS}{GUIDE_CSS if guide else ''}</style>"
+                             f"{render_guide(text, os.path.dirname(src)) if guide else render(text)}</html>")
+            foot = ("<div style='font:7.5pt Arial;color:#777;width:100%;padding:0 18mm;display:flex;"
+                    "justify-content:space-between'><span>Faux Pi: " + html.escape(name) +
+                    "</span><span><span class='pageNumber'></span> of <span class='totalPages'></span></span></div>")
+            pdf = page.pdf(prefer_css_page_size=True, print_background=True, display_header_footer=True,
+                           header_template="<span></span>", footer_template=foot)
+            with open(dst, "wb") as f:
+                f.write(pdf.rstrip() + b"\n%text-sha256:" + hashlib.sha256(raw).hexdigest().encode() + b"\n")
+            print(os.path.relpath(dst, KIT))
 
 
 if __name__ == "__main__":

@@ -28,8 +28,7 @@ WHAT THIS DOES
   original program is saved first so it can always be put back.
 
 READ FIRST
-  GUIDE.html (in this folder) - the full instructions with photos. Double-click it to open it in
-  your web browser. In a school lab, show your teacher the safety rules and the
+  GUIDE.pdf (in this folder) - the full instructions with photos. In a school lab, show your teacher the safety rules and the
   wiring table in the guide before you start.
 
 THE STEPS (Windows: in the main kit folder, double-click Faux Pi.bat, then
@@ -98,14 +97,14 @@ SEVERAL DRYERS
 
 OTHER FILES (in this folder: GUIDE, ON-SCREEN CALIBRATION, FILAMENT PRESETS and
 the calibration method page; everything else is in the main kit folder)
-  GUIDE.html                  full instructions, photos and test plan
+  GUIDE.pdf                   full instructions, photos and test plan
   ON-SCREEN CALIBRATION.pdf   calibrate on the dryer itself (every step 4 flash)
-  CALIBRATION - DMM and K-type method.html   measure your own correction
+  CALIBRATION - DMM and K-type method.pdf   measure your own correction
   FILAMENT PRESETS.pdf        preset temperatures, drying times, humidity
   KNOWN ISSUES.pdf            what hasn't been tested yet; read it first
   branding\                   (main kit folder) Faux Pi logo files
   docs\                       (main kit folder) what to send back and shopping list
-                              (TESTER COVER NOTE.html),
+                              (TESTER COVER NOTE.pdf),
                               every byte changed (WHAT THIS KIT CHANGES.pdf), VERSION.txt
   LICENSE.txt (code, MIT), LICENSE-DOCS.txt (documents, CC BY 4.0),
   NOTICE.txt (credit), THIRD-PARTY NOTICES.txt

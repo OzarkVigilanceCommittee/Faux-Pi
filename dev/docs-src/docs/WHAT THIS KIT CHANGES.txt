@@ -190,8 +190,8 @@ ON-SCREEN CALIBRATION (every step 4 flash, beta)
   warm-up (0x016FE, 0x01926) become no-ops.
   Air reading -> how warm the heater should be -> how much heat that needs ->
   the power setting that gives that much heat, from a curve measured on the
-  developer's dryer. Heater limit: target + 30 C up to a target of 68 C, above
-  that 0.5 C more for each degree, never above 130 C. The power is at least 6 %
+  developer's dryer. Wanted heater temperature, at most: target + 30 C up to a target of 68 C, above
+  that 0.5 C more for each degree, never set above 130 C. The power is at least 6 %
   up to the target and fades to 0 at 1 C over it. From 131 C at the heater
   sensor the heat fades out, at 135 C it is off. The 140 C cutoff is unchanged.
 

@@ -8,7 +8,7 @@ WHAT EACH LICENSE COVERS
   .sh scripts, everything in tools\ and the .py files in dev\ (where
   present).
 
-  DOCUMENTS AND PHOTOS: the guides and other text and .html documents, the
+  DOCUMENTS AND PHOTOS: the guides and other .txt, .md and .pdf documents, the
   docs\, photos\ and SCHOOL LAB EDITION\ folders (where present) are
   Copyright (c) 2026 OzarkVigilanceCommittee under the Creative Commons
   Attribution 4.0 International license (CC BY 4.0): see LICENSE-DOCS.txt.

@@ -12,7 +12,7 @@ echo   For people with a thermocouple. Turns your readings into a separate
 echo   temperature correction for each chamber, used by step 4.
 echo  =====================================================================
 echo.
-echo   How to measure: "CALIBRATION - DMM and K-type method.html"
+echo   How to measure: "CALIBRATION - DMM and K-type method.pdf"
 echo.
 echo   Measure each chamber at 40, 55, 70, 85 and 100 C (95 for Crispy, 90 for
 echo   Original Recipe), with no on-screen points saved on the dryer.

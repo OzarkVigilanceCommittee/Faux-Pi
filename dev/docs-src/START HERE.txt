@@ -35,7 +35,7 @@ dryer: on the dryer itself (on-screen), or thermocouple readings at 40, 55,
 chambers at once, 120+ hours of long-term runs at 100 C, per-chamber calibration within 1.5 C from
 40 to 100 C, on-screen calibration, and the Always On timer.
 The display is Celsius only.
-Read GUIDE.html first, then "ON-SCREEN CALIBRATION.pdf".
+Read GUIDE.pdf first, then "ON-SCREEN CALIBRATION.pdf".
 Step-by-step version for students and first-timers: folder SCHOOL LAB EDITION.
 
 WINDOWS: unzip the kit to a folder on your PC (for example the Desktop), not
@@ -97,7 +97,7 @@ RULES
 WHAT YOU GET
   Settings from 40 C up to your heat level (90, 95 or 100 C), curated filament presets (FILAMENT PRESETS.pdf), and
   per-chamber temperature calibration (default values from the test unit;
-  measure your own with "CALIBRATION - DMM and K-type method.html" and step 7).
+  measure your own with "CALIBRATION - DMM and K-type method.pdf" and step 7).
 
 SEVERAL BOARDS
   Each board's files go in backups\<board id>, chosen from the chip's unique ID.
@@ -106,7 +106,7 @@ SEVERAL BOARDS
   connects asks whether those backups belong to the board on the wires.
 
 OTHER FILES
-  GUIDE.html                  illustrated guide and test plan
+  GUIDE.pdf                   illustrated guide and test plan
   KNOWN ISSUES.pdf            what's untested or known to misbehave; read first
   branding\                   Faux Pi logo files (see branding\README.txt)
   SCHOOL LAB EDITION\          the same instructions, step by step, for students
@@ -115,9 +115,9 @@ OTHER FILES
   J26 GUIDE.pdf               optional: log runs and update without the ST-Link
   J26 USB logger\             the log window and graphs (Windows)
   Update over the J26 cable.bat   and "Undo the last J26 update.bat"
-  CALIBRATION - DMM and K-type method.html   measure your own calibration
+  CALIBRATION - DMM and K-type method.pdf   measure your own calibration
   FILAMENT PRESETS.pdf        preset temperatures, drying times, humidity
-  docs\TESTER COVER NOTE.html   what we're asking, what to send back, shopping list
+  docs\TESTER COVER NOTE.pdf   what we're asking, what to send back, shopping list
   docs\WHAT THIS KIT CHANGES.pdf   every byte changed, and why
   docs\VERSION.txt            version history
   Licenses: LICENSE.txt (code, MIT), LICENSE-DOCS.txt (documents, CC BY 4.0),

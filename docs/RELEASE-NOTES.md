@@ -15,8 +15,9 @@ double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.pdf
 - **Update if you're on an older beta.** An edge case: if you stop a chamber and restart it within about 3
   seconds, its heater can run with its fan off. It applies to factory firmware V0.1.2 and every Faux Pi
   beta before this one. This version fixes it. Until you update, wait 10 seconds before you restart a chamber.
-- **New heater control.** It holds the temperature without switching the heater on and off, and
-  keeps the heater at 130 °C or below. On the developer's dryer it ran about 3 hours at 45, 60, 75 and
+- **New heater control.** It holds the temperature without switching the heater on and off. It
+  aims for at most 130 °C at the heater and turns the heat off at 135 °C. The highest real reading was
+  131 °C. On the developer's dryer it ran about 3 hours at 45, 60, 75 and
   100 °C with no unnecessary power cuts. The chambers were empty, so reports from full ones help most.
 - **Safety stops.** A chamber stops by itself and shows **no FAn**, **no Air** or **SEnSor**. These
   are tested in an emulator only. A lid left open for minutes can also show **no Air**.

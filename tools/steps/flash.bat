@@ -172,7 +172,7 @@ echo         70, 85 and 100 C in each chamber (a two-probe meter does both
 echo         chambers at once), enter them in step 7, then run step 4 again.
 echo         Step 4 then clears any on-screen points, because they were
 echo         corrections to the old starting values.
-echo         How: "CALIBRATION - DMM and K-type method.html".
+echo         How: "CALIBRATION - DMM and K-type method.pdf".
 echo     3 = Later. The dryer works now; just know the display may be off by a
 echo         few degrees until you calibrate.
 echo.

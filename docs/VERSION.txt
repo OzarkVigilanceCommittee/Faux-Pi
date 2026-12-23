@@ -10,6 +10,18 @@ moves to release-candidate (RC) status once testing is done.
 
 BETA SERIES
 
+Unreleased (documents only; nothing changes on the dryer or in the steps)
+  - GUIDE, the calibration guide, both School Lab guides and TESTER COVER NOTE
+    are PDFs in the kit and markdown pages on GitHub. The HTML files are gone.
+  - The calibration page no longer has a calculator. Step 7 does the same math;
+    the spreadsheet and by-hand ways are still in the guide.
+  - Calibration worksheet: rows are now 40, 55, 70, 85 and 100 C (95 for Crispy,
+    90 for Original Recipe), the settings the method asks for.
+  - GUIDE: a tester has flashed a dryer from a Mac (V8.8(b)).
+  - Both guides name the J25 holes in the order of the photo (RST GND CLK DIO VCC).
+  - Corrected: 130 C is what the heater control aims for, not a hard limit.
+  - The docs check also looks for merge leftovers and broken links.
+
 V8.14(b) (2026-12-23)  - PUBLIC BETA (FauxPi-V8.14b.zip)
   Built from V8.14.dev: brings in the dev line V8.9.dev - V8.14.dev. The dryer
   program is the one flashed and heat-tested on the developer's dryer on
@@ -21,8 +33,8 @@ V8.14(b) (2026-12-23)  - PUBLIC BETA (FauxPi-V8.14b.zip)
     (2026-12-21 and 12-23). With the fix: 9 of 9 quick restarts by hand and 20 of 20 sent
     by a laptop kept the fan on.
   - NEW HEATER CONTROL (Convection Cooking). Steers the heater's temperature with a
-    heat curve measured on the developer's dryer, limited to 130 C. Real runs at
-    45, 60, 75 and 100 C, empty chambers: within 0.3 C of target, no
+    heat curve measured on the developer's dryer. Aims for at most 130 C at the
+    heater, heat off at 135 C; highest real reading 131 C. Real runs at 45, 60, 75 and 100 C, empty chambers: within 0.3 C of target, no
     unnecessary cuts to 0 % power.
   - SAFETY STOPS "no FAn", "no Air" and "SEnSor", one chamber at a time. Tested in
     the emulator only.
