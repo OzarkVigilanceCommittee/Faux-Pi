@@ -1,0 +1,4 @@
+# What the kit needs to flash a dryer. Setup (step 1) installs this for you.
+# pyOCD talks to the ST-Link. Tested: 0.46.1 (real dryer, Windows) and 0.47.0 (GitHub tests).
+# Python 3.8 gets 0.44.1, the last version that supports it.
+pyocd>=0.36,<0.48

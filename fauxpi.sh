@@ -88,7 +88,8 @@ checklist() {
 # ---------------------------------------------------------------- 1 setup
 find_python() {
   local c
-  for c in python3.12 python3.13 python3.11 python3.10 python3.9 python3.8 python3; do
+  # FAUXPI_PYTHON: use this Python instead (the automatic tests set it)
+  for c in ${FAUXPI_PYTHON:+"$FAUXPI_PYTHON"} python3.12 python3.13 python3.11 python3.10 python3.9 python3.8 python3; do
     if command -v "$c" >/dev/null 2>&1 &&
        "$c" -c 'import sys; sys.exit(0 if (3,8) <= sys.version_info[:2] <= (3,13) else 1)' 2>/dev/null; then
       command -v "$c"; return 0
@@ -147,7 +148,7 @@ cmd_setup() {
   fi
   "$VPY" -m pip install --upgrade pip --quiet --disable-pip-version-check
   say "       Installing pyOCD (the flashing tool)..."
-  "$VPY" -m pip install "pyocd>=0.36" --quiet --disable-pip-version-check || die " [X] pyOCD didn't install."
+  "$VPY" -m pip install -r "$ROOT/requirements.txt" --quiet --disable-pip-version-check || die " [X] pyOCD didn't install."
   say " [3/5] Downloading support for the dryer's chip (GD32F303). Can take 1-3 minutes..."
   if ! "$VPY" -m pyocd list --targets 2>/dev/null | grep -qi gd32f303cb; then
     "$VPY" -m pyocd pack install gd32f303cb

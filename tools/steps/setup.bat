@@ -58,7 +58,7 @@ goto :fail
 :pipok
 "%VPY%" -m pip install --upgrade pip --quiet --disable-pip-version-check
 echo        Installing pyOCD (the flashing tool)...
-"%VPY%" -m pip install "pyocd>=0.36" --quiet --disable-pip-version-check
+"%VPY%" -m pip install -r "%ROOT%requirements.txt" --quiet --disable-pip-version-check
 if errorlevel 1 goto :fail
 echo.
 echo  [3/4] Downloading support for the dryer's chip (GD32F303). Can take 1-3 minutes...
@@ -95,6 +95,8 @@ exit /b 1
 rem Find Python 3.8-3.13. Newer versions (3.14+) don't have pyOCD's parts for Windows yet.
 :findpy
 set "PY="
+rem FAUXPI_PYTHON: use this Python instead (the automatic tests set it)
+if defined FAUXPI_PYTHON call :trypy "%FAUXPI_PYTHON%"
 for %%V in (312 313 311) do if not defined PY if exist "%LOCALAPPDATA%\Programs\Python\Python%%V\python.exe" call :trypy "%LOCALAPPDATA%\Programs\Python\Python%%V\python.exe"
 for %%V in (3.12 3.13 3.11) do if not defined PY if exist "%LOCALAPPDATA%\Python\pythoncore-%%V-64\python.exe" call :trypy "%LOCALAPPDATA%\Python\pythoncore-%%V-64\python.exe"
 if not defined PY call :trypy python
