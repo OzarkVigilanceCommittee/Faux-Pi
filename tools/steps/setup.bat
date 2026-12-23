@@ -66,6 +66,11 @@ echo  [3/4] Downloading support for the dryer's chip (GD32F303). Can take 1-3 mi
 if not errorlevel 1 goto :packok
 "%VPY%" -m pyocd pack install gd32f303cb
 "%VPY%" -m pyocd list --targets 2>nul | findstr /i "gd32f303cb" >nul
+if not errorlevel 1 goto :packok
+rem One failed download leaves this chip out of pyOCD's list, and pyOCD keeps that list.
+echo        The chip list is incomplete (a download failed). Downloading it again...
+"%VPY%" -m pyocd pack install --update gd32f303cb
+"%VPY%" -m pyocd list --targets 2>nul | findstr /i "gd32f303cb" >nul
 if errorlevel 1 goto :fail
 :packok
 echo        Chip support installed.

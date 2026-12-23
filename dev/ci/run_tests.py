@@ -134,6 +134,17 @@ def mismatch_test():
         print("  " + "\n  ".join(problems))
 
 
+# Takes the dryer's chip out of pyOCD's saved list, like a failed download does.
+DROP_CHIP = """
+import json, cmsis_pack_manager
+path = cmsis_pack_manager.Cache(True, False).index_path
+index = json.load(open(path))
+left = {k: v for k, v in index.items() if not k.upper().startswith("GD32F303C")}
+assert len(left) < len(index), "the chip wasn't in the list"
+json.dump(left, open(path, "w"))
+"""
+
+
 def core_tests(setup):
     noisy = ("ParseError", "load-svd", "Traceback")
     pyver = "Python %d.%d." % sys.version_info[:2]    # setup must use the Python this test runs on
@@ -147,6 +158,11 @@ def core_tests(setup):
         subprocess.run([sys.executable, "-m", "venv", "--without-pip", venv], check=True)
         run("Setup again after a half-made environment (no pip) rebuilds it", "setup",
             rc=0, must=["incomplete - rebuilding", "SETUP COMPLETE", pyver], timeout=1800)
+        # One failed download leaves the chip out of pyOCD's saved list (seen on GitHub).
+        vpy = os.path.join(venv, "Scripts", "python.exe") if WIN else os.path.join(venv, "bin", "python")
+        subprocess.run([vpy, "-c", DROP_CHIP], check=True)
+        run("Setup again with the chip missing from pyOCD's list downloads the list again", "setup",
+            rc=0, must=["chip list is incomplete", "SETUP COMPLETE"], timeout=1800)
     reset_board_state()
     run("Test connection: no ST-Link", "test", "noprobe", rc=1, must=["can't see the ST-Link"])
     run("Test connection: chip doesn't answer", "test", "nochip", rc=1,

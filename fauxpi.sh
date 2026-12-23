@@ -152,6 +152,11 @@ cmd_setup() {
   say " [3/5] Downloading support for the dryer's chip (GD32F303). Can take 1-3 minutes..."
   if ! "$VPY" -m pyocd list --targets 2>/dev/null | grep -qi gd32f303cb; then
     "$VPY" -m pyocd pack install gd32f303cb
+    if ! "$VPY" -m pyocd list --targets 2>/dev/null | grep -qi gd32f303cb; then
+      # One failed download leaves this chip out of pyOCD's list, and pyOCD keeps that list.
+      warn "       The chip list is incomplete (a download failed). Downloading it again..."
+      "$VPY" -m pyocd pack install --update gd32f303cb
+    fi
     "$VPY" -m pyocd list --targets 2>/dev/null | grep -qi gd32f303cb || die " [X] Chip support didn't install."
   fi
   ok "       Chip support installed."
