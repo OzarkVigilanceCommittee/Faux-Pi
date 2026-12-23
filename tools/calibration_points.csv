@@ -7,7 +7,7 @@
 #             file); 0 = factory firmware; another number = an old single offset.
 # measured  : your thermocouple reading of the chamber air, corrected with the
 #             ice-bath probe check
-# Full method: "CALIBRATION - DMM and K-type method.html" in the kit folder.
+# Full method: "CALIBRATION - DMM and K-type method.pdf" in the kit folder.
 # Put the thermocouple through the filament feed hole, tip at the spool: open air,
 # middle of the chamber, halfway hub-to-edge at 12 o'clock; wait until steady.
 # WHAT TO MEASURE: 5 settings per chamber - 40, 55, 70, 85 and 100 C (95 if you

@@ -4,7 +4,7 @@ Copyright (c) 2026 OzarkVigilanceCommittee
 
 The kit's documents and photos are licensed under the Creative Commons
 Attribution 4.0 International license (CC BY 4.0). That covers: the guides
-and other .txt and .html documents in this folder (except LICENSE.txt,
+and other .txt, .md and .pdf documents in this folder (except LICENSE.txt,
 LICENSE-DOCS.txt and THIRD-PARTY NOTICES.txt), the docs\ and photos\ folders, the
 SCHOOL LAB EDITION\ folder and the text files in dev\ (where present).
 The kit's code is under the MIT license (LICENSE.txt). The third_party\

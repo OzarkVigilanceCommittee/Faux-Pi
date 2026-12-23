@@ -72,7 +72,8 @@ own dryer.
   each chamber on its own. Nothing extra is written to the dryer's memory.
 - **Updated filament presets** (ABS, PETG, PA-CF, TPU) from manufacturers' drying data.
 - **Steady heater power:** the kit's own heater control holds the chamber without switching the heater
-  on and off, and keeps the heater at 130 °C or below.
+  on and off. It aims for at most 130 °C at the heater and turns the heat off at 135 °C. The highest real
+  reading was 131 °C.
 - **Safety stops:** a chamber stops by itself, and says why, if its fan is off, if the heater runs hard while
   the air cools, or if the heater sensor doesn't follow the heater (tested in an emulator only so far).
 - **Annealing Mode** for printed parts: ramp, soak and slow cooldown from a menu on the dryer (one
@@ -119,7 +120,7 @@ Full details: [KNOWN ISSUES.pdf](KNOWN%20ISSUES.pdf) and
 ## Getting started
 
 1. Download the kit zip (`FauxPi-V8.14b.zip`, or the latest release) from the **Releases** page (it includes the USB driver tool).
-2. Read **START HERE.pdf**, then **GUIDE.html**.
+2. Read **START HERE.pdf**, then the guide: [on this site](GUIDE.md) or **GUIDE** in the kit folder.
 3. Double-click **`Faux Pi.bat`** on Windows and follow its menu, or press **G** for Guided
    (Linux and macOS: `bash fauxpi.sh`).
    Only move on when a step ends with **[OK]**.
@@ -127,7 +128,7 @@ Full details: [KNOWN ISSUES.pdf](KNOWN%20ISSUES.pdf) and
 You need an ST-Link V2 programmer, a few 0.1" jumper wires, **a multimeter** (any, with DC
 volts: the kit asks you to measure the ST-Link's 3.3V pin) and about an hour. A K-type
 thermocouple meter is optional, for calibration. First-timers and classrooms: see
-[SCHOOL LAB EDITION](SCHOOL%20LAB%20EDITION/).
+[SCHOOL LAB EDITION](SCHOOL%20LAB%20EDITION/GUIDE.md).
 
 **Unplug the dryer from the wall whenever the case is open or the ST-Link is attached,
 and never connect the ST-Link's 5V pin.**
@@ -166,7 +167,8 @@ dryer's own firmware.
 | --- | --- |
 | `Faux Pi.bat`, `tools/steps/`, `fauxpi.sh` | The menu and its steps, for Windows, and for Linux and macOS |
 | `tools/` | The patch builders, checks and helpers the steps call |
-| `docs/` | Test summary, case studies, version history, release notes, credits and technical details |
+| [`GUIDE.md`](GUIDE.md), [`CALIBRATION - DMM and K-type method.md`](CALIBRATION%20-%20DMM%20and%20K-type%20method.md) | The illustrated guide and the thermocouple calibration method, to read here; the PDFs next to them are the kit's copies |
+| `docs/` | [Tester cover note](docs/TESTER%20COVER%20NOTE.md), test summary, case studies, version history, release notes, credits and technical details |
 | `dev/` | Patch sources and the emulator test suite (needs your own factory dump; none is included) |
 | `branding/` | Logo pack: SVG and PNG, text converted to shapes |
 | `photos/` | Wiring and label photos used by the guides |

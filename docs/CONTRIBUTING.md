@@ -10,6 +10,7 @@ Thanks for helping test Faux Pi.
   chamber, the temperature shown and how long into the run.
 - **Code changes:** keep the kit's rules: no Creality firmware in the repo, every patch
   checked before it is written, and a matching test in `dev/` for firmware changes.
+  After editing a guide (`.md`) or a text in `dev/docs-src/`, run `python dev/make_doc_pdfs.py` to rebuild its PDF.
   After editing kit files, rebuild `SHA256SUMS.txt`.
 - **Docs and wording:** `python dev/ci/docs_lint.py` checks the writing rules (NO 5V first,
   claim wording, step order, box headers, on-screen colors, US spelling, privacy); they are

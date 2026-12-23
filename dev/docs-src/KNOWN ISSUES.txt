@@ -126,7 +126,7 @@ TEMPERATURE
   - The default per-chamber values come from the test unit, where they read
     within 1.5 C of the setting from 40 to 100 C on both chambers
     (2026-11-27/28). Your dryer may need its own (CALIBRATION - DMM and
-    K-type method.html, then step 7).
+    K-type method.pdf, then step 7).
 
 FIXED
   - Step 6 (test report) stopped with "Setup hasn't been run yet" in a fresh

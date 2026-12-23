@@ -11,17 +11,19 @@ The rules:
   3. Claims: "120+ hours" always reads "120+ hours of long-term runs at 100 C"
      (history files exempt). No "can't brick" claims: wiring 5 V destroys the chip.
   4. US spelling (common UK forms).
-  5. Info box (class callout) headers are in Title Case.
-  6. On-screen text keeps the scripts' colors: [OK] green, [X] and STOP red.
+  5. Box headers (the bold first line of a > [!...] box) in the guides are in Title Case.
+  6. On-screen [OK] and [X] are bold in the guides (dev/make_doc_pdfs.py prints them green and red).
   7. Previous disclosure: no step number before the steps are introduced
      (README before "Getting started", guides before the Step 1 heading).
   8. Privacy: no real user names in paths; tester handles only in
      CONTRIBUTORS.md and release-note credits.
-  9. PDFs: each text in dev/docs-src has its PDF in the kit, built from the text as
-     it is now (dev/make_doc_pdfs.py).
+  9. PDFs: each text in dev/docs-src and each markdown guide has its PDF in the kit,
+     built from the text as it is now (dev/make_doc_pdfs.py).
+ 10. No merge leftovers (<<<<<<<, >>>>>>>) in any text file.
+ 11. Links and pictures in the guides and the README point to files and headings that exist.
 Judgment calls (tone, clarity, accuracy) need a human review.
 """
-import hashlib, os, re, subprocess, sys
+import hashlib, os, re, subprocess, sys, urllib.parse
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 os.chdir(ROOT)
@@ -30,7 +32,9 @@ os.chdir(ROOT)
 # that police current wording skip them.
 HISTORY = {'docs/CHANGELOG.md', 'docs/VERSION.txt', 'docs/RELEASE-NOTES.md'}
 LEGAL = {'LICENSE.txt', 'LICENSE-DOCS.txt', 'THIRD-PARTY NOTICES.txt'}
-GUIDES = ['GUIDE.html', 'SCHOOL LAB EDITION/GUIDE.html']
+GUIDES = ['GUIDE.md', 'SCHOOL LAB EDITION/GUIDE.md']
+CAL = 'CALIBRATION - DMM and K-type method.md'
+PAGES = GUIDES + [CAL, 'SCHOOL LAB EDITION/' + CAL, 'docs/TESTER COVER NOTE.md']  # read on GitHub, PDFs in the kit
 
 problems = []
 def bad(path, line, rule, text=''):
@@ -53,11 +57,8 @@ def read(path):
 def lineno(text, pos):
     return text.count('\n', 0, pos) + 1
 
-def strip_images(t):
-    return re.sub(r'data:image/[a-z+]+;base64,[A-Za-z0-9+/=]+', 'IMG', t)
-
 files = tracked()
-docs = [f for f in files if f.endswith(('.txt', '.md', '.html'))
+docs = [f for f in files if f.endswith(('.txt', '.md'))
         and not f.startswith(('third_party/', '.github/')) and f != 'SHA256SUMS.txt'
         and f not in LEGAL]
 
@@ -68,12 +69,10 @@ for f in files:
         bad(f, 0, 'local or personal file committed (virtual environment, cache, backup or firmware image)')
 
 # 2. NO 5V warning comes first.
-for f in GUIDES + ['docs/TESTER COVER NOTE.html']:
-    t = strip_images(read(f))
-    body = t[t.find('<body'):]
-    first_box = re.search(r'<div class="(stop5v|callout)', body)
-    if not first_box or first_box.group(1) != 'stop5v':
-        bad(f, 0, 'the first box in the page must be the red NO 5V Warning Dialog (class stop5v)')
+for f in GUIDES + ['docs/TESTER COVER NOTE.md']:
+    first_box = re.search(r'^> \[!(\w+)\]\n((?:>.*\n)+)', read(f), re.M)
+    if not first_box or first_box[1] != 'CAUTION' or '# NO 5V' not in first_box[2]:
+        bad(f, 0, 'the first box in the page must be the red [!CAUTION] box with the "# NO 5V" line')
 t = read('README.md')
 caution = t.find('[!CAUTION]')
 if caution < 0 or caution > t.find('\n## ') or '5V' not in t[caution:caution + 300]:
@@ -110,7 +109,7 @@ for f in docs:
             continue
         bad(f, lineno(t, m.start()), f'US spelling: "{m.group(0)}"', line)
 
-# 5. Info boxes (class callout) use Title Case headers.
+# 5. Boxes use Title Case headers.
 SMALL = {'a', 'an', 'the', 'and', 'or', 'but', 'nor', 'of', 'to', 'in', 'on', 'for', 'at', 'by', 'with', 'from', 'as', 'vs'}
 def title_case_ok(h):
     words = re.findall(r"[A-Za-z][\w'’-]*", h)
@@ -121,27 +120,20 @@ def title_case_ok(h):
         elif not w[0].isupper():
             return False
     return True
-for f in [x for x in docs if x.endswith('.html')]:
-    t = strip_images(read(f))
-    for m in re.finditer(r'<div class="callout[^"]*">\s*<strong>(.*?)</strong>', t, re.S):
-        h = re.sub('<[^>]+>', '', m.group(1)).strip()
-        if not title_case_ok(h):
-            bad(f, lineno(t, m.start()), 'info box header must be Title Case', h)
+for f in PAGES:
+    t = read(f)
+    for m in re.finditer(r'^> \[!\w+\]\n> (.*)', t, re.M):
+        h = re.fullmatch(r'\*\*(.+)\*\*', m[1])
+        if h and not title_case_ok(h[1].replace("ST-Link's 3.3V", 'X')):
+            bad(f, lineno(t, m.start()), 'box header must be Title Case', h[1])
+        elif not h and not m[1].startswith('# NO 5V'):
+            bad(f, lineno(t, m.start()), 'a box starts with its header in bold', m[1])
 
-# 6. On-screen colors: [OK] green, [X] and STOP red, in every .html doc.
-for f in [x for x in docs if x.endswith('.html')]:
-    t = strip_images(read(f))
-    plain = re.sub(r'<(style|script)\b.*?</\1>', lambda m: ' ' * len(m.group(0)), t, flags=re.S)
-    for m in re.finditer(r'\[OK\]|\[X\]|\bSTOP\b', plain):
-        tok = m.group(0)
-        want = 'ok' if tok == '[OK]' else 'bad'
-        before = plain[max(0, m.start() - 40):m.start()]
-        if not re.search(r'class="' + want + r'">\s*$', before):
-            bad(f, lineno(t, m.start()), f'{tok} must be in <span class="{want}"> ({"green" if want == "ok" else "red"})', plain[m.start() - 30:m.end() + 20])
-    if re.search(r'class="(ok|bad)"', plain):
-        for cls in ('ok', 'bad'):
-            if re.search(r'class="' + cls + '"', plain) and not re.search(r'\.' + cls + r'\b[^{]*\{', t):
-                bad(f, 0, f'uses class "{cls}" but has no .{cls} style')
+# 6. On-screen results are bold, so the PDFs can print them in the scripts' colors.
+for f in PAGES:
+    t = read(f)
+    for m in re.finditer(r'(?<!\*\*)\[(OK|X)\]', t):
+        bad(f, lineno(t, m.start()), f'{m[0]} must be bold: **{m[0]}**', t[m.start() - 30:m.end() + 20])
 
 # 7. Previous disclosure: no step number before the steps are introduced.
 t = read('README.md')
@@ -149,23 +141,23 @@ end = t.find('## Getting started')
 for m in re.finditer(r'\bsteps? [1-7]\b', t[:end], re.I):
     bad('README.md', lineno(t, m.start()), 'names a step before "Getting started" introduces the steps', t[m.start() - 30:m.end() + 20])
 for f in GUIDES:
-    t = strip_images(read(f))
-    first = re.search(r'<h2[^>]*>\s*Step 1', t)
+    t = read(f)
+    first = re.search(r'^## Step 1', t, re.M)
     if not first:
         bad(f, 0, 'no "Step 1" heading found')
         continue
-    head = re.sub(r'<title>.*?</title>', '', t[:first.start()], flags=re.S)
-    for m in re.finditer(r'\bsteps? [1-7]\b', re.sub('<[^>]+>', ' ', head), re.I):
+    head = re.sub(r'\]\([^)]*\)', ']', t[:first.start()])  # link addresses aren't text
+    for m in re.finditer(r'\bsteps? [1-7]\b', head, re.I):
         bad(f, 0, 'names a step before the Step 1 heading', m.group(0))
 
 # 8. Privacy: no real user names in paths; tester handles only where credits are allowed.
 CREDIT_OK = {'docs/CONTRIBUTORS.md', 'docs/RELEASE-NOTES.md'}
 HANDLES = ['SK360', 'confuzled-dev']
 EXAMPLE_NAMES = {'JOHNSM~1'}  # made-up names the docs use on purpose
-for f in [x for x in files if x.endswith(('.txt', '.md', '.html', '.bat', '.sh', '.py', '.yml'))
+for f in [x for x in files if x.endswith(('.txt', '.md', '.bat', '.sh', '.py', '.yml'))
           and not x.startswith('third_party/') and x != 'dev/ci/docs_lint.py']:
     check_paths = f in docs
-    t = strip_images(read(f))
+    t = read(f)
     for m in re.finditer(r'[A-Za-z]:\\+Users\\+([^\\\s"\'<>%]+)|/(?:home|Users)/([A-Za-z][\w.-]*)', t):
         name = m.group(1) or m.group(2)
         if not check_paths or name in EXAMPLE_NAMES or name.lower() in ('public', 'default', 'runner', 'user', 'username', 'you', 'yourname', 'name', 'me', 'shared', '<user>'):
@@ -178,14 +170,40 @@ for f in [x for x in files if x.endswith(('.txt', '.md', '.html', '.bat', '.sh',
 
 # 9. PDFs match their text. make_doc_pdfs.py ends each PDF with its text's checksum.
 SRC = 'dev/docs-src/'
-for f in [x for x in files if x.startswith(SRC) and x.endswith('.txt')]:
-    pdf = f[len(SRC):-4] + '.pdf'
+for f in [x for x in files if x.startswith(SRC) and x.endswith('.txt')] + PAGES:
+    pdf = os.path.splitext(f[len(SRC):] if f.startswith(SRC) else f)[0] + '.pdf'
     if pdf not in files:
         bad(f, 0, f'no PDF for this text: {pdf} (run dev/make_doc_pdfs.py)')
         continue
     want = hashlib.sha256(open(f, 'rb').read().replace(b'\r\n', b'\n')).hexdigest().encode()
     if want not in open(pdf, 'rb').read()[-200:]:
         bad(pdf, 0, 'the PDF is older than its text (run dev/make_doc_pdfs.py)')
+
+# 10. No merge leftovers.
+for f in files:
+    data = open(f, 'rb').read()
+    if b'\0' in data[:8000]:
+        continue
+    for m in re.finditer(rb'^(<{7} |>{7} )', data, re.M):
+        bad(f, data.count(b'\n', 0, m.start()) + 1, 'merge leftover: keep one version and delete the markers')
+
+# 11. Links and pictures lead somewhere.
+def anchors(t):
+    found = set(re.findall(r'<a id="([^"]+)">', t))
+    for h in re.findall(r'^#{1,6} (.+)', re.sub(r'```.*?```', '', t, flags=re.S), re.M):
+        found.add(re.sub(r'[^\w\- ]', '', h.strip().lower()).replace(' ', '-'))
+    return found
+for f in PAGES + ['README.md']:
+    t = read(f)
+    for m in re.finditer(r'\]\(([^)\s]+)\)|(?:src|srcset)="([^"]+)"', t):
+        path, _, anchor = urllib.parse.unquote(m[1] or m[2]).partition('#')
+        if re.match(r'https?:', path):
+            continue
+        full = os.path.normpath(os.path.join(os.path.dirname(f), path)) if path else f
+        if not os.path.exists(full):
+            bad(f, lineno(t, m.start()), 'link to a file that is not in the kit', path)
+        elif anchor and anchor not in anchors(read(full)):
+            bad(f, lineno(t, m.start()), 'link to a heading that does not exist', anchor)
 
 if problems:
     print('Docs check: %d problem(s). The rules are listed at the top of dev/ci/docs_lint.py.' % len(problems))
