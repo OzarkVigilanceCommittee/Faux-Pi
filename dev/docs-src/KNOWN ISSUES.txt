@@ -167,6 +167,12 @@ HEAT LEVELS ABOVE 90 C
     hottest heater reading in its real runs was 131 C, at the 100 C setting.
     E1 in either chamber stops both chambers; restart the dryer to clear it.
     Report any E code with the setting, side and time into the run.
+  - Some dryers' heaters switch themselves off for a while at the 100 C
+    level, with no E code. On one other dryer, running different firmware,
+    both heaters did this repeatedly, at heater readings of about 116 to
+    129 C. V8.14(b) can run a heater at up to 130 C and doesn't detect this.
+    If a chamber's heat drops while it should be warming, use a lower heat
+    level and report it.
   - The case is plastic (Creality lists ABS/PA/PC). Watch for warping,
     discoloration or a hot-plastic smell near the heaters and the lid.
   - One tester has run 115 C for hundreds of hours on a different mod (the
