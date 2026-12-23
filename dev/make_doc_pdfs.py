@@ -7,7 +7,7 @@ markdown on GitHub and the PDF in the kit.
 Edit the text, run this, then update SHA256SUMS.txt. Each PDF ends with the checksum of its
 text, so dev/ci/docs_lint.py can tell when a PDF is out of date.
 
-Needs Chromium with Playwright: pip install playwright markdown-it-py; playwright install chromium
+Needs Chromium with Playwright: pip install -r requirements-dev.txt; playwright install chromium
 (or set CHROMIUM to the program file of a Chromium you already have)
 Run from the kit folder: python3 dev/make_doc_pdfs.py [part of a file name]
 """

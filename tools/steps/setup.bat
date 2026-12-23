@@ -58,13 +58,33 @@ goto :fail
 :pipok
 "%VPY%" -m pip install --upgrade pip --quiet --disable-pip-version-check
 echo        Installing pyOCD (the flashing tool)...
-"%VPY%" -m pip install "pyocd>=0.36" --quiet --disable-pip-version-check
+"%VPY%" -m pip install -r "%ROOT%requirements.txt" --quiet --disable-pip-version-check
 if errorlevel 1 goto :fail
 echo.
 echo  [3/4] Downloading support for the dryer's chip (GD32F303). Can take 1-3 minutes...
 "%VPY%" -m pyocd list --targets 2>nul | findstr /i "gd32f303cb" >nul
 if not errorlevel 1 goto :packok
 "%VPY%" -m pyocd pack install gd32f303cb
+rem One failed download leaves this chip out of pyOCD's list, and pyOCD keeps that list.
+set TRIES=0
+:packcheck
+"%VPY%" -m pyocd list --targets 2>nul | findstr /i "gd32f303cb" >nul
+if not errorlevel 1 goto :packok
+set /a TRIES+=1
+if %TRIES% GTR 3 goto :fail
+echo        The chip list is incomplete (a download failed). Downloading it again...
+rem Wait 10 seconds before the second try and 30 before the third (ping works as a timer).
+if %TRIES%==2 ping -n 11 127.0.0.1 >nul
+if %TRIES%==3 ping -n 31 127.0.0.1 >nul
+"%VPY%" -m pyocd pack install --update gd32f303cb
+goto :packcheck
+:packok
+"%VPY%" -m pyocd pack install gd32f303cb
+"%VPY%" -m pyocd list --targets 2>nul | findstr /i "gd32f303cb" >nul
+if not errorlevel 1 goto :packok
+rem One failed download leaves this chip out of pyOCD's list, and pyOCD keeps that list.
+echo        The chip list is incomplete (a download failed). Downloading it again...
+"%VPY%" -m pyocd pack install --update gd32f303cb
 "%VPY%" -m pyocd list --targets 2>nul | findstr /i "gd32f303cb" >nul
 if errorlevel 1 goto :fail
 :packok
@@ -95,6 +115,8 @@ exit /b 1
 rem Find Python 3.8-3.13. Newer versions (3.14+) don't have pyOCD's parts for Windows yet.
 :findpy
 set "PY="
+rem FAUXPI_PYTHON: use this Python instead (the automatic tests set it)
+if defined FAUXPI_PYTHON call :trypy "%FAUXPI_PYTHON%"
 for %%V in (312 313 311) do if not defined PY if exist "%LOCALAPPDATA%\Programs\Python\Python%%V\python.exe" call :trypy "%LOCALAPPDATA%\Programs\Python\Python%%V\python.exe"
 for %%V in (3.12 3.13 3.11) do if not defined PY if exist "%LOCALAPPDATA%\Python\pythoncore-%%V-64\python.exe" call :trypy "%LOCALAPPDATA%\Python\pythoncore-%%V-64\python.exe"
 if not defined PY call :trypy python

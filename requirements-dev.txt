@@ -1,0 +1,16 @@
+# For work on the firmware, tests and documents. Not needed to flash a dryer.
+# Use Python 3.12 or 3.13:  pip install -r requirements-dev.txt
+-r requirements.txt
+
+# Emulator tests and the patch assembler
+unicorn==2.1.4
+keystone-engine==0.9.2
+capstone==5.0.9
+
+# dev/make_doc_pdfs.py (then run: playwright install chromium)
+markdown-it-py>=4,<5
+playwright>=1.60,<2
+
+# dev/cc2/fit, the heater curve fit
+numpy>=2.1,<3
+scipy>=1.15,<2

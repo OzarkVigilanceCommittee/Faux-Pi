@@ -27,7 +27,7 @@ BASH = "/bin/bash" if sys.platform == "darwin" else "bash"
 
 def run(name, what, scenario=None, stdin="", rc=None, must=(), mustnot=(), count=None, kit=KIT, timeout=300):
     """what = step name ("test", "menu", ...). Records PASS/FAIL with the reason."""
-    env = dict(os.environ, FAUXPI_UNATTENDED="1")
+    env = dict(os.environ, FAUXPI_UNATTENDED="1", FAUXPI_PYTHON=sys.executable)
     env.pop("FAUXPI_MOCK_PYOCD", None)
     if scenario:
         env.update(FAUXPI_MOCK_PYOCD=MOCK, FAUXPI_MOCK_SCENARIO=scenario,
@@ -134,18 +134,38 @@ def mismatch_test():
         print("  " + "\n  ".join(problems))
 
 
+# Takes the dryer's chip and the rest of its pack out of pyOCD's saved list, like a
+# failed download does.
+DROP_CHIP = """
+import json, cmsis_pack_manager
+path = cmsis_pack_manager.Cache(True, False).index_path
+index = json.load(open(path, encoding="utf-8"))
+pack = lambda device: (device["from_pack"]["vendor"], device["from_pack"]["pack"])
+chip = next(v for k, v in index.items() if k.upper().startswith("GD32F303CB"))
+left = {k: v for k, v in index.items() if pack(v) != pack(chip)}
+with open(path, "w", encoding="utf-8") as f:
+    json.dump(left, f)
+"""
+
+
 def core_tests(setup):
     noisy = ("ParseError", "load-svd", "Traceback")
+    pyver = "Python %d.%d." % sys.version_info[:2]    # setup must use the Python this test runs on
     if setup:
         run("Setup (real: Python env, pyOCD, chip pack, self-test)", "setup",
-            rc=0, must=["SETUP COMPLETE"], timeout=1800)
+            rc=0, must=["SETUP COMPLETE", pyver], timeout=1800)
         # A setup that stopped partway leaves an environment without pip
         # (seen on Ubuntu without python3.X-venv). The next setup must rebuild it.
         venv = os.path.join(KIT, ".venv" if WIN else ".venv-linux")
         shutil.rmtree(venv, ignore_errors=True)
         subprocess.run([sys.executable, "-m", "venv", "--without-pip", venv], check=True)
         run("Setup again after a half-made environment (no pip) rebuilds it", "setup",
-            rc=0, must=["incomplete - rebuilding", "SETUP COMPLETE"], timeout=1800)
+            rc=0, must=["incomplete - rebuilding", "SETUP COMPLETE", pyver], timeout=1800)
+        # One failed download leaves the chip out of pyOCD's saved list (seen on GitHub).
+        vpy = os.path.join(venv, "Scripts", "python.exe") if WIN else os.path.join(venv, "bin", "python")
+        subprocess.run([vpy, "-c", DROP_CHIP], check=True)
+        run("Setup again with the chip missing from pyOCD's list downloads the list again", "setup",
+            rc=0, must=["chip list is incomplete", "SETUP COMPLETE"], timeout=1800)
     reset_board_state()
     run("Test connection: no ST-Link", "test", "noprobe", rc=1, must=["can't see the ST-Link"])
     run("Test connection: chip doesn't answer", "test", "nochip", rc=1,

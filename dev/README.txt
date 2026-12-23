@@ -54,7 +54,7 @@ old\V8.13.dev\       Convection Cooking 2 and J26 command code of V8.13.dev, rec
 stops are at 0x0800A000-0x0800AFFF.)
 test_partial.py     step 3 and a chip left part-written by a stopped flash (python test_partial.py)
 
-Needs: pip install unicorn keystone-engine capstone
+Needs: pip install -r requirements-dev.txt  (in the kit folder; Python 3.12 or 3.13)
 Run:   set DFK_FACTORY=..\backups\<board id>\MY_FACTORY_BACKUP.bin
        python test_oscal.py
 No firmware images are included; the tests build everything from your own dump.
