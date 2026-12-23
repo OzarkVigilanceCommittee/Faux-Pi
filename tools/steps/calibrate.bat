@@ -30,7 +30,7 @@ echo  Calculating...
 if errorlevel 1 goto :fail
 echo.
 echo  =====================================================================
-echo   [OK] Saved. Run step 4 (Flash the mod) to put these values on the
+echo %OKC%  [OK] Saved. Run step 4 (Flash the mod) to put these values on the%ENDC%
 echo   dryer. They become its starting values; step 4 clears any on-screen
 echo   points, because those were corrections to the old values.
 echo  =====================================================================
@@ -40,7 +40,7 @@ exit /b 0
 
 :fail
 echo.
-echo  [X] Nothing was changed. Fix the readings in the file and try again,
+echo %BADC% [X] Nothing was changed. Fix the readings in the file and try again,%ENDC%
 echo      or send a screenshot to whoever gave you this kit.
 echo.
 call "%~dp0..\pause.bat"

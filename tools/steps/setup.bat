@@ -22,7 +22,7 @@ winget install -e --id Python.Python.3.12 --scope user --accept-package-agreemen
 call :findpy
 if defined PY goto :havepy
 echo.
-echo  [X] Couldn't install Python automatically.
+echo %BADC% [X] Couldn't install Python automatically.%ENDC%
 echo      Install it from https://www.python.org/downloads/ (check "Add python.exe to PATH"),
 echo      then run this script again.
 goto :fail
@@ -51,7 +51,7 @@ if not exist "%VPY%" goto :fail
 "%VPY%" -m pip --version >nul 2>&1
 if not errorlevel 1 goto :pipok
 echo.
-echo  [X] Python made the environment without pip. Reinstall Python from
+echo %BADC% [X] Python made the environment without pip. Reinstall Python from%ENDC%
 echo      https://www.python.org/downloads/ (default options), then run setup again.
 rmdir /s /q "%ROOT%.venv"
 goto :fail
@@ -75,7 +75,7 @@ echo  [4/4] Self-test (checks the kit's tools without touching any hardware)...
 if errorlevel 1 goto :fail
 echo.
 echo  =====================================================================
-echo   [OK] SETUP COMPLETE.
+echo %OKC%  [OK] SETUP COMPLETE.%ENDC%
 echo   Next: plug in the ST-Link and choose 2 (Test connection) in the menu
 echo  =====================================================================
 echo.
@@ -85,7 +85,7 @@ exit /b 0
 :fail
 echo.
 echo  =====================================================================
-echo   [X] SETUP DID NOT FINISH. Nothing was changed on the dryer.
+echo %BADC%  [X] SETUP DID NOT FINISH. Nothing was changed on the dryer.%ENDC%
 echo   Send a screenshot of this window to whoever gave you this kit.
 echo  =====================================================================
 echo.

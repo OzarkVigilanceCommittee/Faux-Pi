@@ -15,7 +15,7 @@ import oscal_build as ob, ao_build as ab
 import plant
 from harness import Board
 from tools_t import ch
-from test_alwayson import time_digits
+from test_alwayson import time_digits, start_settings
 
 CNT = (0x20000540, 0x20000544)
 SETT = (0x2000074B, 0x20000750)
@@ -37,6 +37,7 @@ class Rig:
             else bytearray(mkimg.kit_percal())
         if KIND == 'percal': aotimer.apply(img)
         if maxc != 90: setmax.apply(img, maxc)
+        start_settings(img)
         self.b = Board(bytes(img), 24, 24); self.d = self.b.d
         self.p = plant.Plant(self.b); self.p.L = GentleChamber(); self.p.R = GentleChamber()
         self.log = []; self.e_seen = False; self.both_on = 0; self.samples = 0

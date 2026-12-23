@@ -230,7 +230,7 @@ ask_max() {
     eval "$PICK"
     [ "$MAXC" = 90 ] && return 0
     [ "$TESTED" = 1 ] && break
-    say; warn "  NOT YET TESTED: $LEVEL ($MAXC C) hasn't been run on a real dryer yet. See KNOWN ISSUES.txt."
+    say; warn "  NOT YET TESTED: $LEVEL ($MAXC C) hasn't been run on a real dryer yet. See KNOWN ISSUES.pdf."
     say "    - Put a thermocouple in each chamber and watch the first runs."
     say "    - Stay nearby. Stop if you see an E code, smell hot plastic, or see"
     say "      any warping."
@@ -251,7 +251,7 @@ calibrate_next() {   # shown right after a successful step 4
   say "  thermocouple at the spool, pick how you want to correct them:"; say
   say "    1 = On the dryer itself (no re-flash). At 4-5 settings per chamber,"
   say "        match the display to the probe with the dryer's buttons."
-  say "        How: \"ON-SCREEN CALIBRATION.txt\"."
+  say "        How: \"ON-SCREEN CALIBRATION.pdf\"."
   say "    2 = Readings on the computer. Write down the probe reading at 40, 55,"
   say "        70, 85 and 100 C in each chamber (a two-probe meter does both"
   say "        chambers at once), enter them with  bash fauxpi.sh calibrate,"
@@ -264,7 +264,7 @@ calibrate_next() {   # shown right after a successful step 4
   case "$CP" in
     1) say; say "  On the dryer: probe at the spool, set the chamber, wait until steady,"
        say "  hold UP+DOWN about 2 s until CAL blinks, press SET twice, then UP/DOWN"
-       say "  until the display matches the probe. SET saves. Details: ON-SCREEN CALIBRATION.txt"
+       say "  until the display matches the probe. SET saves. Details: ON-SCREEN CALIBRATION.pdf"
        printf '%s | kit %s | calibration next: on the dryer\n' "$(stamp)" "$KITVER" >> "$FLASHLOG" ;;
     2) say; say "  Measure 40, 55, 70, 85 and 100 C in each chamber, then run"
        say "  bash fauxpi.sh calibrate  and  bash fauxpi.sh flash  again."
@@ -297,17 +297,25 @@ cmd_flash() {
   if [ -n "${FAUXPI_PLAIN_PERCHAMBER:-}" ]; then
     "$VPY" -I "$ROOT/tools/make_percal.py" "$MYMOD" "$MYMODPC" || exit 1
     "$VPY" -I "$ROOT/tools/aotimer.py" "$MYMODPC" || exit 1
+    "$VPY" -I "$ROOT/tools/steadyheat.py" "$MYMODPC" || exit 1
+    "$VPY" -I "$ROOT/tools/safetystops.py" "$MYMODPC" || exit 1
     FWFILE="$MYMODPC"; CALNOTE="per-chamber, see tools/per_chamber_calibration.txt"
     say; say "  Using the PLAIN per-chamber build (FAUXPI_PLAIN_PERCHAMBER is set):"
     say "  no on-screen calibration on the dryer."
   else
     "$VPY" -I "$ROOT/tools/make_oscal.py" "$MYMOD" "$MYMODOS" "$BACKUPS/ONSCREEN_POINTS.bin" || exit 1
+    "$VPY" -I "$ROOT/tools/uartstat.py" "$MYMODOS" || exit 1
+    "$VPY" -I "$ROOT/tools/j26cmd.py" "$MYMODOS" || exit 1
+    "$VPY" -I "$ROOT/tools/steadyheat.py" "$MYMODOS" || exit 1
+    "$VPY" -I "$ROOT/tools/safetystops.py" "$MYMODOS" || exit 1
     FWFILE="$MYMODOS"; CALNOTE="on-screen calibration"
     say; say "  Calibration: per-chamber starting values (above), with on-screen"
     say "  calibration built in for fine-tuning on the dryer after this step."
   fi
   ask_max || exit 1
   say; say "  Heat level: $LEVEL ($MAXC C)"
+  # Always the last change to the image: it saves a checksum of the finished program.
+  [ -n "${FAUXPI_PLAIN_PERCHAMBER:-}" ] || "$VPY" -I "$ROOT/tools/j26updater.py" "$FWFILE" "$KITVER $MAXC C" || exit 1
   say; say "  The flasher will show a safety warning. Type 1 and press Enter to flash."; say
   if "$VPY" -I "$FLASHER" write "$FWFILE"; then
     printf '%s | kit %s | step 4 flash mod | %s %s C | calibration %s | board %s | backup check %s | RESULT OK, verified\n' \

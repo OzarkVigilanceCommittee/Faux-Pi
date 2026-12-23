@@ -50,7 +50,7 @@ echo   couldn't start). Run step 1 (Setup) first for a full report.
 
 :open
 echo.
-echo  [OK] Opening the report in Notepad - fill in the blanks and save it.
+echo %OKC% [OK] Opening the report in Notepad - fill in the blanks and save it.%ENDC%
 if not defined FAUXPI_UNATTENDED start "" notepad "%ROOT%TEST REPORT.txt"
 echo.
 call "%~dp0..\pause.bat"
@@ -58,6 +58,6 @@ exit /b 0
 
 :fail
 echo.
-echo  [X] Couldn't make the report. Send a screenshot to whoever gave you this kit.
+echo %BADC% [X] Couldn't make the report. Send a screenshot to whoever gave you this kit.%ENDC%
 call "%~dp0..\pause.bat"
 exit /b 1

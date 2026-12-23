@@ -160,6 +160,15 @@ def flush():
         _state["partial"] = ""
 
 
+def log_only(text):
+    """One line for session_log.txt only, not shown on screen (e.g. pyOCD's harmless
+    "Invalid coresight component" warning). Nothing happens when logging is off."""
+    if not _state["on"]:
+        return
+    flush()
+    _line(text)
+
+
 def note(text):
     """One plain flash_log.txt line, e.g. the step 2 reading of the ST-Link's 3.3V pin."""
     if not enabled():

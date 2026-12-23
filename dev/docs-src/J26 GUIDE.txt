@@ -1,0 +1,123 @@
+FAUX PI V8.14(b) - J26 GUIDE (2026-12-23)
+
+J26 is a 3-hole port on the dryer's board. With a small adapter and a
+Windows laptop you can log a run, draw graphs and put later versions on the
+dryer without the ST-Link. It's optional. Drying and calibration work
+without it.
+
+##############################################################
+##  !!  THE DRYER HAS MAINS POWER WHILE YOU USE J26  !!     ##
+##  Nobody has confirmed that its board is isolated from   ##
+##  mains. PUT A USB ISOLATOR BETWEEN THE LAPTOP AND THE    ##
+##  ADAPTER. Wire J26 only with the dryer UNPLUGGED from    ##
+##  the wall, and close the case before you plug it in.     ##
+##############################################################
+
+BEFORE YOU WIRE
+---------------
+  - Never touch the board while the dryer is plugged in.
+  - Connect signals and GND only. The adapter's VCC pin stays EMPTY. 5 V on
+    the board destroys the dryer's chip.
+  - Unplug the adapter from the laptop before any step that uses the ST-Link.
+    With both connected, a flash can stop part way.
+
+WHAT YOU NEED
+-------------
+  - V8.14(b) already on the dryer (steps 1 to 4 with the ST-Link). That flash
+    puts on the part that takes later updates.
+  - A USB-TTL adapter set to 3.3 V. If it has a voltage jumper, set it to 3V3.
+    Measure TXD to GND with a multimeter first: about 3.3 V, never 5 V.
+  - A USB isolator, 12 Mbps "full speed" or better.
+  - Three wires from J26 to the adapter.
+  - A Windows laptop on its charger. The update files don't run on Linux or
+    macOS.
+
+WIRING (dryer board header J26: TX RX GND)
+------------------------------------------
+J26 is the 3-hole column to the left of J25. Dryer UNPLUGGED:
+
+  J26 GND  -> adapter GND
+  J26 TX   -> adapter RXD
+  J26 RX   -> adapter TXD
+  Nothing  -> adapter VCC. Leave it EMPTY.
+
+The log works without the TXD wire. Commands and updates need it. For a long
+cable, twist each signal wire with its own GND wire.
+
+LOG A RUN
+---------
+  1. Plug the isolator and adapter into the laptop.
+  2. Open the folder "J26 USB logger" and run "Show COM ports.bat". The
+     adapter should be in the list. If it isn't, install its driver.
+  3. Plug the dryer in and run "Start the J26 log.bat". If it asks which port
+     is the adapter, type the number.
+  4. A line with both chambers appears every 10 seconds. Start your run on the
+     dryer's panel as usual.
+  5. Type a note and press Enter to put it in the log with the time.
+  6. Close the window to stop. Graph pages open in your browser.
+
+The logs are in "J26 USB logger\J26 logs". If the kit is inside a folder named
+FauxPi, or your Desktop has one, they are in that folder's "J26 logs".
+
+COMMANDS IN THE LOG WINDOW
+--------------------------
+  /ping               does the dryer take commands?
+  /start left 60 30   start a chamber: temperature C, minutes
+  /temp left 70       change the running temperature
+  /time left 10       change the minutes left
+  /stop left          stop a chamber
+  /panel              the dryer's screen and buttons in your browser
+  /help               the full list
+
+  - Stay near the dryer when you start heat from the laptop. A long press on
+    the chamber button always stops it.
+  - Don't use /elemlimit. It raises the heater's limit for one run, and it has
+    never been run on a real dryer.
+
+PHONE PAGE
+----------
+The log window shows an address and a 6-digit code. A phone on the same Wi-Fi
+can watch the run and add notes. It can't send the dryer commands. If Windows
+asks about Python and networks, allow Private and not Public.
+
+UPDATE THE DRYER OVER J26
+-------------------------
+  1. Copy the backups folder from your old kit into the new one, and run
+     step 1 (Setup) in the new kit.
+  2. Turn both chambers off and let the dryer cool. Close the log window.
+  3. In the new kit, run "Update over the J26 cable.bat".
+  4. Pick your heat level, read what it's about to install, and type UPDATE.
+  5. Wait 1 to 4 minutes with the cable connected and the dryer plugged in.
+     The screen shows UPdAtE and both fans run. The heaters are held off. The
+     normal screen comes back when it's done.
+  6. Go on only after [OK].
+
+"Undo the last J26 update.bat" puts back the version from before. Your
+calibration points and settings stay on the dryer both ways.
+
+IF AN UPDATE STOPS
+------------------
+  - Cable or laptop dropped out: wait a minute. The dryer starts its old
+    version by itself, or the new one if all of it had arrived.
+  - Power cut: plug the dryer back in. It starts a complete version or
+    finishes the update.
+  - The screen shows UPdErr, or the normal screen isn't back after 5 minutes:
+    there may be no complete version on the dryer. The heaters stay off. Run
+    the update again.
+  - Nothing helps: unplug the adapter and use step 4 with the ST-Link.
+
+WHAT HAS BEEN TESTED
+--------------------
+  - On the developer's dryer: the log on many runs, commands, 20 stops and
+    restarts sent from the laptop, five updates and one undo. One
+    update came right after a hot run (heater at 77 C): the fans ran for 2
+    minutes first. With the adapter pulled out, or the dryer unplugged, while
+    an update was arriving, the old version came back.
+  - In the emulator only: a power cut in the last moment, while the version on
+    the dryer is being replaced. UPdErr has not been seen on a real dryer.
+  - Not tested: other dryers, other adapters, other laptops.
+
+Faux Pi by OzarkVigilanceCommittee.
+Copyright (c) 2026 OzarkVigilanceCommittee.
+Code: MIT license (LICENSE.txt). Documents and photos: CC BY 4.0
+(LICENSE-DOCS.txt). Credit and use of the name: NOTICE.txt.

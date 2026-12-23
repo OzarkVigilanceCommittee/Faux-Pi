@@ -112,16 +112,16 @@ class Dryer:
     in_tick = False
     def _systick(self):
         mu = self.mu
-        saved = [mu.reg_read(r) for r in REGS]
+        saved = mu.context_save()
         pc = mu.reg_read(UC_ARM_REG_PC)
-        sp = (saved[13] - 0x80) & ~7
+        sp = (mu.reg_read(UC_ARM_REG_SP) - 0x80) & ~7
         mu.reg_write(UC_ARM_REG_SP, sp)
         mu.reg_write(UC_ARM_REG_LR, MAGIC | 1)
         self.in_tick = True
         mu.emu_start(self.systick, MAGIC, count=5000)
         self.in_tick = False
         assert mu.reg_read(UC_ARM_REG_PC) == MAGIC, hex(mu.reg_read(UC_ARM_REG_PC))
-        for r, v in zip(REGS, saved): mu.reg_write(r, v)
+        mu.context_restore(saved)
         self.ms += 1
         return pc
 

@@ -77,7 +77,7 @@ def menu_lines():
         out.append(f"    {i} = {n:<{w}}  {c:>3} C   {note}")
     untested = [c for c, _, t in LEVELS if not t]
     if untested:
-        out.append(f"  {min(untested)} C and up are not tested on a real dryer yet. See KNOWN ISSUES.txt.")
+        out.append(f"  {min(untested)} C and up are not tested on a real dryer yet. See KNOWN ISSUES.pdf.")
     out.append(" " + "-" * 69)
     return out
 
@@ -109,7 +109,7 @@ def _cli(argv):
     data = bytearray(open(path, "rb").read())
     apply(data, m)
     open(path, "wb").write(bytes(data))
-    print(f"  Maximum set to {m} C, {level_name(m)} (F mode up to {f_limit(m)} F).")
+    print(f"  Maximum set to {m} C, {level_name(m)}.")
     return 0
 
 

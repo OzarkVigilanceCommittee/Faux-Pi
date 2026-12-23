@@ -9,7 +9,7 @@ WHAT EACH LICENSE COVERS
   present).
 
   DOCUMENTS AND PHOTOS: the guides and other text and .html documents, the
-  photos\ folder and the SCHOOL LAB EDITION\ folder (where present) are
+  docs\, photos\ and SCHOOL LAB EDITION\ folders (where present) are
   Copyright (c) 2026 OzarkVigilanceCommittee under the Creative Commons
   Attribution 4.0 International license (CC BY 4.0): see LICENSE-DOCS.txt.
 

@@ -16,18 +16,40 @@
 
 [![Kit tests](https://github.com/OzarkVigilanceCommittee/Faux-Pi/actions/workflows/kit-tests.yml/badge.svg)](https://github.com/OzarkVigilanceCommittee/Faux-Pi/actions/workflows/kit-tests.yml)
 
-**Same Pi, Hotter Oven.** Faux Pi is a free kit that upgrades the firmware of the
-Creality Space Pi X4 Lite filament dryer (model DB-06). The factory firmware stops at
-75 °C. Faux Pi raises that to 90 °C, with optional 95 and 100 °C heat levels, and adds
-features Creality doesn't offer.
+**Same Pi, Hotter Oven.** Faux Pi is a free firmware kit for the Creality Space Pi X4 Lite
+filament dryer (model DB-06), made and tested by OzarkVigilanceCommittee. The factory firmware
+stops at 75 °C. Faux Pi goes to 90 °C, with optional 95 and 100 °C levels, and lets you calibrate
+each chamber.
 
-**How it's tested:** 120+ hours of long-term runs at 100 °C, thermocouple calibration at 13
-settings per chamber, whole-firmware emulation, and automated kit tests on Windows, Linux and
-macOS on every change. [Details below](#how-its-tested).
+> **Status: public beta (V8.14(b)).** Tested mostly on one dryer, the developer's. Yours may behave
+> differently, so please [send a test report](https://github.com/OzarkVigilanceCommittee/Faux-Pi/issues/new/choose).
 
-> **Status: public beta (V8.8(b)).** Everything below has been tested on the developer's
-> dryer, and a tester has flashed this beta from a Mac. Your dryer is the real test: please
-> [send a test report](https://github.com/OzarkVigilanceCommittee/Faux-Pi/issues/new/choose).
+## How it's tested
+
+120+ hours of long-term runs at 100 °C, a thermocouple at 13 settings in each chamber, and automated
+kit tests on Windows, Linux and macOS on every change. New firmware runs in an emulator before it
+goes on a dryer.
+
+**[Test summary](docs/test-summary.md):** one page with what was tested, what failed and what isn't
+proven yet.
+
+**Three problems, start to finish:**
+
+- [An edge case: fan off after a quick restart](docs/case-studies/fan-off-heater-on.md): stopping a
+  chamber and restarting it within about 3 seconds can leave the fan off with the heater on. Seen on one
+  dryer and handled in V8.14(b). **On the factory firmware or an older beta, wait 10 seconds before you
+  restart a chamber.**
+- [The 3.3V pin that put out 4.7 volts](docs/case-studies/st-link-4.7-volts.md): a tester's report
+  that became a required safety check.
+- [A test that passed and shouldn't have](docs/case-studies/power-swings.md): what the simulator and
+  the pass rule both missed, and how it was fixed.
+
+## Who does what
+
+I set the goals and safety rules, run the hardware tests and calibration on my own dryer, and decide
+what ships. I use AI tools to write and analyze code, and in some logged runs to switch the heat on
+and off while I read the probe. New dryer firmware doesn't go to testers until it has passed on my
+own dryer.
 
 ## What you get
 
@@ -46,9 +68,15 @@ macOS on every change. [Details below](#how-its-tested).
   automatically if your wires can't keep up. Each connection's time and speed, and
   everything the tools print, are saved in your dryer's backup folder.
 - **Always On drying timer:** press past 48 h (or below 0 h) and the timer shows a slowly
-  blinking `--:On:--`; the chamber dries until you stop it. 90 °C and below, °C or °F,
+  blinking `--:On:--`; the chamber dries until you stop it. 90 °C and below,
   each chamber on its own. Nothing extra is written to the dryer's memory.
 - **Updated filament presets** (ABS, PETG, PA-CF, TPU) from manufacturers' drying data.
+- **Steady heater power:** the kit's own heater control holds the chamber without switching the heater
+  on and off, and keeps the heater at 130 °C or below.
+- **Safety stops:** a chamber stops by itself, and says why, if its fan is off, if the heater runs hard while
+  the air cools, or if the heater sensor doesn't follow the heater (tested in an emulator only so far).
+- **Annealing Mode** for printed parts: ramp, soak and slow cooldown from a menu on the dryer (one
+  45 °C run on a real dryer so far).
 - **Safety first:** the kit saves your dryer's own factory firmware before changing
   anything (the kit's undo step restores it), checks the factory version by checksum, verifies every
   write and keeps the factory protections (heater stop at 140 °C, sensor and lid checks).
@@ -74,19 +102,24 @@ picking a setting that's too hot for your filament or spool.
 | 90 °C, 95 °C and 100 °C | Passed; 100 °C on both chambers at once; 120+ hours of long-term runs at 100 °C so far |
 | 40 °C minimum, no false E2 | Passed |
 | Per-chamber calibration | Passed: within 1.5 °C from 40 to 100 °C on both chambers |
-| Always On timer | Passed: both ends of the timer, °C and °F, power cut, two jobs at once |
+| Heater control (new) | Passed: about 3 hours at 45, 60, 75 and 100 °C, empty chambers, no unnecessary power cuts |
+| Edge case: fan after a quick restart | Passed 29 of 29: 9 by hand, 20 by laptop |
+| Safety stops | Emulator only |
+| Annealing Mode | One 45 °C run, on an earlier dev build |
+| J26 log, commands and updates | Passed on one dryer: many logged runs, five updates (one after a hot run), one undo, and recovery from a pulled adapter and a power cut while an update was arriving. Power cut while the program is being replaced: emulator only |
+| Always On timer | Passed: both ends of the timer, power cut, two jobs at once |
 | Filament presets | Passed |
 | Backup, flash, verify, restore, test report | Passed (Windows) |
 | On-screen calibration | Passed: calibration on screen, points kept through a power cut |
-| Linux and macOS script | macOS: a tester flashed this beta on a real dryer (2026-12-09). Linux: checked without a dryer only |
+| Linux and macOS script | macOS: a tester flashed V8.8(b) on a real dryer (2026-12-09); at 100 °C the left chamber's display swung between 92 and 98 °C ([test summary](docs/test-summary.md)). Linux: checked without a dryer only |
 
-Full details: [KNOWN ISSUES.txt](KNOWN%20ISSUES.txt) and
-[WHAT THIS KIT CHANGES.txt](WHAT%20THIS%20KIT%20CHANGES.txt).
+Full details: [KNOWN ISSUES.pdf](KNOWN%20ISSUES.pdf) and
+[WHAT THIS KIT CHANGES.pdf](docs/WHAT%20THIS%20KIT%20CHANGES.pdf).
 
 ## Getting started
 
-1. Download the kit zip (`FauxPi-V8.8b.zip`, or the latest release) from the **Releases** page (it includes the USB driver tool).
-2. Read **START HERE.txt**, then **GUIDE.html**.
+1. Download the kit zip (`FauxPi-V8.14b.zip`, or the latest release) from the **Releases** page (it includes the USB driver tool).
+2. Read **START HERE.pdf**, then **GUIDE.html**.
 3. Double-click **`Faux Pi.bat`** on Windows and follow its menu, or press **G** for Guided
    (Linux and macOS: `bash fauxpi.sh`).
    Only move on when a step ends with **[OK]**.
@@ -99,7 +132,7 @@ thermocouple meter is optional, for calibration. First-timers and classrooms: se
 **Unplug the dryer from the wall whenever the case is open or the ST-Link is attached,
 and never connect the ST-Link's 5V pin.**
 
-## How it's tested
+## More on testing
 
 - **Measured, not assumed.** Calibration comes from a K-type thermocouple at the spool,
   read at 13 settings from 40 to 100 °C on each chamber, then fitted per chamber (within
@@ -133,6 +166,7 @@ dryer's own firmware.
 | --- | --- |
 | `Faux Pi.bat`, `tools/steps/`, `fauxpi.sh` | The menu and its steps, for Windows, and for Linux and macOS |
 | `tools/` | The patch builders, checks and helpers the steps call |
+| `docs/` | Test summary, case studies, version history, release notes, credits and technical details |
 | `dev/` | Patch sources and the emulator test suite (needs your own factory dump; none is included) |
 | `branding/` | Logo pack: SVG and PNG, text converted to shapes |
 | `photos/` | Wiring and label photos used by the guides |

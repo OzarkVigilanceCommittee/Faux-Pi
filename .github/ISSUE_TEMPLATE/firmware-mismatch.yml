@@ -1,0 +1,40 @@
+name: Firmware mismatch
+description: Step 3 said your dryer's program code is a different version
+title: "Firmware mismatch: "
+labels: ["firmware-mismatch"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Your dryer has a factory firmware version Faux Pi doesn't support yet.
+        Step 3 made a folder called **FIRMWARE MISMATCH** in your backup folder.
+        Attach or paste **FIRMWARE MISMATCH REPORT.txt** here. It only holds checksums.
+
+        **Do NOT attach the zip or any .bin file.** That is Creality's firmware, and this
+        page is public. We'll reply with a private way to send the zip.
+  - type: input
+    id: version
+    attributes:
+      label: Kit version
+      description: First line of START HERE.pdf, for example V8.14(b)
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: FIRMWARE MISMATCH REPORT.txt
+      description: Paste the report, or drag the .txt file in.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where and when you bought the dryer (optional)
+      description: Country and month is enough, for example "US, Nov 2026".
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you submit
+      options:
+        - label: I have NOT attached the zip or any .bin file (that is Creality's firmware).
+          required: true

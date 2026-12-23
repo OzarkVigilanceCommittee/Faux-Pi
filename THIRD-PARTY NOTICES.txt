@@ -12,7 +12,7 @@ Inspiration
   Verhogladov: https://github.com/verhogladov/creality-dryer-flasher
   This kit is a separate project and includes none of that project's code,
   images or firmware files. Its patch set was traced and verified
-  independently, and differs from the original (see WHAT THIS KIT CHANGES.txt).
+  independently, and differs from the original (see docs\WHAT THIS KIT CHANGES.pdf).
 
 Included in this folder: third_party\zadig\
   Zadig 2.9 by Pete Batard / Akeo Consulting, GPL-3.0 (the libwdi library it is
@@ -27,6 +27,10 @@ Included in this folder: third_party\zadig\
     COPYING, COPYING-LGPL      GPL-3.0 and LGPL-3.0 texts from that repository
     README.md, SHA256SUMS.txt  description and checksums
   Website: https://zadig.akeo.ie
+
+Included in this folder: J26 USB logger\laptop\third_party\serial\
+  pySerial 3.5 by Chris Liechti, BSD-3-Clause, unmodified. License text:
+  J26 USB logger\laptop\third_party\PYSERIAL-LICENSE.txt
 
 Downloaded by step 1 (Setup) from PyPI (not included in this folder)
   pyOCD (Apache-2.0) and its dependencies, plus the GigaDevice GD32F30x device

@@ -4,6 +4,7 @@ tmp/
 .venv/
 .venv-linux/
 TEST REPORT.txt
+J26 logs/
 tools/per_chamber_calibration.previous.txt
 tools/calibration_points.before-*.csv
 dev/results.json

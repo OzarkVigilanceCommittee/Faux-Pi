@@ -1,6 +1,7 @@
 @echo off
 rem Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
 rem Step 4 of the kit. Run it from the menu: double-click "Faux Pi.bat".
+rem FAUXPI_VIA=J26 (set by j26update.bat): same build, but it goes in over the J26 cable.
 setlocal
 title Faux Pi - Step 4: Flash the mod
 cd /d "%~dp0..\.."
@@ -11,10 +12,21 @@ echo   STEP 4 - FLASH THE MOD
 echo  =====================================================================
 echo.
 call "%~dp0..\common.bat" || goto :fail
+if /i "%FAUXPI_VIA%"=="J26" goto :viaj26
 echo   Keep the 4 wires steady while it writes (about 10-20 seconds).
 call "%~dp0..\warn5v.bat" || goto :stopped
 call "%~dp0..\identify.bat" || goto :fail
 
+goto :boardok
+:viaj26
+echo   Over the J26 cable: the dryer stays closed and plugged in, no ST-Link.
+echo   Both chambers must be off. It works only if the dryer already has the
+echo   J26 updater, which this step puts on over the ST-Link the first time.
+echo.
+"%VPY%" -I "%ROOT%tools\board.py" last "%BACKUPS%" "%TEMP%\board.bat"
+if errorlevel 1 goto :fail
+call "%TEMP%\board.bat"
+:boardok
 rem --- Safety gate: only flash after a good, checked backup OF THIS BOARD ---
 set "STATUS="
 if exist "%STATUSFILE%" set /p STATUS=<"%STATUSFILE%"
@@ -22,9 +34,9 @@ if not exist "%MYMOD%" set "STATUS="
 if "%STATUS%"=="STOCK_MATCH" goto :gateok
 if "%STATUS%"=="SETTINGS_ONLY" goto :gateok
 if "%STATUS%"=="ALREADY_MOD" goto :gateok
-echo  [STOP] No good backup of this board yet, or step 3 said STOP.
+echo %BADC% [STOP] No good backup of this board yet, or step 3 said STOP.%ENDC%
 echo         Run step 3 (Back up + check) first and make sure it ends
-echo         with  [OK] BACKUP DONE AND CHECKED.
+echo         with  %OKC%[OK] BACKUP DONE AND CHECKED%ENDC%.
 echo.
 goto :fail
 :gateok
@@ -42,6 +54,14 @@ if defined FAUXPI_PLAIN_PERCHAMBER goto :percal
 :oscal
 "%VPY%" -I "%ROOT%tools\make_oscal.py" "%MYMOD%" "%MYMODOS%" "%BACKUPS%\ONSCREEN_POINTS.bin"
 if errorlevel 1 goto :fail
+"%VPY%" -I "%ROOT%tools\uartstat.py" "%MYMODOS%"
+if errorlevel 1 goto :fail
+"%VPY%" -I "%ROOT%tools\j26cmd.py" "%MYMODOS%"
+if errorlevel 1 goto :fail
+"%VPY%" -I "%ROOT%tools\steadyheat.py" "%MYMODOS%"
+if errorlevel 1 goto :fail
+"%VPY%" -I "%ROOT%tools\safetystops.py" "%MYMODOS%"
+if errorlevel 1 goto :fail
 set "FWFILE=%MYMODOS%"
 set "CALNOTE=on-screen calibration"
 echo.
@@ -53,6 +73,10 @@ goto :doflash
 "%VPY%" -I "%ROOT%tools\make_percal.py" "%MYMOD%" "%MYMODPC%"
 if errorlevel 1 goto :fail
 "%VPY%" -I "%ROOT%tools\aotimer.py" "%MYMODPC%"
+if errorlevel 1 goto :fail
+"%VPY%" -I "%ROOT%tools\steadyheat.py" "%MYMODPC%"
+if errorlevel 1 goto :fail
+"%VPY%" -I "%ROOT%tools\safetystops.py" "%MYMODPC%"
 if errorlevel 1 goto :fail
 set "FWFILE=%MYMODPC%"
 set "CALNOTE=per-chamber, see tools\per_chamber_calibration.txt"
@@ -80,7 +104,7 @@ if "%TESTED%"=="1" goto :makemax
 echo.
 echo   *********************************************************************
 echo   NOT YET TESTED: %LEVEL% (%MAXC% C) hasn't been run on a real dryer
-echo   yet. See KNOWN ISSUES.txt.
+echo   yet. See KNOWN ISSUES.pdf.
 echo     - Put a thermocouple in each chamber and watch the first runs.
 echo     - Stay nearby. Stop if you see an E code, smell hot plastic, or see
 echo       any warping.
@@ -99,15 +123,37 @@ set "FWFILE=%MAXFILE%"
 echo.
 echo   Heat level: %LEVEL% (%MAXC% C)
 echo.
+if defined FAUXPI_PLAIN_PERCHAMBER goto :noupd
+rem Always the last change to the image: it saves a checksum of the finished program.
+"%VPY%" -I "%ROOT%tools\j26updater.py" "%FWFILE%" "%KITVER% %MAXC% C"
+if errorlevel 1 goto :fail
+:noupd
+if /i "%FAUXPI_VIA%"=="J26" goto :j26write
 echo   The flasher will show a safety warning. Type 1 and press Enter to flash.
 echo.
 "%VPY%" -I "%FLASHER%" write "%FWFILE%"
 if errorlevel 1 goto :flashfail
+goto :written
+:j26write
+"%VPY%" -I "%ROOT%tools\j26flash.py" write "%FWFILE%" --board "%BOARD%" --backups "%BACKUPS%"
+if errorlevel 5 goto :j26fail
+if errorlevel 4 goto :j26same
+if errorlevel 1 goto :j26fail
+>>"%FLASHLOG%" echo %DATE% %TIME% ^| kit %KITVER% ^| J26 update ^| %LEVEL% %MAXC% C ^| board %BOARD% ^| RESULT OK, verified
+echo.
+call "%~dp0..\pause.bat"
+exit /b 0
+:j26same
+>>"%FLASHLOG%" echo %DATE% %TIME% ^| kit %KITVER% ^| J26 update ^| %LEVEL% %MAXC% C ^| board %BOARD% ^| nothing to do, already on the dryer
+echo.
+call "%~dp0..\pause.bat"
+exit /b 0
+:written
 >>"%FLASHLOG%" echo %DATE% %TIME% ^| kit %KITVER% ^| step 4 flash mod ^| %LEVEL% %MAXC% C ^| calibration %CALNOTE% ^| board %BOARD% ^| backup check %STATUS% ^| RESULT OK, verified
 
 echo.
 echo  =====================================================================
-echo   [OK] SUCCESS - %LEVEL% (%MAXC% C) IS ON THE DRYER AND VERIFIED.
+echo %OKC%  [OK] SUCCESS - %LEVEL% (%MAXC% C) IS ON THE DRYER AND VERIFIED.%ENDC%
 echo   Unplug the ST-Link from your computer, remove the 4 wires and put the
 echo   dryer back together.
 echo  =====================================================================
@@ -120,7 +166,7 @@ echo   thermocouple at the spool, pick how you want to correct them:
 echo.
 echo     1 = On the dryer itself (no re-flash). At 4-5 settings per chamber,
 echo         match the display to the probe with the dryer's buttons.
-echo         How: "ON-SCREEN CALIBRATION.txt".
+echo         How: "ON-SCREEN CALIBRATION.pdf".
 echo     2 = Readings on the computer. Write down the probe reading at 40, 55,
 echo         70, 85 and 100 C in each chamber (a two-probe meter does both
 echo         chambers at once), enter them in step 7, then run step 4 again.
@@ -145,7 +191,7 @@ echo.
 echo   On the dryer: probe at the spool, set the chamber, wait until steady,
 echo   hold UP+DOWN about 2 s until CAL blinks, press SET twice, then UP/DOWN
 echo   until the display matches the probe. SET saves. Opening the guide...
-if not defined FAUXPI_UNATTENDED start "" notepad "%ROOT%ON-SCREEN CALIBRATION.txt"
+if not defined FAUXPI_UNATTENDED start "" "%ROOT%ON-SCREEN CALIBRATION.pdf"
 >>"%FLASHLOG%" echo %DATE% %TIME% ^| kit %KITVER% ^| calibration next: on the dryer
 goto :calend
 :calreadings
@@ -167,7 +213,7 @@ exit /b 0
 >>"%FLASHLOG%" echo %DATE% %TIME% ^| kit %KITVER% ^| step 4 flash mod ^| %LEVEL% %MAXC% C ^| calibration %CALNOTE% ^| RESULT FAILED
 echo.
 echo  =====================================================================
-echo   [X] FLASH DID NOT COMPLETE OR DIDN'T VERIFY.
+echo %BADC%  [X] FLASH DID NOT COMPLETE OR DIDN'T VERIFY.%ENDC%
 echo   DON'T PANIC - the dryer can't be bricked this way; SWD always works.
 echo   Leave everything connected, re-seat the wires, and run this script
 echo   again. If it keeps failing, run step 5 (Restore factory firmware)
@@ -177,6 +223,8 @@ echo.
 call "%~dp0..\pause.bat"
 exit /b 1
 
+:j26fail
+>>"%FLASHLOG%" echo %DATE% %TIME% ^| kit %KITVER% ^| J26 update ^| %LEVEL% %MAXC% C ^| NOT DONE
 :fail
 echo.
 call "%~dp0..\pause.bat"

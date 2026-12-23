@@ -6,7 +6,7 @@ from keystone import Ks, KS_ARCH_ARM, KS_MODE_THUMB
 from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB, CS_MODE_MCLASS
 
 def check(asm=None, base=None):
-    asm = asm or ob.ASM; base = base or ob.CODE
+    asm = asm or ob.asm_text()[0]; base = base or ob.CODE
     ks = Ks(KS_ARCH_ARM, KS_MODE_THUMB)
     lines = [l.strip() for l in asm.split('\n')]
     labs = [l[:-1] for l in lines if l.endswith(':')]
@@ -29,5 +29,8 @@ def check(asm=None, base=None):
     return errs, addr
 
 if __name__ == '__main__':
+    import anneal_build as an
     errs, addr = check()
-    print('branch errors:', errs)
+    print('branch errors, on-screen code:', errs)
+    errs, addr = check(an.asm_text(), an.ANN)
+    print('branch errors, menu + annealing code:', errs)

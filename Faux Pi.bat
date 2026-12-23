@@ -26,7 +26,7 @@ echo     5  Restore factory firmware   undo, any time
 echo     6  Make test report           TEST REPORT.txt to send back
 echo     7  Calibration helper         optional: thermocouple readings
 echo.
-echo     G  Guided: steps 1-4 in order, stopping at the first [X]
+echo     G  Guided: steps 1-4 in order, stopping at the first %BADC%[X]%ENDC%
 echo     Q  Quit
 echo.
 call :getkey 1234567GQ "  Press a number or letter: " 9
@@ -59,7 +59,7 @@ goto :runstep
 cls
 echo.
 echo  GUIDED: setup (if it isn't done yet), test connection, back up, flash.
-echo  It stops at the first step that doesn't end with [OK].
+echo  It stops at the first step that doesn't end with %OKC%[OK]%ENDC%.
 echo.
 if exist "%VPY%" goto :g2
 call :runstep setup || goto :gstop

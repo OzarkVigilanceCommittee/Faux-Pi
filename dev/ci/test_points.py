@@ -18,6 +18,9 @@ import tempfile
 KIT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(KIT, "tools"))
 import oscal  # noqa: E402
+import uartstat  # noqa: E402
+import j26cmd  # noqa: E402
+import safetystops  # noqa: E402
 
 A = {"left_scale": 1.11219, "left_offset": 59.36770, "right_scale": 1.09486, "right_offset": 57.69876}
 B = {"left_scale": 1.10000, "left_offset": 58.00000, "right_scale": 1.12000, "right_offset": 61.00000}
@@ -29,6 +32,11 @@ def base_image():
     img[0:8] = (0x20001000).to_bytes(4, "little") + (0x08000101).to_bytes(4, "little")
     for o, (old, new) in oscal.HOOKS.items():
         img[o:o + 4] = old
+    for o, (old, new) in j26cmd.EXT_SITES.items():     # the remote panel's hooks
+        if img[o:o + len(old)] == b"\xff" * len(old):
+            img[o:o + len(old)] = old
+    for o, (old, new) in safetystops.SITES.items():
+        img[o:o + len(old)] = old
     return img
 
 
@@ -49,9 +57,13 @@ def points_page(left, right):
     return bytes(page)
 
 
-def build(vals, page=None):
+def build(vals, page=None, uart=False):
     img = base_image()
     oscal.apply(img, vals, keep_record=page)
+    if uart:
+        uartstat.apply(img)       # the J26 status line changes one call in the on-screen code
+        j26cmd.apply(img)         # and J26 commands change it again
+        safetystops.apply(img)    # the safety stops go on last
     return img
 
 
@@ -66,7 +78,11 @@ def flash(dryer, image, tmp):
     return p.returncode, p.stdout + p.stderr, open(mem, "rb").read()
 
 
+RUN = [0]
+
+
 def check(name, ok, out=""):
+    RUN[0] += 1
     print(("PASS  " if ok else "FAIL  ") + name)
     if not ok:
         FAILS.append(name)
@@ -91,6 +107,16 @@ def main():
         check("dryer has none: backup copy (same values) reused", rc == 0 and got and len(got[1]) == 1
               and "using the ones from this computer's backup" in out, out)
 
+        rc, out, mem = flash(build(A, pts, True), build(A, None, True), tmp)
+        got = oscal.read_points(mem[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE])
+        check("with the J26 status line on both: dryer's points kept", rc == 0 and got and len(got[0]) == 2
+              and "Keeping the dryer's 2 left / 1 right" in out, out)
+
+        rc, out, mem = flash(build(A, pts, False), build(A, None, True), tmp)
+        got = oscal.read_points(mem[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE])
+        check("adding the J26 status line: dryer's points kept", rc == 0 and got and len(got[0]) == 2
+              and "Keeping the dryer's 2 left / 1 right" in out, out)
+
         # make_oscal: backup copy made against other values is not carried over
         bk = os.path.join(tmp, "bk")
         os.makedirs(bk)
@@ -113,7 +139,7 @@ def main():
         check("make_oscal: backup points made against the same values carried over",
               p.returncode == 0 and oscal.read_points(img[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE]) is not None,
               p.stdout + p.stderr)
-    print(f"  {5 - len(FAILS)} passed, {len(FAILS)} failed")
+    print(f"  {RUN[0] - len(FAILS)} passed, {len(FAILS)} failed")
     return 1 if FAILS else 0
 
 

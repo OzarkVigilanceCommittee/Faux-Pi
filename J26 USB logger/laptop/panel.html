@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Faux Pi practice panel</title>
+<style>
+:root{--bg:#111418;--card:#1b2027;--ink:#e8edf2;--dim:#8a96a3;--lit:#eaf6ff;--off:#1d2a38;--green:#38d66b;--blue:#0a1a3a;--accent:#f0b429}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,Segoe UI,sans-serif;display:flex;gap:18px;padding:18px;flex-wrap:wrap}
+h1{font-size:18px;margin:0 0 4px} .sub{color:var(--dim);font-size:13px;margin-bottom:10px}
+.dryer{background:#22262c;border-radius:18px;padding:18px;box-shadow:0 6px 30px #0008;width:min(860px,100%)}
+svg{display:block;width:100%;height:auto;background:var(--blue);border-radius:10px 10px 0 0}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:var(--blue);padding:10px 14px 14px;border-radius:0 0 10px 10px}
+.key{height:74px;border:2px solid #3c5a8a;border-radius:6px;background:transparent;color:#38507a;font-size:30px;cursor:pointer;user-select:none;touch-action:none;display:flex;align-items:center;justify-content:center;font-weight:700}
+.key.lit{color:var(--lit);border-color:#8fb4ee;text-shadow:0 0 8px #9cf}
+.key.down{background:#2b4a7d}
+.chord{margin-top:10px;display:flex;gap:10px;align-items:center;color:var(--dim);font-size:13px}
+.chord button{flex:0 0 auto}
+.side{flex:1;min-width:300px;max-width:520px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:12px;padding:12px 14px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+button.b{background:#2c3440;color:var(--ink);border:1px solid #3c4655;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px}
+button.b:hover{background:#38424f} button.b.on{background:#4a3c12;border-color:var(--accent)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:13px} td,th{padding:2px 6px;text-align:right} th{color:var(--dim);font-weight:500} td:first-child,th:first-child{text-align:left}
+#j26{font:12px/1.35 Consolas,monospace;background:#0b0e12;border-radius:8px;padding:8px;height:190px;overflow:auto;white-space:pre;color:#9fe0b0}
+input,select{background:#0b0e12;color:var(--ink);border:1px solid #3c4655;border-radius:6px;padding:5px 7px;font:inherit;font-size:13px}
+.note{color:var(--dim);font-size:12px}
+#warn{color:#ff8a7a;font-size:13px}
+body.remote .practice{display:none}
+body:not(.remote) .remoteonly{display:none}
+#banner{background:#5a1d14;color:#ffd9d0;border:1px solid #c0503c;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:14px}
+</style></head><body>
+<div>
+ <h1 id="title">Faux Pi practice panel</h1>
+ <div class="sub practice">The real dryer firmware running on your laptop. No dryer is connected. Click (or hold) the buttons.</div>
+ <div id="banner" class="remoteonly"><b>REMOTE: this is your real dryer.</b> Every button press here goes to it over the J26 cable, the same as touching its panel.</div>
+ <div class="dryer">
+  <svg id="lcd" viewBox="0 0 860 380" aria-label="dryer screen"></svg>
+  <div class="keys">
+   <div class="key" data-k="set" title="SET (keyboard S or Enter)">&#9881;</div>
+   <div class="key" data-k="up" title="UP (keyboard up arrow)">&#9650;</div>
+   <div class="key" data-k="down" title="DOWN (keyboard down arrow)">&#9660;</div>
+   <div class="key" data-k="chamber" title="Chamber L/R (keyboard C or Tab)" style="font-size:24px">L/R</div>
+  </div>
+  <div class="chord">
+   <button class="b" id="both" title="Holds UP and DOWN together while you hold the mouse button">Hold &#9650;+&#9660; together</button>
+   <span>Hold a button as long as you would on the dryer. Keyboard: arrows, S or Enter for SET, C or Tab for L/R (hold both arrows for UP+DOWN).</span>
+  </div>
+ </div>
+</div>
+<div class="side">
+ <div class="card"><h2>Running</h2>
+  <div id="info" class="note"></div><div id="chst" style="font-size:13px;margin-top:4px"></div><div id="warn"></div>
+  <div class="row practice">Speed: <span id="speeds"></span></div>
+  <div class="row practice"><button class="b" id="restart" title="Like unplugging and plugging back in. Keeps saved settings.">Power cycle</button>
+   <button class="b" id="reset" title="Forget everything this practice dryer saved (settings, calibration points)">Start fresh</button></div>
+  <div class="row practice">Firmware: <select id="img"></select></div>
+ </div>
+ <div class="card"><h2 id="mtitle">Inside the dryer (heat model)</h2>
+  <table><tr><th></th><th>Left</th><th>Right</th></tr>
+   <tr><td>Chamber air (true)</td><td id="aL"></td><td id="aR"></td></tr>
+   <tr><td>Heater element sensor</td><td id="hL"></td><td id="hR"></td></tr>
+   <tr><td>Heater power</td><td id="pL"></td><td id="pR"></td></tr></table>
+  <div class="row practice"><button class="b" data-lid="0">Open + close left lid</button><button class="b" data-lid="1">Open + close right lid</button></div>
+  <div class="row practice">Room <input id="room" type="number" step="0.5" min="5" max="40" style="width:70px"> &deg;C <button class="b" id="setroom">Set</button></div>
+  <div class="note practice">Model fitted to the developer's dryer (12-16 J26 log). The probe would read about the "true" air.</div>
+  <div class="note remoteonly">From the dryer's J26 status line (chamber reading, heater sensor, heater power).</div>
+ </div>
+ <div class="card"><h2 id="j26title">J26 status lines (what the cable would show)</h2>
+  <div id="j26"></div>
+  <div class="row practice"><input id="j26in" placeholder="/start left 60 30   /stop left   /target left 90   /ping" style="flex:1"><button class="b" id="j26send">Send</button></div>
+ </div>
+</div>
+<script>
+"use strict";
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('lcd');
+const ON='#eaf6ff', OFF='#16294a', GREEN='#38d66b';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e}
+// One element per LCD bit we know. lit(bytes) decides. Unknown bits are only listed in the debug line.
+const parts=[];
+function part(node,test,color){parts.push({node,test,color:color||ON});node.setAttribute('fill',OFF);return node}
+// 7-segment digit: bits a80 b40 c20 d10 f08 g04 e02 (the firmware's own font)
+function digit(x,y,w,h,get){
+  const t=Math.max(3,w*0.16),s=w*0.12, g=t*0.35;  // thickness, slant
+  const X=(px,py)=>x+px+s*(1-py/h);              // slanted x
+  const P=pts=>pts.map(([px,py])=>X(px,py).toFixed(1)+','+(y+py).toFixed(1)).join(' ');
+  const hz=(py)=>[[g+t/2,py],[g+t,py-t/2],[w-g-t,py-t/2],[w-g-t/2,py],[w-g-t,py+t/2],[g+t,py+t/2]];
+  const vt=(px,y0,y1)=>[[px,y0+g+t/2],[px+t/2,y0+g+t],[px+t/2,y1-g-t],[px,y1-g-t/2],[px-t/2,y1-g-t],[px-t/2,y0+g+t]];
+  const segs={0x80:hz(t/2),0x40:vt(w-t/2,0,h/2),0x20:vt(w-t/2,h/2,h),0x10:hz(h-t/2),0x02:vt(t/2,h/2,h),0x08:vt(t/2,0,h/2),0x04:hz(h/2)};
+  for(const m in segs){const n=el('polygon',{points:P(segs[m])});part(n,b=>get(b)&m)}
+}
+const B=i=>b=>b[i];
+const T=i=>b=>((b[2+i]>>4)|((b[3+i]&15)<<4))&0xFE;   // packed time digits
+const bit=(i,m)=>b=>b[i]&m;
+function text(x,y,str,size,test,color,anchor){const n=el('text',{x,y,'font-size':size,'font-family':'Segoe UI,Arial,sans-serif','font-weight':700,'text-anchor':anchor||'start'});n.textContent=str;return part(n,test,color)}
+// ---- left column: chamber letter, setting, time
+text(26,58,'L',44,bit(2,0x08)); text(70,58,'R',44,bit(13,0x40));
+part(el('rect',{x:30,y:88,width:7,height:56,rx:2}),bit(0,0x01));            // hundreds "1" of the setting
+digit(46,88,40,56,B(0)); digit(92,88,40,56,B(1));
+text(141,100,'\u00b0',24,bit(2,0x02)); text(150,118,'C',24,bit(2,0x01)); text(150,144,'F',24,bit(2,0x04));
+const tx=[22,58,104,140,186,222];
+for(let i=0;i<6;i++)digit(tx[i],200,30,48,T(i));
+for(const [cx,m] of [[94,4],[176,6]]){part(el('circle',{cx,cy:214,r:3.5}),bit(m,0x10));part(el('circle',{cx:cx-2,cy:236,r:3.5}),bit(m,0x10))}
+// ---- ring, PV, big temperature, humidity
+const cx=410,cy=160,R1=128,R2=146;
+function arc(a0,a1){const r=d=>d*Math.PI/180,p=(rad,a)=>[(cx+rad*Math.cos(r(a))).toFixed(1),(cy+rad*Math.sin(r(a))).toFixed(1)];
+  const [x0,y0]=p(R2,a0),[x1,y1]=p(R2,a1),[x2,y2]=p(R1,a1),[x3,y3]=p(R1,a0);
+  return `M${x0},${y0} A${R2},${R2} 0 0 1 ${x1},${y1} L${x2},${y2} A${R1},${R1} 0 0 0 ${x3},${y3} Z`}
+// 7 arcs, filling clockwise from lower left (order the firmware lights them while heating)
+const ringBits=[[8,0x10],[8,0x20],[8,0x40],[8,0x80],[13,0x80],[13,0x20],[13,0x10]];
+const start=120, span=300/7;
+ringBits.forEach(([i,m],k)=>part(el('path',{d:arc(start+k*span+3,start+(k+1)*span-3)}),bit(i,m)));
+text(cx,92,'PV',24,bit(13,0x08),null,'middle');
+digit(cx-92,104,74,104,B(11)); digit(cx-8,104,74,104,B(12));
+text(cx+74,124,'\u00b0',30,bit(13,0x02)); text(cx+86,150,'C',30,bit(13,0x01)); text(cx+86,190,'F',30,bit(13,0x04));
+part(el('path',{d:`M${cx-62},250 q-11,15 0,22 q11,-7 0,-22 z`}),bit(15,0x01),GREEN);   // drop
+digit(cx-40,240,24,36,B(9)); digit(cx-12,240,24,36,B(10));
+text(cx+18,256,'%',16,bit(9,0x01)); text(cx+18,276,'RH',13,bit(10,0x01));
+// ---- right: auto ON/OFF, material
+text(650,64,'ON',22,bit(16,0x01)); text(650,92,'OFF',22,bit(18,0x01));
+part(el('rect',{x:722,y:44,width:46,height:46,rx:6}),bit(19,0x01),GREEN);
+text(818,150,'Material',22,bit(17,0x01),null,'end');
+for(let i=0;i<6;i++)digit(578+i*44,170,38,60,B(14+i));
+// ---- debug line for bits we haven't named
+const named=new Set(['0.0','2.0','2.1','2.2','2.3','2.4','3.4','4.4','5.4','6.4','7.4','8.4','8.5','8.6','8.7','9.0','10.0','13.0','13.1','13.2','13.3','13.4','13.5','13.6','13.7','15.0','16.0','17.0','18.0','19.0']);
+const dbg=el('text',{x:16,y:370,'font-size':12,fill:'#5b7aa8','font-family':'Consolas,monospace'});
+
+let lcd=new Uint8Array(20);
+function draw(){
+  for(const p of parts)p.node.setAttribute('fill',p.test(lcd)?p.color:OFF);
+  const icon=[[1,1],[11,1],[12,1],[14,1]];
+  const lit=icon.filter(([i,m])=>lcd[i]&m).map(([i])=>i+'.0');
+  dbg.textContent='other lit segments: '+(lit.join(' ')||'none')+'   raw '+[...lcd].map(v=>v.toString(16).padStart(2,'0')).join('');
+  const kb={chamber:[2,0x10],set:[3,0x10],up:[5,0x10],down:[7,0x10]};
+  document.querySelectorAll('.key').forEach(k=>{const [i,m]=kb[k.dataset.k];k.classList.toggle('lit',!!(lcd[i]&m))});
+}
+// ---- talking to the panel program (a later remote panel answers the same two calls)
+async function post(url,body){try{await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){}}
+const down=new Set();
+function key(k,isDown){ if(isDown===down.has(k))return; isDown?down.add(k):down.delete(k);
+  document.querySelector(`.key[data-k="${k}"]`).classList.toggle('down',isDown); post('/api/key',{key:k,down:isDown}); }
+document.querySelectorAll('.key').forEach(k=>{
+  k.addEventListener('pointerdown',e=>{e.preventDefault();k.setPointerCapture(e.pointerId);key(k.dataset.k,true)});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])k.addEventListener(ev,()=>key(k.dataset.k,false));
+});
+const both=document.getElementById('both');
+function chord(isDown){ if(isDown===(down.has('up')&&down.has('down'))&&isDown)return; if(!isDown&&!down.has('up')&&!down.has('down'))return;
+  for(const k of ['up','down']){isDown?down.add(k):down.delete(k);document.querySelector(`.key[data-k="${k}"]`).classList.toggle('down',isDown)}
+  post('/api/key',{keys:{up:isDown,down:isDown}}); }
+both.addEventListener('pointerdown',e=>{e.preventDefault();both.setPointerCapture(e.pointerId);chord(true)});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])both.addEventListener(ev,()=>chord(false));
+const KB={ArrowUp:'up',ArrowDown:'down',Enter:'set',s:'set',S:'set',c:'chamber',C:'chamber',Tab:'chamber'};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;const k=KB[e.key];if(k){e.preventDefault();if(!e.repeat)key(k,true)}});
+addEventListener('keyup',e=>{const k=KB[e.key];if(k){key(k,false)}});
+addEventListener('blur',()=>{for(const k of [...down])key(k,false)});
+// ---- controls
+const SPEEDS=[1,64];
+const sp=document.getElementById('speeds');
+SPEEDS.forEach(x=>{const b=document.createElement('button');b.className='b';b.textContent=x===1?'Real time':'As fast as it can';b.dataset.x=x;b.onclick=()=>post('/api/ctl',{do:'speed',x});sp.appendChild(b)});
+document.getElementById('restart').onclick=()=>post('/api/ctl',{do:'restart'});
+document.getElementById('reset').onclick=()=>{if(confirm('Forget the settings and calibration points this practice dryer saved?'))post('/api/ctl',{do:'reset'})};
+document.querySelectorAll('[data-lid]').forEach(b=>b.onclick=()=>post('/api/ctl',{do:'lid',ch:+b.dataset.lid}));
+document.getElementById('setroom').onclick=()=>post('/api/ctl',{do:'room',c:+document.getElementById('room').value});
+const imgSel=document.getElementById('img');
+imgSel.onchange=()=>{post('/api/ctl',{do:'image',name:imgSel.value});imgSel.blur()};
+const j26in=document.getElementById('j26in');
+function sendJ26(){if(j26in.value.trim()){post('/api/ctl',{do:'j26',line:j26in.value.trim()});j26in.value=''}}
+document.getElementById('j26send').onclick=sendJ26; j26in.addEventListener('keydown',e=>{if(e.key==='Enter')sendJ26()});
+// ---- poll
+let since=-1, roomSet=false; const j26box=document.getElementById('j26'); let j26lines=[];
+function fmt(ms){const s=Math.floor(ms/1000);return `${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+async function poll(){
+  try{
+    const r=await fetch('/api/state?since='+since,{cache:'no-store'}); const s=await r.json();
+    if(s.mode==='remote'){remotePoll(s);setTimeout(poll,150);return}
+    for(let i=0;i<20;i++)lcd[i]=parseInt(s.lcd.substr(2*i,2),16); draw();
+    since=s.j26_next;
+    if(s.j26.length){j26lines=j26lines.concat(s.j26).slice(-300);const atEnd=j26box.scrollTop+j26box.clientHeight>=j26box.scrollHeight-4;j26box.textContent=j26lines.join('\n');if(atEnd)j26box.scrollTop=j26box.scrollHeight}
+    const m=s.model;
+    for(const [id,v,u] of [['aL',m.airL,' \u00b0C'],['aR',m.airR,' \u00b0C'],['hL',m.heatL,' \u00b0C'],['hR',m.heatR,' \u00b0C'],['pL',m.pwrL,' %'],['pR',m.pwrR,' %']])document.getElementById(id).textContent=v.toFixed?v.toFixed(u===' %'?0:1)+u:v;
+    document.getElementById('info').textContent=`Firmware ${s.image}${s.kept?' (with its saved settings)':''} \u00b7 dryer on for ${fmt(s.ms)} \u00b7 running at ${s.rate.toFixed(1)}x real time ${s.speed>1?'(as fast as it can)':''}`;
+    document.getElementById('warn').textContent=s.fault?('Firmware stopped: '+s.fault):(s.speed===1&&s.rate>0&&s.rate<0.8?'Your laptop is running the firmware slower than real time; the dryer clock on screen runs slow.':'');
+    document.getElementById('chst').textContent=`Left: ${s.running[0]?'RUNNING':'idle'}   \u00b7   Right: ${s.running[1]?'RUNNING':'idle'}   (AnnEAL is only in the menu while the selected chamber is idle)`;
+    sp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.x===s.speed));
+    if(imgSel.options.length!==s.images.length){imgSel.innerHTML='';for(const n of s.images){const o=document.createElement('option');o.textContent=n;imgSel.appendChild(o)}}
+    imgSel.value=s.image;
+    if(!roomSet){document.getElementById('room').value=s.room;roomSet=true}
+  }catch(e){document.getElementById('warn').textContent='Lost the panel program. Is its window still open?'}
+  setTimeout(poll,100);
+}
+function remotePoll(s){
+  if(!document.body.classList.contains('remote')){document.body.classList.add('remote');
+    document.getElementById('title').textContent='Faux Pi remote panel';document.title='Faux Pi remote panel';
+    document.getElementById('mtitle').textContent='Dryer status (J26)';
+    document.getElementById('j26title').textContent='J26 lines from the dryer';
+    document.querySelector('#aL').parentNode.firstElementChild.textContent='Chamber reading';}
+  const m=s.model;
+  for(const [id,k,u] of [['aL','airL',' \u00b0C'],['aR','airR',' \u00b0C'],['hL','heatL',' \u00b0C'],['hR','heatR',' \u00b0C'],['pL','pwrL',' %'],['pR','pwrR',' %']])
+    document.getElementById(id).textContent=m?(u===' %'?m[k]:m[k].toFixed(1))+u:'-';
+  document.getElementById('chst').textContent=`Left: ${s.running[0]?'RUNNING':'idle'}   \u00b7   Right: ${s.running[1]?'RUNNING':'idle'}`;
+  document.getElementById('info').textContent=s.age===null?'Waiting for the dryer\u2019s screen\u2026':`Screen from the dryer, ${s.age<1.5?'live':'last update '+s.age.toFixed(0)+' s ago'}`;
+  let w='';
+  if(s.unknown)w='This dryer\u2019s firmware doesn\u2019t have the remote panel yet (it needs J26 command set 3, the next dev build).';
+  else if(s.age===null)w='No screen yet. Is the dryer plugged in, and the J26 cable connected with the TXD -> J26 RX wire?';
+  else if(s.age>4)w='The screen stopped updating. Check the cable; button presses may not reach the dryer.';
+  document.getElementById('warn').textContent=w;
+  for(let i=0;i<20;i++)lcd[i]=parseInt(s.lcd.substr(2*i,2),16); draw();
+  since=s.j26_next;
+  if(s.j26.length){j26lines=j26lines.concat(s.j26).slice(-300);const atEnd=j26box.scrollTop+j26box.clientHeight>=j26box.scrollHeight-4;j26box.textContent=j26lines.join('\n');if(atEnd)j26box.scrollTop=j26box.scrollHeight}
+}
+poll();
+</script></body></html>

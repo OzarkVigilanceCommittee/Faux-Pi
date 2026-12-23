@@ -47,6 +47,10 @@ D_AOG    = 0x60            # DATA offset: 7 packed bytes for "--:On:--"
 D_AOM    = 0x68            # DATA offset: 7 bytes, the digit bits of frame bytes 2..8 (cleared first)
 AO_MASK  = bytes([0xE0, 0xEF, 0xEF, 0xEF, 0xEF, 0xEF, 0x0F])
 S_AO     = 0x3C            # 2 bytes in CS (zeroed by cal_init)
+S_ITEM   = 0x3E            # Faux Pi menu item while armed: 0 = CAL, 1 = AnnEAL
+S_LEAVE  = 0x3F            # chamber button pressed in CAL: drop the change, leave when it's let go
+                           # (a long press still starts or stops the chamber, as the factory does)
+D_ANNS   = 0x70            # DATA offset: 8-byte name slot "AnnEAL"
 
 # DATA layout (offsets)
 D_BASE, D_ID, D_C50, D_2P20, D_DISP, D_RAD, D_DMIN, D_DMAX, D_KMIN, D_KMAX, D_BIG = \
@@ -79,7 +83,7 @@ def ao_glyph_bytes():
     out[2] |= 0x10; out[4] |= 0x10                    # the two colons (frame bytes 4 and 6)
     return bytes(out)
 
-G = {'C': 0x9A, 'A': 0xEE, 'L': 0x1A, 'r': 0x06, 'E': 0x9E, ' ': 0x00, '-': 0x04}
+G = {'C': 0x9A, 'A': 0xEE, 'L': 0x1A, 'r': 0x06, 'E': 0x9E, ' ': 0x00, '-': 0x04, 'n': 0x26}
 def glyphs(s): return bytes(G[c] for c in s) + b'\x00\x00'
 STRINGS = ['CAL  L', 'CAL  r', 'CLEAr ', 'CAL   ']          # 8-byte slots
 
@@ -338,6 +342,7 @@ ci_c:
     cmp r1, #{REC_LEN}
     blt ci_c
 ci_done:
+    bl @@ann_init@@
     {m32('r0', CS_MAGIC)}    str r0, [r4, #{S_MAGIC}]
     pop {{r4, r5, r6, pc}}
 
@@ -372,6 +377,7 @@ ao_un:
     adds r1, r1, #1
     cmp r1, #2
     blt ao_u
+    bl @@ann_tick@@
     ldrb r0, [r4, #{S_MSG}]
     cmp r0, #0
     beq u_nomsg
@@ -395,6 +401,9 @@ u_both:
     beq st_armed
     cmp r2, #{ST_CAL}
     beq st_cal
+    bl @@ann_keys@@
+    cmp r0, #0
+    bne ui_swallow
     cmp r7, #0
     beq ui_orig
     {m32('r0', 0x20000534)}    ldrb r0, [r0]
@@ -418,26 +427,18 @@ st_arming:
     blt ui_swallow
     movs r0, #{ST_ARMED}
     strb r0, [r4, #{S_STATE}]
+    strb r0, [r4, #{S_LOCK}]
     movs r0, #0
     strh r0, [r4, #{S_TIMER}]
     strb r0, [r4, #{S_SETCNT}]
+    strb r0, [r4, #{S_ITEM}]
     b ui_swallow
 st_armed:
-    tst r6, #1
-    bne ui_reset
-    tst r6, #8
-    beq sa_wait
-    ldrb r0, [r4, #{S_SETCNT}]
-    adds r0, r0, #1
-    strb r0, [r4, #{S_SETCNT}]
+    bl @@ann_armed@@
     cmp r0, #2
-    bge cal_enter
-sa_wait:
-    ldrh r0, [r4, #{S_TIMER}]
-    adds r0, r0, #1
-    strh r0, [r4, #{S_TIMER}]
-    cmp r0, #{ARMED_TICKS}
-    bge ui_reset
+    beq cal_enter
+    cmp r0, #1
+    beq ui_reset
     b ui_swallow
 cal_enter:
     movs r0, #{ST_CAL}
@@ -458,6 +459,24 @@ cal_enter:
     strb r0, [r4, #{S_LOCK}]
     b ui_swallow
 st_cal:
+    ldrb r0, [r4, #{S_LEAVE}]
+    cmp r0, #0
+    bne sc_leave
+    tst r6, #1
+    beq sc_stay
+    movs r0, #1
+    strb r0, [r4, #{S_LEAVE}]
+    movs r0, #0
+    str r0, [r4, #{S_K}]
+    strb r0, [r4, #{S_KSET}]
+    b ui_swallow
+sc_leave:
+    ldrb r0, [r5, #1]
+    cmp r0, #0
+    bne ui_swallow
+    strb r0, [r4, #{S_LEAVE}]
+    b cal_exit
+sc_stay:
     ldrb r0, [r4, #{S_LOCK}]
     cmp r0, #0
     beq sc_chord
@@ -635,7 +654,10 @@ ao_ds:
     blt ao_dl
     pop {{r4, r5, r6}}
 dh_main:
-    ldrb r1, [r12, #{S_STATE}]
+    push {{lr}}
+    bl @@ann_disp@@
+    pop {{lr}}
+    {m32('r12', CS)}    ldrb r1, [r12, #{S_STATE}]
     cmp r1, #{ST_ARMED}
     blo dh_go
     push {{r4, r5, r6, r7}}
@@ -654,7 +676,10 @@ dh_cp:
     tst r3, #4
     beq dh_done
     adds r5, r5, #24
-    b dh_name
+    ldrb r3, [r12, #{S_ITEM}]
+    cmp r3, #0
+    beq dh_name
+    {m32('r5', DATA + D_ANNS)}    b dh_name
 dh_cal:
     ldrb r3, [r12, #{S_MSG}]
     cmp r3, #0
@@ -717,80 +742,6 @@ dh_done:
 dh_go:
     b.w #0x08002F6E
 
-ta_hook:
-    push {{r4, r5, r6, r7, lr}}
-    bl #0x08005B94
-    mov r5, r0
-    {m32('r4', CS)}    {m32('r0', AO_SEL)}    ldrb r6, [r0]
-    cmp r6, #0
-    it ne
-    movne r6, #1
-    add r7, r4, #{S_AO}
-    ldrb r1, [r7, r6]
-    {m32('r2', AO_CNT)}    add r2, r2, r6, lsl #2
-    {m32('r3', AO_SET)}    add r3, r3, r6
-    add r3, r3, r6, lsl #2
-    ldrb r3, [r3]
-    {m32('r0', AO_UNIT)}    ldrb r0, [r0]
-    cmp r0, #0
-    ite eq
-    moveq r0, #{AO_CAP}
-    movne r0, #{AO_CAP_F}
-    cmp r3, r0
-    ite hi
-    movhi r3, #1
-    movls r3, #0
-    cmp r5, #2
-    beq ta_up
-    cmp r5, #4
-    beq ta_dn
-    b ta_orig
-ta_up:
-    cmp r1, #0
-    beq ta_up2
-    movs r0, #0
-    strb r0, [r7, r6]
-    {m32('r0', AO_MAX)}    str r0, [r2]
-    b ta_orig
-ta_up2:
-    ldr r0, [r2]
-    {m32('r1', AO_MAX)}    cmp r0, r1
-    blo ta_orig
-    cmp r3, #0
-    bne ta_orig
-    movs r0, #1
-    strb r0, [r7, r6]
-    b ta_done
-ta_dn:
-    cmp r1, #0
-    beq ta_dn2
-    movs r0, #0
-    strb r0, [r7, r6]
-    {m32('r0', AO_MAX)}    str r0, [r2]
-    b ta_done
-ta_dn2:
-    ldr r0, [r2]
-    cmp r0, #0
-    bne ta_orig
-    cmp r3, #0
-    bne ta_orig
-    movs r0, #1
-    strb r0, [r7, r6]
-    {m32('r0', AO_MAX)}    str r0, [r2]
-    {m32('r0', AO_TBYTE)}    add r0, r0, r6
-    add r0, r0, r6, lsl #2
-    movs r1, #96
-    strb r1, [r0]
-ta_done:
-    {m32('r0', 0x20000536)}    movs r1, #1
-    strb r1, [r0]
-    {m32('r0', AO_IDLE)}    movs r1, #0
-    str r1, [r0]
-    pop {{r4, r5, r6, r7, pc}}
-ta_orig:
-    pop {{r4, r5, r6, r7, lr}}
-    push.w {{r4, r5, r6, r7, r8, r9, r10, r11, r12, lr}}
-    b.w #0x08005508
 """
 
 def enc_branch(pc, target, link):
@@ -818,19 +769,31 @@ def fix_abs_branches(code, base, asm):
             code[o:o + 4] = enc_branch(i.address, int(parts[1][1:], 16), parts[0] == 'bl')
     return bytes(code)
 
+def asm_text():
+    """The on-screen calibration source with the annealing module's addresses filled in."""
+    import anneal_build as an
+    _, alabels, _ = an.assemble()
+    asm = ASM
+    for n, v in alabels.items():
+        asm = asm.replace(f'@@{n}@@', f'#0x{v:08X}')
+    assert '@@' not in asm
+    return asm, alabels
+
 def assemble():
+    asm, alabels = asm_text()
     ks = Ks(KS_ARCH_ARM, KS_MODE_THUMB)
     names = ('conv_hook', 'cal_init', 'ui_hook', 'disp_hook', 'interp', 'add_point', 'save_flash', 'cal_commit',
-             'st_cal', 'cal_exit', 'ta_hook')
+             'st_cal', 'cal_exit')
     tail = "\n.align 2\nlabel_table:\n" + "".join(f".word {n}\n" for n in names)
-    enc, _ = ks.asm(ASM + tail, CODE)
+    enc, _ = ks.asm(asm + tail, CODE)
     full = bytes(enc)
     tab = struct.unpack(f'<{len(names)}I', full[-4 * len(names):])
     labels = {n: (v & ~1) for n, v in zip(names, tab)}
-    enc, _ = ks.asm(ASM, CODE)
+    enc, _ = ks.asm(asm, CODE)
     code = bytes(enc)
     assert len(full) >= len(code)
-    code = fix_abs_branches(code, CODE, ASM)
+    code = fix_abs_branches(code, CODE, asm)
+    labels.update(alabels)
     return code, labels
 
 def data_block(base_vals):
@@ -846,6 +809,7 @@ def data_block(base_vals):
         b[0x40 + 8 * i:0x40 + 8 * i + 8] = glyphs(s)
     b[D_AOG:D_AOG + 7] = ao_glyph_bytes()
     b[D_AOM:D_AOM + 7] = AO_MASK
+    b[D_ANNS:D_ANNS + 8] = glyphs('AnnEAL')
     return bytes(b)
 
 IDENTITY = (50.0, 1.0, 50.0, 1.0)
@@ -858,6 +822,11 @@ def build(image, base_vals=IDENTITY):
     assert all(x == 0xFF for x in img[o:o + 0x880]), "cave not blank"
     assert all(x == 0xFF for x in img[REC_FL - 0x08000000:REC_FL - 0x08000000 + 0x800]), "record page not blank"
     img[o:o + len(code)] = code
+    import anneal_build as an
+    blob, _, _ = an.assemble()
+    a = an.ANN - 0x08000000
+    assert all(x == 0xFF for x in img[a:a + len(blob)]), "annealing area not blank"
+    img[a:a + len(blob)] = blob
     d = DATA - 0x08000000
     img[d:d + 0x80] = data_block(base_vals)
     for addr, (orig, kind, lab) in HOOKS.items():

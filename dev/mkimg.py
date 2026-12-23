@@ -26,6 +26,18 @@ def base_from_percal(vals):
 def oscal(base=ob.IDENTITY):
     img, labels, n = ob.build(kit_mod(), base); return img
 
+def step4(kind='oscal', maxc=100, stops=True):
+    """The whole image as step 4 makes it. kind: 'oscal' (every flash) or 'percal' (the plain per-chamber fallback)."""
+    import aotimer, j26cmd, safetystops, setmax, steadyheat, uartstat
+    if kind == 'oscal':
+        img = bytearray(oscal(base_from_percal(percal.read_values()))); uartstat.apply(img); j26cmd.apply(img)
+    else:
+        img = bytearray(kit_percal()); aotimer.apply(img)
+    steadyheat.apply(img)
+    if stops: safetystops.apply(img)
+    if maxc != 90: setmax.apply(img, maxc)
+    return img
+
 if __name__ == '__main__':
     k = kit_mod(); p = kit_percal(); o = oscal(base_from_percal(percal.read_values()))
     print(len(k), len(p), len(o), sum(a != b for a, b in zip(k, o)), 'bytes differ kit->oscal')

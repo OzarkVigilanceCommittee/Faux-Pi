@@ -2,7 +2,7 @@ EMULATION TEST RESULTS - V8.4, last full run 2026-11-27
 =======================================================
 Scope: these results are from the last full run, at V8.4. Since then V8.7(b)
 changed the calibration starting values and made the per-chamber build with
-on-screen calibration the only flash option (see VERSION.txt); this suite has
+on-screen calibration the only flash option (see docs\VERSION.txt); this suite has
 not been re-run as a whole since. The kit tests (dev/ci) run on every change.
 On-screen calibration part unchanged since V8.0(b); the Always On part changed in V8.4.
 Whole firmware in an ARM emulator with modeled sensors, heaters, LCD, keys and flash.
@@ -70,3 +70,92 @@ BOTH CHAMBERS BUSY AT ONCE (2026-11-26, test_concurrent.py, gentler heater model
     the on-screen calibration screen.
   Model note: plant.py's fast heater trips E1 above 90 C; the real dryer did
   not, so this test slows the heater about 2.5x.
+
+FAUX PI MENU AND ANNEALING MODE (test_anneal.py), 2026-12-06, dev branch
+  14 tests, all PASS (on-screen build, heat level 100 C unless noted; gentler
+  heater model as in test_concurrent.py; program times shortened in RAM):
+  menu opens on CAL and scrolls to AnnEAL and back, chamber key and 5 s close
+  it; a held combo doesn't scroll; CAL + SET twice still enters calibration;
+  setup screens (names, 100 C setting digits, wrap-around, heat-level cap,
+  time field, chamber key cancels); 90 C dryer caps 100 C presets at 90; setup
+  15 s timeout; full PLA ramp-soak-cool run ends the run at 40 C with donE;
+  soak clock waits for a cold chamber; PET-CF pre-soak at 80 C then 100 C;
+  chamber long-press stops it; SET shows the program and keeps the factory
+  menu closed; the other chamber's menu, start and stop work meanwhile;
+  AnnEAL not offered on a running chamber; no flash writes during a run.
+  Same factory dump, old vs new code: test_oscal.py gives the same results
+  (16 pass; regression_identity and closed_loop fail on both with this dump),
+  and an Always On key script gives identical counters and LCD frames.
+  Not yet on a real dryer.
+
+CONVECTION COOKING 2 (test_cc2.py), 2026-12-20, dev
+  plant.RealChamber: real-time chamber model fitted to the developer's
+  2026-12-16 J26 log (right chamber, 60 C; reading rms 1.0 C, heater 2.0 C).
+  Right chamber, 21.6 C room, on-screen build, 100 C heat level:
+                     ready*   overshoot  hold (last 10 min)    element peak
+    60 C  stock      7.5 min  1.7 C      +0.5 to +0.6 C        91.5 C
+          first CC  13.4 min  0.9 C      -0.5 to +0.6 (swing)  82.2 C
+          CC2        7.9 min  0.0 C      -0.1 to  0.0 C        88.9 C
+    100 C stock     19.3 min  1.2 C      +0.4 C                131.7 C
+          first CC  21.2 min  2.0 C      -0.4 to +1.7 (swing)  130.9 C
+          CC2       19.6 min  0.0 C      -0.1 to  0.0 C        128.4 C
+    * reading within 0.5 C of the hold point. No E codes.
+  Lid (air -8 C, sensor -6 C) at 60 C: back within 0.3 C in 159 s.
+  t_match: 408 of 408 power choices = the PC build of the same C (also with
+  the full status line and J26 commands in: test_uartstat t_steady_match).
+  test_uartstat 8/8 and test_j26cmd 14/14 now run on RealChamber: plant.py's
+  fast heater (element 0 -> 140 C in seconds) trips the factory 140 C cutoff
+  with CC2, which is built for real timing (see the Model note above).
+  Python simulator, same model: 12 chamber variants (weaker/leakier element,
+  faster/slower sensor, more/less heat on the sensor): CC2 holds within about
+  0.3 C wherever the element limit lets it reach the target (first CC 0.7-5 C);
+  room warming 5 C (other chamber heating): CC2 58.02-58.05 / 97.76-98.05
+  (first CC 56.8-58.6 / 95.0-99.8). Not yet on a real dryer.
+
+SAFETY STOPS AND HEATER LIMIT TEST (test_stops.py, test_stops_sim.py), 2026-12-21, unreleased dev build
+  Whole firmware: fan off (left, right, plain build; quick restart in the plain
+  build), falling air reading (left, right, plain), level air reading in a cold
+  chamber (as in the 2026-12-21 stock-firmware test), heater sensor stuck at 25, 46
+  and 50 C and stuck during a run, cut at 137 C, limit commands refused outside
+  130-136 C, stopped chamber, below 90 C and in an anneal; message, first key press,
+  long press, J26 stop, AUTO blocked; saved setting above the heat level (90/95/100,
+  both chambers, Celsius and Fahrenheit records): all PASS.
+  Same C source on the PC with plant.RealChamber: 15 two-hour runs, 39 odd dryers, 54
+  slow warm-ups (weak heater, rooms from -5 C) and 480 random actions without a false stop. 25 to 90 / 100 C: normal limit 10.3 / 15.4
+  min, 130 C 9.8 / 15.4, 132 C 9.4 / 14.5, 134 C 9.0 / 13.7, 136 C 8.6 / 13.0;
+  hottest heater 129-135 C. A sensor stuck at 80-95 C is found late (heater to 148 C).
+  Replay of 7.5 h of real J26 logs (12-19 to 12-21): only the 12-21 fan-off run trips. In the stock-firmware
+  fan-off test of 12-21 20:28, "no FAn" would have ended it after 30 s.
+  Factory checks measured on the way: E2 (heater sensor under 45 C with power on) after
+  about 120 s; E3 (air not rising) after about 334 s, only under 40 C air.
+  Not yet on a real dryer.
+  test_alwayson.py and test_concurrent.py now set their own starting settings (75 C,
+  4 h); they used to count on those of the backup and failed on another one.
+
+CONVECTION COOKING 3 (test_cc3_sim.py, test_cc2.py, test_stops_sim.py), 2026-12-22, unreleased dev build
+  Chamber model: plant.FittedChamber, fitted to 7 logged runs on the developer's dryer (12-19 to
+  12-21, both chambers, 45 to 100 C; dev/cc2/fit). It swings with the older controls as the real dryer does:
+  the real left 60 C run of 12-21 21:38 has 22 cuts to 0 % in 20 minutes, the new control in the model none.
+  Dryer's own C source on the PC, factory warm-up included:
+    45 to 100 C, both chambers, cold to hot rooms: no cut to 0 % under target + 1 C, no swing (fall and climb
+    of 15 points), overshoot 0.2 to 0.7 C, hold within about 0.1 C.
+    112 other dryers, new targets, lids, ramps, an anneal, /elemlimit 130 to 136, broken sensors: pass.
+    Heat, losses and sensors at random up to 25 % off, 4200 runs: 6 with one cut. V8.13.dev: 624 of 717, up to 318.
+    Up to 50 % off: 57 of 4200 with cuts, 7 at most; hottest heater reading 138.2 C.
+  Safety stops with it: all 11 tests of test_stops_sim.py, on this model and on RealChamber (PLANT=real16).
+  Limit test 130 to 136 on this model: hottest heater reading 136.3 C on 12 odd dryers, no 137 C stop.
+  Limits: right chamber at 100 C in an 18 C room ends about 0.5 C under (heater held at 130 C). The last
+  degree of a warm-up takes 0.5 to 2 minutes longer than with V8.13.dev. Not yet on a real dryer.
+  CORRECTION: the limit test times and the "highest heater" values in the section above were made with
+  RealChamber and even heat; with the real heat curve use test_stops_sim.py's output instead.
+  Whole firmware in the emulator, FittedChamber, factory warm-up, 21.6 C room, setting -> power cuts to 0 %:
+    left 45: 0, left 60: 0, right 75: 0, right 100: 0, right 60 with a lid opening: 0 (back within 0.3 C in 125 s).
+    V8.13.dev, left 60, 15 minutes: 14. Overshoot 0.2 to 0.3 C. Heater peak 75.5, 90.7, 106.5, 130.1, 91.4 C.
+    Right 100 was still 0.9 C under after 32 minutes, as in the PC simulation (it gets there at about 40).
+    2782 of 2782 power choices are the same as the PC build of the C source.
+  Other checks on the complete firmware: test_edge.py 26 of 26 (24 of them powered on through the J26 updater with
+  random memory), test_stops.py 45 of 45, test_j26cmd.py 29 of 29, test_alwayson.py 16 of 16, test_concurrent.py 6 of 6,
+  test_anneal.py 16 of 16, test_uartstat.py 8 of 8, run_tests.py 24 of 24 (setup skipped).
+  t_version_chord_while_hot: with L/R + SET held, the factory 140 C cutoff takes 0.2 to 3.2 s, the same in V8.13.dev
+  (0.2 to 2.1 s without keys). The test's time limit was 2.0 s, now 3.4 s.
+  Not run as written: test_cc2.py t_heat_60, t_heat_100, t_lid (hours each); the runs above replace them.
