@@ -1,6 +1,6 @@
 WHAT THIS KIT CHANGES
 =====================
-Faux Pi V8.15.dev (2026-12-23). Creality Space Pi X4 Lite
+Faux Pi V8.15(b) (2026-12-24). Creality Space Pi X4 Lite
 (model DB-06), control board Dryer_Pro_V14, MCU GD32F303CBT6.
 
 SUMMARY
@@ -250,7 +250,7 @@ ON-SCREEN CALIBRATION (every step 4 flash, beta)
   factory start. Code 0x0801D800-0x0801EFFF, store for an incoming build
   0x0800E800-0x0801C7FF, two records 0x0801C800-0x0801D7FF. All other kit code
   stays below 0x0800E800. The program in 0x00800-0x0E7FF is the same with and without it.
-  DEV BUILD V8.15.dev: heater watch and heater test, part of the safety stops
+  New in V8.15(b): heater watch and heater test, part of the safety stops
   (tools\safetystops.py). More code at 0x08009000-0x080097FF and
   0x0800E000-0x0800E7FF, RAM 0x20002200-0x200025FF, and one more hook:
     0x04752  the main loop's key and screen call -> bl to the test's keys, which then
@@ -268,7 +268,7 @@ ON-SCREEN CALIBRATION (every step 4 flash, beta)
   that never finds one. The heater test runs the normal heat control at the heat level, with all
   safety stops on, and also stops ("SEnSor") if the heater reading doesn't move at
   all for 10 minutes and still doesn't when the heat is held off for half a minute.
-  DEV BUILD V8.15.dev: one-chamber fault stop, part of the safety stops. One more hook:
+  New in V8.15(b): one-chamber fault stop, part of the safety stops. One more hook:
     0x01C3E  the fault screen reads the fault bits -> bl to a check of ours
   The factory keeps two bits for each of E1 to E5, one per chamber, and switches off
   the heater of the chamber concerned. Its fault screen then switches both chambers
@@ -280,7 +280,7 @@ ON-SCREEN CALIBRATION (every step 4 flash, beta)
   is unplugged. After E4 or E5 the chamber stays off until the sensor reads again and
   somebody has pressed a key. A start over J26 is refused as long as either chamber
   has a fault.
-  DEV BUILD V8.15.dev: heater limit map, part of the J26 commands (command set 5).
+  New in V8.15(b): heater limit map, part of the J26 commands (command set 5).
   A running chamber at 90 C or more gets a fixed heater power of 15-100 %. It ends at
   a 135 C heater, 2 C under the setting, 60 s after the last command and at every stop.
   Kept in RAM only.
@@ -299,7 +299,8 @@ PROTECTIONS STILL ACTIVE
     heater stays hot without power
   - Heater element's built-in thermal cutoff (hardware; rating not confirmed:
     it has not tripped in 120+ hours of long-term runs at 100 C, with the
-    heater held near 130 C)
+    heater held near 130 C, but the left heater switched itself off twice, at 130.7
+    and 130.4 C, when a test forced full power for about 15 minutes)
   - Under-heat check: error if a chamber stays well below its target
   - Lid-open check: stops a chamber whose temperature stops rising while it is
     more than 5 C below target
@@ -312,7 +313,7 @@ Added by the kit (emulator-tested only, no real failure yet):
   - Stop when the heater sensor shows less than 15 % of the rise above the air
     that the power should give, for 30 s ("SEnSor")
   - During a heater limit test: stop at 137 C ("Hot")
-Added by V8.15.dev (emulator-tested only):
+Added by V8.15(b) (two real cutouts and one practice cutout so far):
   - A heater that switches itself off at high heat is noticed, and kept under that
     temperature from then on
 
@@ -323,10 +324,11 @@ Tested on the developer's dryer (Windows): 90 and 100 C on both chambers (100 C
 also both at once; 120+ hours of long-term runs at 100 C), 40-50 C with no E2, the filament presets,
 per-chamber calibration from 40 to 100 C (results above), on-screen
 calibration, the heater control (about 3 hours at 45 to 100 C, empty chambers,
-2026-12-22), quick restarts, one 45 C annealing run (earlier build), the Always On timer with both builds (entry from both
+2026-12-22), the heater test on both chambers, a practice fault in each, the heater
+limit map, quick restarts, one 45 C annealing run (earlier build), the Always On timer with both builds (entry from both
 ends, a 50 C run, a power cut, two jobs at once), and steps 1-7 including restore and the test report.
-Not yet tested on a real dryer: the safety stops, annealing above 45 C, the
-heater limit test, chambers full of filament, the Linux script. One other dryer
+Not yet tested on a real dryer: the safety stops, annealing above 45 C,
+real faults, chambers full of filament, the Linux script. One other dryer
 has run an earlier beta (V8.8(b)). Please
 report what you find (step 6).
 

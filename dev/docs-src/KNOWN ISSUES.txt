@@ -62,7 +62,7 @@ SAFETY STOPS (new in V8.14(b))
     heater is near full power. If the heater has already reached its own limit
     (130 C), that limit is what protects it.
 
-HEATERS THAT SWITCH THEMSELVES OFF (new in V8.15.dev)
+HEATERS THAT SWITCH THEMSELVES OFF (new in V8.15(b))
   - On one tester's dryer the heaters switch themselves off for about a minute at
     high heat, without an E code, and come back by themselves. At 100 C this can happen dozens of
     times an hour on kits up to V8.14(b). The dryer stays safe, but it heats
@@ -74,11 +74,15 @@ HEATERS THAT SWITCH THEMSELVES OFF (new in V8.15.dev)
   - On the developer's dryer (2026-12-23, 100 C, empty) both heaters passed the
     test with no cutout, and a practice cutout was noticed after 20 seconds. The
     heater then stayed within 3 C of its new limit.
-  - One real cutout so far, the same night: in the heater limit map, after 15
-    minutes of forced full power, the left heater switched itself off at 130.7 C.
-    This build noticed it within 10 seconds and lowered that chamber's limit. Two
-    more runs kept at 128 C had none. PASS in the heater test doesn't rule out a
-    cutout at full power.
+  - Two real cutouts so far, both on the left heater after about 15 minutes of
+    forced full power: at 130.7 C that night, and at 130.4 C the next day, when the
+    run was repeated on purpose. This build noticed each within about 10 seconds
+    and lowered that chamber's limit. Two more runs kept at 128 C had none, nor did
+    two on the right heater. PASS in the
+    heater test doesn't rule out a cutout at full power.
+  - The next day (2026-12-24), both chambers together from cold with the normal
+    heat control: 98 C after 22 minutes on the left, with its lower limit, and 20 on
+    the right. No cutouts. The heaters peaked at 128.2 and 130.8 C.
   - A dryer that cuts out again and again has only been tried in simulation,
     copied from that tester's recordings.
   - In simulation about 3 in 100 dryers that switch off early stop with "no Air" or "SEnSor"
@@ -88,7 +92,7 @@ HEATERS THAT SWITCH THEMSELVES OFF (new in V8.15.dev)
   - Going back to an older kit version, or clearing points in it, can erase the limits.
     Run the heater test again afterward.
 
-A FAULT STOPS ONLY ITS OWN CHAMBER (new in V8.15.dev)
+A FAULT STOPS ONLY ITS OWN CHAMBER (new in V8.15(b))
   - On the developer's dryer (2026-12-23): a practice E3 in each chamber, with both
     running at 60 C. That chamber's heat went off at once and its fan ran on for
     2 minutes. The other chamber kept heating both times.
@@ -136,8 +140,8 @@ SERIAL PORT J26
     connected one is the likely cause of a flash that failed part way
     (2026-12-19; running step 4 again fixed it).
   - The heater limit test (up to 136 C at the heater) has never been run on a
-    real dryer. The heater limit map ("Heater limit map.bat") has run once, on the
-    developer's left chamber, and the heater switched itself off. Both are for the
+    real dryer. The heater limit map ("Heater limit map.bat") has run on the
+    developer's dryer, and the left heater switched itself off twice. Both are for the
     developer. Leave them alone.
   - None of this is in the plain per-chamber fallback build
     (FAUXPI_PLAIN_PERCHAMBER).
@@ -205,15 +209,15 @@ HEAT LEVELS ABOVE 90 C
     in each chamber and stay nearby for the first runs.
   - E1 (heater over 140 C) is the main risk. V8.14(b) steers the heater to at
     most 130 C, fades the heat out from 131 C and turns it off at 135 C. The
-    hottest heater reading in its real runs was 131 C, at the 100 C setting.
-    From V8.15.dev on, E1 stops only its own chamber ("L E1" or "r E1"); up to
+    hottest heater reading in real runs so far is 131.5 C, at the 100 C setting.
+    From V8.15(b) on, E1 stops only its own chamber ("L E1" or "r E1"); up to
     V8.14(b) it stops both. Unplug the dryer to clear it.
     Report any E code with the setting, side and time into the run.
   - Some dryers' heaters switch themselves off for a while at the 100 C
     level, with no E code. On one other dryer, running different firmware,
     both heaters did this repeatedly, at heater readings of about 116 to
     129 C. V8.14(b) can run a heater at up to 130 C and doesn't detect this;
-    V8.15.dev does.
+    V8.15(b) does.
     If a chamber's heat drops while it should be warming, use a lower heat
     level and report it.
   - The case is plastic (Creality lists ABS/PA/PC). Watch for warping,
@@ -260,7 +264,7 @@ MACOS
     Before V8.5.1, setup's USB-rule question crashed on the Mac's older bash,
     and the menu showed "FAUX PI unknown". Both fixed.
 
-J26 CABLE ON MACOS AND LINUX (new in V8.15.dev)
+J26 CABLE ON MACOS AND LINUX (new in V8.15(b))
   - Log, commands, phone page, remote panel, updates, undo and the heater map
     run from bash fauxpi.sh. Tested on Linux with pretend dryers and adapters,
     also with bash 3.2 (the version on a Mac) and Python 3.8. Not tested yet:

@@ -4,14 +4,14 @@ The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
 
 ## Beta series
 
-- **V8.15.dev, 2026-12-23 (unreleased):** a dryer whose heater switches itself off at high heat notices it and
-  stays under that temperature. A heater test on the dryer's screen finds that limit in about an hour per
-  chamber. E1 to E5 stop only their own chamber. The J26 tools also run on macOS and Linux.
-- **Unreleased, documents only:** the guide, the calibration guide, the School Lab guides and the tester
-  cover note are markdown pages on GitHub and PDFs in the kit; the HTML files are gone, and with them the
-  calibration page's built-in calculator (step 7 does the same math). The calibration worksheet lists the
-  settings the method asks for. Nothing changes on the dryer.
-- **V8.14(b), 2026-12-23 (current, public beta):** fixes an edge case that could
+- **V8.15(b), 2026-12-24 (current, public beta):** a dryer whose heater switches itself off at high heat notices
+  it and stays under that temperature. A heater test on the dryer's screen finds that limit in about an
+  hour per chamber. E1 to E5 stop only their own chamber. The J26 tools also run on macOS and Linux, and a new one
+  measures how much power each heater can take. Built from V8.15.dev, tested on the developer's dryer.
+  Docs: the guide, the calibration guide, the School Lab guides and the tester cover note are markdown pages on
+  GitHub and PDFs in the kit; the HTML files are gone, and with them the calibration page's built-in
+  calculator (step 7 does the same math). The calibration worksheet lists the settings the method asks for.
+- **V8.14(b), 2026-12-23 (public beta):** fixes an edge case that could
   leave a chamber's heater on with its fan off after a quick stop and restart. New heater control
   without power swings (about 3 hours of real runs, empty chambers). Safety stops for a fan that is
   off, heat without airflow and a heater sensor that doesn't follow (emulator only). Annealing

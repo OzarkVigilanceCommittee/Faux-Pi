@@ -3,9 +3,9 @@
   <img src="../branding/lockups/faux-pi-horizontal-for-light-backgrounds.svg" alt="Faux Pi: Same Pi, Hotter Oven" width="380">
 </picture>
 
-# Faux Pi V8.15.dev: 90 °C mod for the Creality Space Pi X4 Lite
+# Faux Pi V8.15(b): 90 °C mod for the Creality Space Pi X4 Lite
 
-Kit version V8.15.dev · 2026-12-23 · **School lab edition** of the guide. The menu script (`Faux Pi.bat`) is in the main kit folder, one level up from this one.
+Kit version V8.15(b) · 2026-12-24 · **School lab edition** of the guide. The menu script (`Faux Pi.bat`) is in the main kit folder, one level up from this one.
 
 The Creality Space Pi X4 Lite filament dryer normally stops at 75 °C. This kit changes the program inside the dryer so it can go up to **90 °C** (and down to 40 °C). It also gives each of the two chambers its own temperature correction, and updates the 9 filament presets. You connect a small USB programmer to the dryer's circuit board, and the kit's scripts do the rest. Each script tells you what to check, then ends with a clear **[OK]** or **[X]**.
 

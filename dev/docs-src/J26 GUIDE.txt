@@ -1,4 +1,4 @@
-FAUX PI V8.15.dev - J26 GUIDE (2026-12-23)
+FAUX PI V8.15(b) - J26 GUIDE (2026-12-24)
 
 J26 is a 3-hole port on the dryer's board. With a small adapter and a
 Windows laptop you can log a run, draw graphs and put later versions on the

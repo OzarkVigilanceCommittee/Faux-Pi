@@ -1,10 +1,10 @@
 # Test summary
 
-What I tested, what failed and what I changed because of it. Updated 22 December 2026.
+What I tested, what failed and what I changed because of it. Updated 24 December 2026.
 
-**Read this first.** Almost everything here is from **one dryer, mine**. Public release: V8.14(b).
+**Read this first.** Almost everything here is from **one dryer, mine**. Public release: V8.15(b).
 Builds marked *dev* are development builds that only my dryer has run. V8.14.dev is the build that
-became V8.14(b). "Simulated" means a computer
+became V8.14(b), and V8.15.dev became V8.15(b). "Simulated" means a computer
 model or an emulator, not a dryer.
 
 | Test | Runs | Result | What changed because of it |
@@ -15,6 +15,10 @@ model or an emulator, not a dryer.
 | **Logged 100 °C run, lid opened once** (dev) | 1 run, 2 h 28 min, left chamber | Air held 97.7 to 98.4 °C against a 98 °C target, and recovered about a minute after the lid closed | **My pass rule was too narrow:** it checked the air and missed the heater power. [Power swings](case-studies/power-swings.md) |
 | **Heater power, old control** (dev) | 7 logged runs, both chambers | **Failed.** Power kept cutting to zero, 24 times in 21 minutes in one run | New pass rule: no unnecessary cuts to zero |
 | **Heater power, new control** (V8.14.dev) | 5 logged runs, about 3 hours: 100, 45 and 60 °C left, 60 and 75 °C right, chambers empty | **Passed.** No unnecessary cuts. Air ended within 0.3 °C of target in every run. Heater up to 131 °C | Nothing needed. This is the control in V8.14(b) |
+| **Heater test** (V8.15.dev) | Both chambers at 100 °C, empty | **Passed.** No cutouts. The heaters peaked at 130.5 and 131.5 °C. A practice cutout on the left was noticed after 20 seconds | The heater rose to 120.6 °C with a new limit of 118 °C, so the docs now say within 3 °C of the limit, not under it |
+| **Heater limit map** (V8.15.dev) | 6 runs, 4 left and 2 right | **The left heater switched itself off twice,** at 130.7 °C and, when that run was repeated on purpose, at 130.4 °C, after about 15 minutes at forced full power. The dryer noticed each within about 10 seconds and lowered its limit. The other 4 runs, held near 128 °C, had no cutouts | The map tool now aims for 128 °C |
+| **One-chamber fault stop** (V8.15.dev) | 1 practice fault in each chamber, both running at 60 °C | **Passed.** The chamber with the fault stopped at once and the other one kept heating | Nothing needed |
+| **Both chambers from cold to 98 °C** (V8.15.dev) | 2 runs together at the 100 °C setting: normal control, and fixed power taken from the map | **Normal control was faster:** 22.0 and 20.0 minutes, against 23.3 and 23.7 | I kept the normal control and dropped the idea of a power curve |
 | **Edge case: quick stop and restart** | 17 on the factory fan code: 5 on a dev build, 12 on the factory firmware with only a log added | **Happened in 11 of 17,** in both chambers: fan off, heater on, no error code | [Fan edge case](case-studies/fan-off-heater-on.md). It applies to V8.8(b) and older too: wait 10 seconds before a restart |
 | **Quick restart with the fix** | 3 by hand on V8.13.dev. On V8.14.dev, 20 sent by a laptop and 6 by hand, 13 in each chamber | **Passed 29 of 29.** By hand I checked the fan myself. The 20 were read from the log, which shows the fan output, not the blades | The fix is in V8.14(b) |
 | **Lid left open during a run** (dev) | 1, about 6 minutes, by accident | The dryer stopped with E3, as the factory designed it. Only a power cycle clears it | Test steps now say to keep the lid closed while cooling |
@@ -30,6 +34,9 @@ model or an emulator, not a dryer.
 - **Other dryers.** The Mac tester above is the only one whose temperature results I have on record,
   and I have no record of a real dryer flashed from Linux.
 - **Full chambers.** The new heat control has only run with the chambers empty.
+- **Dryers whose heaters cut out again and again.** The heater watch has seen two real cutouts, both on the same heater. The rest is simulated,
+  copied from a tester's recordings.
+- **The J26 tools on macOS and Linux.** They pass with a pretend adapter. No real one has been tried there.
 - **The safety stops.** They have only stopped simulated faults. I haven't broken a fan or a sensor
   on purpose to test them.
 - **Updates over the J26 cable.** A power cut in the 0.4 seconds while the program itself is being replaced

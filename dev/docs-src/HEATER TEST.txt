@@ -47,6 +47,9 @@ GOOD TO KNOW
   - On the developer's dryer (2026-12-23, 100 C, empty) both chambers passed.
     The heaters peaked at 130.5 and 131.5 C. A dryer whose heaters switch
     themselves off again and again has only been tried in simulation.
+  - PASS doesn't rule out a cutout. Forced full power for about 15 minutes
+    made the left heater switch itself off, at 130.7 C that night and at 130.4 C
+    the next day. The dryer noticed it both times within about 10 seconds.
 
 WITH A J26 CABLE
 ----------------

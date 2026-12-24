@@ -11,11 +11,11 @@ A free firmware kit that takes the **Creality Space Pi X4 Lite** filament dryer 
 75 °C to **90 °C**, with optional 95 and 100 °C levels.
 
 <p align="center">
-  <a href="https://github.com/OzarkVigilanceCommittee/Faux-Pi/releases/download/v8.14-beta/FauxPi-V8.14b.zip"><img src="docs/images/download-button.svg" alt="Download the kit" width="420"></a>
+  <a href="https://github.com/OzarkVigilanceCommittee/Faux-Pi/releases/download/v8.15-beta/FauxPi-V8.15b.zip"><img src="docs/images/download-button.svg" alt="Download the kit" width="420"></a>
   <br>
-  <b>FauxPi-V8.14b.zip</b> · public beta, 2026-12-23 · 12 MB · Windows, Linux and macOS
+  <b>FauxPi-V8.15b.zip</b> · public beta, 2026-12-24 · 16 MB · Windows, Linux and macOS
   <br>
-  <a href="https://github.com/OzarkVigilanceCommittee/Faux-Pi/releases/tag/v8.14-beta">What's new in this version</a>
+  <a href="https://github.com/OzarkVigilanceCommittee/Faux-Pi/releases/tag/v8.15-beta">What's new in this version</a>
 </p>
 
 > [!CAUTION]
@@ -46,7 +46,7 @@ about an hour. A K-type thermocouple meter is optional, for calibration. First-t
 **Same Pi, Hotter Oven.** Faux Pi is made and tested by OzarkVigilanceCommittee. The factory firmware
 stops at 75 °C; Faux Pi goes hotter and lets you calibrate each chamber.
 
-> **Status: public beta (V8.14(b)).** Tested mostly on one dryer, the developer's. Yours may behave
+> **Status: public beta (V8.15(b)).** Tested mostly on one dryer, the developer's. Yours may behave
 > differently, so please [send a test report](https://github.com/OzarkVigilanceCommittee/Faux-Pi/issues/new/choose).
 
 ## How it's tested
@@ -98,9 +98,11 @@ own dryer.
 - **Updated filament presets** (ABS, PETG, PA-CF, TPU) from manufacturers' drying data.
 - **Steady heater power:** the kit's own heater control holds the chamber without switching the heater
   on and off. It aims for at most 130 °C at the heater and turns the heat off at 135 °C. The highest real
-  reading was 131 °C.
+  reading was 131.5 °C.
 - **Safety stops:** a chamber stops by itself, and says why, if its fan is off, if the heater runs hard while
   the air cools, or if the heater sensor doesn't follow the heater (tested in an emulator only so far).
+- **Heater limits for your own dryer:** some dryers' heaters switch themselves off at high heat. The dryer
+  notices that and stays under it, and a heater test on its screen finds the limit in about an hour per chamber.
 - **Annealing Mode** for printed parts: ramp, soak and slow cooldown from a menu on the dryer (one
   45 °C run on a real dryer so far).
 - **Safety first:** the kit saves your dryer's own factory firmware before changing

@@ -1,4 +1,4 @@
-FAUX PI V8.15.dev (2026-12-23)
+FAUX PI V8.15(b) (2026-12-24)
 Creality Space Pi X4 Lite, 90 C mod (95 and 100 C heat levels too)
 =================================================
 PUBLIC BETA by OzarkVigilanceCommittee.
@@ -25,7 +25,10 @@ calibration built in, then a choice of heat level:
   Crispy           95 C   tested
   Extra Crispy    100 C   tested (both chambers at once; 120+ hours of long-term runs at 100 C)
 It also adds the ALWAYS ON drying timer (see "ALWAYS ON TIMER.pdf").
-New in V8.14(b): steadier heater power, a fix for a fan edge case after a
+New in V8.15(b): the dryer notices a heater that switches itself off at high
+heat and stays under that temperature, a heater test on the screen (see "HEATER
+TEST.pdf"), and a fault stops only its own chamber.
+From V8.14(b): steadier heater power, a fix for a fan edge case after a
 quick restart, safety stops, and ANNEALING MODE for printed parts (see "ANNEALING
 MODE.pdf"). What has and hasn't run on a real dryer: KNOWN ISSUES.pdf.
 The single shared calibration offset is gone. Step 4 starts each chamber from
@@ -115,7 +118,9 @@ OTHER FILES
   ON-SCREEN CALIBRATION.pdf   calibrate on the dryer itself (every step 4 flash)
   ANNEALING MODE.pdf          anneal printed parts in the dryer
   J26 GUIDE.pdf               optional: log runs and update without the ST-Link
-  J26 USB logger\             the log window and graphs (Windows)
+  HEATER TEST.pdf             find your heaters' own limits on the dryer's screen
+  J26 USB logger\             the log window and graphs (Windows; on macOS and
+                              Linux: bash fauxpi.sh log)
   Update over the J26 cable.bat   and "Undo the last J26 update.bat"
   CALIBRATION - DMM and K-type method.pdf   measure your own calibration
   FILAMENT PRESETS.pdf        preset temperatures, drying times, humidity

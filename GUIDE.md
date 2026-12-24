@@ -3,9 +3,9 @@
   <img src="branding/lockups/faux-pi-horizontal-for-light-backgrounds.svg" alt="Faux Pi: Same Pi, Hotter Oven" width="380">
 </picture>
 
-# Faux Pi V8.15.dev: 90 °C mod for the Creality Space Pi X4 Lite
+# Faux Pi V8.15(b): 90 °C mod for the Creality Space Pi X4 Lite
 
-Kit version V8.15.dev · 2026-12-23 · **DEV BUILD: for the developer's own dryer only. Do not share.** Beta series. The kit flashes per-chamber calibration with on-screen fine-tuning built in, then asks how you'll calibrate your own dryer (see [ON-SCREEN CALIBRATION.pdf](ON-SCREEN%20CALIBRATION.pdf)). A step-by-step edition for students and first-timers is in the folder [SCHOOL LAB EDITION](SCHOOL%20LAB%20EDITION/GUIDE.md). Raises the max temperature from 75 °C to 90 °C on both chambers (the flash also offers Crispy 95 °C and Extra Crispy 100 °C) (minimum setting 40 °C instead of 45 °C), lowers the heater-fault (E2) threshold so low settings don't trip it, and gives each chamber its own temperature calibration. Also sets the filament presets from manufacturer drying data.
+Kit version V8.15(b) beta · 2026-12-24 · **Beta series.** The kit flashes per-chamber calibration with on-screen fine-tuning built in, then asks how you'll calibrate your own dryer (see [ON-SCREEN CALIBRATION.pdf](ON-SCREEN%20CALIBRATION.pdf)). A step-by-step edition for students and first-timers is in the folder [SCHOOL LAB EDITION](SCHOOL%20LAB%20EDITION/GUIDE.md). Raises the max temperature from 75 °C to 90 °C on both chambers (the flash also offers Crispy 95 °C and Extra Crispy 100 °C) (minimum setting 40 °C instead of 45 °C), lowers the heater-fault (E2) threshold so low settings don't trip it, and gives each chamber its own temperature calibration. Also sets the filament presets from manufacturer drying data.
 
 [What you need](#what-you-need) · [Safety](#golden-rules) · [1 Setup](#step-1-setup-once-about-5-minutes-no-hardware) · [Wiring](#open-the-dryer-and-wire-it) · [2–4 Flash](#steps-24-test-back-up-flash) · [Test plan](#test-plan) · [Report](#step-6-report-back) · [Problems](#if-something-goes-wrong) · [Undo](#how-to-undo)
 

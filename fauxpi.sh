@@ -423,7 +423,7 @@ cmd_report() {
   if [ -z "${FAUXPI_UNATTENDED:-}" ] && command -v xdg-open >/dev/null 2>&1; then xdg-open "$ROOT/TEST REPORT.txt" >/dev/null 2>&1 & fi
 }
 
-# ---------------------------------------------------------------- J26 cable (DEV ONLY)
+# ---------------------------------------------------------------- J26 cable ---------
 last_board() {   # over the cable there is no ST-Link to read the ID: the last board used here
   "$VPY" -I "$ROOT/tools/board.py" last "$BACKUPS" "$TMPDIR/board.sh" || return 1
   # shellcheck disable=SC1091

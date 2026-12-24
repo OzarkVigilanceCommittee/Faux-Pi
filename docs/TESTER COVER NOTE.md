@@ -24,7 +24,7 @@ Flash your dryer with the kit, run the short test plan in [GUIDE](../GUIDE.md), 
 
 | You have | Use this kit | Notes |
 | --- | --- | --- |
-| Windows PC | Faux Pi V8.15.dev | Double-click Faux Pi.bat and follow its menu |
+| Windows PC | Faux Pi V8.15(b) | Double-click Faux Pi.bat and follow its menu |
 | Linux PC | Same kit, `bash fauxpi.sh` | Not yet tested on hardware: screenshot each step |
 | K-type thermocouple meter, and want to help test calibration | Same kit: the multimeter method with step 7, or on-screen calibration (built into step 4) | Your readings help confirm calibration on more dryers |
 

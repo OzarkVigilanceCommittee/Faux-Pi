@@ -1,6 +1,6 @@
 # Per-chamber calibration with a multimeter and a K-type thermocouple
 
-Faux Pi V8.15.dev, Creality Space Pi X4 Lite. You don't need AI or programming. You need a multimeter that can read a K-type thermocouple, about 2–4 hours (mostly waiting) and a calculator or spreadsheet.
+Faux Pi V8.15(b), Creality Space Pi X4 Lite. You don't need AI or programming. You need a multimeter that can read a K-type thermocouple, about 2–4 hours (mostly waiting) and a calculator or spreadsheet.
 
 > [!TIP]
 > **Easier Option in This Beta Kit**
@@ -277,4 +277,4 @@ Python 3:            python3 -c "import struct; print(struct.pack('<f', 59.36770
 
 After flashing, read the chip back and compare it with your edited file; the kit's step 4 does this automatically. If anything misbehaves, flash your untouched dump back.
 
-Faux Pi V8.15.dev (2026-12-23), by OzarkVigilanceCommittee. © 2026 OzarkVigilanceCommittee, CC BY 4.0 (LICENSE-DOCS.txt); the kit's code is MIT. Method developed on one test unit. Your results help: include your points in TEST REPORT.txt (step 6). Inspired by the original 90 °C mod by Alexey Verhogladov, https://github.com/verhogladov/creality-dryer-flasher
+Faux Pi V8.15(b) (2026-12-24), by OzarkVigilanceCommittee. © 2026 OzarkVigilanceCommittee, CC BY 4.0 (LICENSE-DOCS.txt); the kit's code is MIT. Method developed on one test unit. Your results help: include your points in TEST REPORT.txt (step 6). Inspired by the original 90 °C mod by Alexey Verhogladov, https://github.com/verhogladov/creality-dryer-flasher
