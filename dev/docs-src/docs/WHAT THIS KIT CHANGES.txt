@@ -1,6 +1,6 @@
 WHAT THIS KIT CHANGES
 =====================
-Faux Pi V8.14(b) (2026-12-23). Creality Space Pi X4 Lite
+Faux Pi V8.15.dev (2026-12-23). Creality Space Pi X4 Lite
 (model DB-06), control board Dryer_Pro_V14, MCU GD32F303CBT6.
 
 SUMMARY
@@ -78,8 +78,8 @@ HEAT LEVELS (Crispy 95, Extra Crispy 100 C)
   from cold, then 100 +/- 1-2 C). That dryer has 120+ hours of long-term
   runs at 100 C so far. Crispy (95 C) has also run on that dryer, with the heater aimed 5 C cooler.
   Heater limit: the kit's own heater control (below) steers the heater to at
-  most 130 C. The factory stops both chambers with E1 if either heater's
-  thermistor passes 140 C (checks at 0x0800133E / 0x08001388).
+  most 130 C. A chamber stops with E1 if its heater's thermistor passes
+  140 C (checks at 0x0800133E / 0x08001388).
   The chamber sensors are Aosong AHT30s (confirmed by Creality engineers),
   rated -40 to 120 C. Their typical error grows from 0.5 C below 60 C to about
   0.9 C at 90 C and 1.0 C at 100 C (datasheet figure 3); per-chamber
@@ -250,6 +250,40 @@ ON-SCREEN CALIBRATION (every step 4 flash, beta)
   factory start. Code 0x0801D800-0x0801EFFF, store for an incoming build
   0x0800E800-0x0801C7FF, two records 0x0801C800-0x0801D7FF. All other kit code
   stays below 0x0800E800. The program in 0x00800-0x0E7FF is the same with and without it.
+  DEV BUILD V8.15.dev: heater watch and heater test, part of the safety stops
+  (tools\safetystops.py). More code at 0x08009000-0x080097FF and
+  0x0800E000-0x0800E7FF, RAM 0x20002200-0x200025FF, and one more hook:
+    0x04752  the main loop's key and screen call -> bl to the test's keys, which then
+             goes on to the code that was called there before
+  Every 2 seconds, while a chamber runs, it compares the heater sensor with the last
+  24 seconds. Heater down 5 C or more (2.5 C at 55 % power or more) with the power on
+  for the last minute, more than any easing off of the power explains, and the air not falling
+  first: the heater has switched itself off. The chamber then gets two limits of its
+  own, one for heating hard and one for holding, 5 C under the temperature at which
+  it switched off, never under 100 C. Convection Cooking 3 keeps the heater under
+  them. Limits only go down; a finished heater test sets them anew.
+  Saved at 0x0801F400-0x0801F7FF, the unused half of the calibration points' flash
+  page: 16 bytes with a checksum each time a limit changes or a test is finished, 64
+  of them before the page is erased and written again. Nothing is written on a dryer
+  that never finds one. The heater test runs the normal heat control at the heat level, with all
+  safety stops on, and also stops ("SEnSor") if the heater reading doesn't move at
+  all for 10 minutes and still doesn't when the heat is held off for half a minute.
+  DEV BUILD V8.15.dev: one-chamber fault stop, part of the safety stops. One more hook:
+    0x01C3E  the fault screen reads the fault bits -> bl to a check of ours
+  The factory keeps two bits for each of E1 to E5, one per chamber, and switches off
+  the heater of the chamber concerned. Its fault screen then switches both chambers
+  off. The check stops the chamber with the fault and tells that screen "no fault",
+  so the other one goes on. The screen gets the real fault bits, and both chambers
+  stop as in the factory firmware, when both chambers have a fault, on a bit the kit
+  doesn't know, and when a heater is still at 135 C or more 2 minutes after its power
+  went off. How the factory finds a fault is unchanged. E1 to E3 stay until the dryer
+  is unplugged. After E4 or E5 the chamber stays off until the sensor reads again and
+  somebody has pressed a key. A start over J26 is refused as long as either chamber
+  has a fault.
+  DEV BUILD V8.15.dev: heater limit map, part of the J26 commands (command set 5).
+  A running chamber at 90 C or more gets a fixed heater power of 15-100 %. It ends at
+  a 135 C heater, 2 C under the setting, 60 s after the last command and at every stop.
+  Kept in RAM only.
 
 KEPT AT FACTORY
 ---------------
@@ -261,7 +295,8 @@ version on it, step 3 recognizes it and step 4 puts those bytes back.
 
 PROTECTIONS STILL ACTIVE
 ------------------------
-  - Heater thermistor above 140 C: both chambers stop with E1 (firmware)
+  - Heater thermistor above 140 C: that chamber stops with E1 (firmware). Both stop if the
+    heater stays hot without power
   - Heater element's built-in thermal cutoff (hardware; rating not confirmed:
     it has not tripped in 120+ hours of long-term runs at 100 C, with the
     heater held near 130 C)
@@ -277,6 +312,9 @@ Added by the kit (emulator-tested only, no real failure yet):
   - Stop when the heater sensor shows less than 15 % of the rise above the air
     that the power should give, for 30 s ("SEnSor")
   - During a heater limit test: stop at 137 C ("Hot")
+Added by V8.15.dev (emulator-tested only):
+  - A heater that switches itself off at high heat is noticed, and kept under that
+    temperature from then on
 
 
 TESTED ON THE TEST UNIT  /  NOT YET TESTED

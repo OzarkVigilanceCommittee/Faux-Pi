@@ -16,8 +16,8 @@ THE FAUX PI MENU (UP + DOWN)
   1. Normal screen, select the chamber with the chamber button.
   2. Hold UP and DOWN together for about 2 seconds until "CAL" blinks in the
      filament-name area. Let go.
-  3. UP or DOWN scrolls the menu: CAL, AnnEAL. (AnnEAL only shows while the
-     selected chamber is idle.)
+  3. UP scrolls to AnnEAL. (It only shows while the selected chamber is idle.
+     The third item, tESt, is the heater test, see HEATER TEST.pdf.)
   4. Press SET twice to open the blinking item.
   The chamber button, or 5 s with no key, closes the menu. CAL works exactly
   as before (see ON-SCREEN CALIBRATION.pdf).

@@ -41,6 +41,9 @@ guard_build.py      builds guard\ (needs arm-none-eabi-gcc) and says what each s
 test_stops.py       safety stops and heater limit test, whole firmware (python test_stops.py [test names])
 test_stops_sim.py   the same C source on the PC against plant.RealChamber: hours of dryer time in
                     seconds, for false stops, odd dryers, lids, stuck sensors (Linux, gcc)
+test_heat.py        heater watch and heater test (guard\heat_fw.c), whole firmware
+test_heat_sim.py    the same C source on the PC, full length, on hundreds of odd dryers (Linux, gcc)
+test_faults.py      one-chamber fault stop, whole firmware
 with_stops.py       runs an older test script with the safety stops in its images (python with_stops.py test_anneal.py)
 with_updater.py     runs a test script on the build with the J26 updater, powered on through it (python with_updater.py test_edge.py)
 test_edge.py        dangerous edge cases (heater on with fan off, no target, or a fault = fail)
@@ -52,6 +55,8 @@ old\cc2-V8.12.dev\   Convection Cooking 2 as flashed in V8.12.dev (built code as
 old\V8.13.dev\       Convection Cooking 2 and J26 command code of V8.13.dev, recognized by step 3
 (Free flash: 0x08009000-0x080097FF kept for the status line, 0x0800E000-0x0801EFFF unused. The safety
 stops are at 0x0800A000-0x0800AFFF.)
+ci\test_j26_posix.py  the J26 log window on macOS and Linux (fauxpi.sh log, map, graphs, ports) against a
+                    pretend adapter; needs no firmware file, dryer or setup, about a minute
 test_partial.py     step 3 and a chip left part-written by a stopped flash (python test_partial.py)
 
 Needs: pip install -r requirements-dev.txt  (in the kit folder; Python 3.12 or 3.13)

@@ -2,7 +2,9 @@
 """Generate tools/safetystops.py for the kit: the safety stops, pre-built (no compiler needed at run time)."""
 import os, textwrap
 import guard_build as gb
-code, sites = gb.assemble()
+code, parts, sites = gb.assemble()
+old = bytes.fromhex(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'old', 'power-swing-build', 'safetystops.txt')).read())
+assert old != code and all(old[4 * k + 1] & 0xF8 == 0xF0 for k in range(4)) and old[gb.NEXT:gb.NEXT + 4] == b'\xff' * 4      # same entry points, so the same hooks
 doc = gb.__doc__.replace("Source for tools/safetystops.py.", "Applied to every step 4\nimage as the last patch before the heat level; step 3 strips it first.")
 src = '# Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)\nr"""' + doc.rstrip() + f'''
 
@@ -18,63 +20,98 @@ CODE_AREA = 0x{gb.CODE_END - gb.CODE:X}          # reserved, blank (FF) beyond t
 NEXT = {gb.NEXT}                  # in CODE: the jump to whatever drew the screen before (filled in by apply)
 SCREEN_SITE = 0x{gb.SCREEN_SITE:05X}
 SCREEN_ENTRY = CODE_OFF + {gb.SCREEN_ENTRY}
+# hooks that take over from whatever was there: site, our entry, the jump back to it (in CODE), call or jump
+CHAINS = ((SCREEN_SITE, SCREEN_ENTRY, NEXT, False), (0x{gb.KEYS_SITE:05X}, CODE_OFF + {gb.KEYS_ENTRY}, {gb.KEYS_NEXT}, True))
+FAULT_SITE = 0x{gb.FAULT_SITE:05X}          # the fault screen: not changed by V8.14.dev
 CODE = bytes.fromhex(
 ''' + "".join(f'    "{h}"\n' for h in textwrap.wrap(code.hex(), 96)) + '''    )
+# heater watch and heater test: two more blocks
+PARTS = {
+''' + "".join(f'    0x{a - 0x08000000:05X}: (0x{dict(gb.PARTS.values())[a]:X}, bytes.fromhex(\n' + "".join(f'        "{h}"\n' for h in textwrap.wrap(b.hex(), 96)) + '    )),\n' for a, b in sorted(parts.items())) + '''}
+# the version before the heater limit map, the heater watch and the heater test (V8.14.dev): recognized, stripped by step 3, replaced by step 4
+OLD_CODE = bytes.fromhex(
+''' + "".join(f'    "{h}"\n' for h in textwrap.wrap(old.hex(), 96)) + '''    )
 SITES = {
 ''' + "".join(f'    0x{o:05X}: (bytes.fromhex("{a.hex()}"), bytes.fromhex("{b.hex()}")),\n' for o, (a, b) in sorted(sites.items())) + '''}
 
 
-def _jump(at, to):
-    """Thumb-2 b.w at file offset at, to file offset to."""
+def _jump(at, to, call=False):
+    """Thumb-2 b.w (or bl) at file offset at, to file offset to."""
     d = to - (at + 4)
     s, i1, i2 = (d >> 24) & 1, (d >> 23) & 1, (d >> 22) & 1
     return struct.pack("<HH", 0xF000 | s << 10 | (d >> 12) & 0x3FF,
-                       0x9000 | (1 ^ i1 ^ s) << 13 | (1 ^ i2 ^ s) << 11 | (d >> 1) & 0x7FF)
+                       (0xD000 if call else 0x9000) | (1 ^ i1 ^ s) << 13 | (1 ^ i2 ^ s) << 11 | (d >> 1) & 0x7FF)
 
 
-def _target(buf, at):
-    """Where the b.w at file offset at goes (file offset), or None if it isn't one."""
+def _target(buf, at, call=False):
+    """Where the b.w or bl at file offset at goes (file offset), or None if it isn't one."""
     a, b = struct.unpack("<HH", bytes(buf[at:at + 4]))
-    if a & 0xF800 != 0xF000 or b & 0xD000 != 0x9000:
+    if a & 0xF800 != 0xF000 or b & 0xD000 != (0xD000 if call else 0x9000):
         return None
     s, j1, j2 = a >> 10 & 1, b >> 13 & 1, b >> 11 & 1
     d = s << 24 | (1 ^ j1 ^ s) << 23 | (1 ^ j2 ^ s) << 22 | (a & 0x3FF) << 12 | (b & 0x7FF) << 1
     return at + 4 + d - (s << 25)
 
 
+def _parts(buf, new):
+    return all(bytes(buf[o:o + n]) == (b if new else b"\\xff" * len(b)) + b"\\xff" * (n - len(b)) for o, (n, b) in PARTS.items())
+
+
+def _is(buf, code, chains, sites):
+    area = bytearray(buf[CODE_OFF:CODE_OFF + CODE_AREA])
+    want = bytearray(code + b"\\xff" * (CODE_AREA - len(code)))
+    for site, entry, back, call in chains:
+        if _target(buf, site, call) != entry or _target(buf, CODE_OFF + back) is None:
+            return False
+        area[back:back + 4] = want[back:back + 4] = b"\\xff" * 4
+    return area == want and all(bytes(buf[o:o + 4]) == (new if o in sites else old) for o, (old, new) in SITES.items())
+
+
+def is_new(buf):
+    return _is(buf, CODE, CHAINS, SITES) and _parts(buf, True)
+
+
+def _is_old(buf):
+    return _is(buf, OLD_CODE, CHAINS[:1], [o for o in SITES if o != FAULT_SITE]) and _parts(buf, False)
+
+
 def is_patched(buf):
-    area = bytes(buf[CODE_OFF:CODE_OFF + CODE_AREA])
-    return (area[:NEXT] == CODE[:NEXT] and area[NEXT + 4:] == CODE[NEXT + 4:] + b"\\xff" * (CODE_AREA - len(CODE))
-            and all(bytes(buf[o:o + 4]) == new for o, (old, new) in SITES.items())
-            and _target(buf, SCREEN_SITE) == SCREEN_ENTRY and _target(buf, CODE_OFF + NEXT) is not None)
+    return is_new(buf) or _is_old(buf)
 
 
 def is_ready(buf):
     return (bytes(buf[CODE_OFF:CODE_OFF + CODE_AREA]) == b"\\xff" * CODE_AREA
             and all(bytes(buf[o:o + 4]) == old for o, (old, new) in SITES.items())
-            and _target(buf, SCREEN_SITE) is not None)
+            and _parts(buf, False) and all(_target(buf, site, call) is not None for site, entry, back, call in CHAINS))
 
 
 def apply(buf):
-    if is_patched(buf):
+    if is_new(buf):
         return buf
+    strip(buf)                # an older version of them, if it's there
     if not is_ready(buf):
         raise SystemExit("  [X] Safety stops: unexpected bytes in this image. Nothing was changed.")
-    screen = _target(buf, SCREEN_SITE)
     for o, (old, new) in SITES.items():
         buf[o:o + 4] = new
     buf[CODE_OFF:CODE_OFF + len(CODE)] = CODE
-    buf[CODE_OFF + NEXT:CODE_OFF + NEXT + 4] = _jump(CODE_OFF + NEXT, screen)
-    buf[SCREEN_SITE:SCREEN_SITE + 4] = _jump(SCREEN_SITE, SCREEN_ENTRY)
+    for o, (n, b) in PARTS.items():
+        buf[o:o + len(b)] = b
+    for site, entry, back, call in CHAINS:
+        buf[CODE_OFF + back:CODE_OFF + back + 4] = _jump(CODE_OFF + back, _target(buf, site, call))
+        buf[site:site + 4] = _jump(site, entry, call)
     return buf
 
 
 def strip(buf):
-    if is_patched(buf):
-        buf[SCREEN_SITE:SCREEN_SITE + 4] = _jump(SCREEN_SITE, _target(buf, CODE_OFF + NEXT))
+    chains = CHAINS if is_new(buf) else CHAINS[:1] if _is_old(buf) else None
+    if chains:
+        for site, entry, back, call in chains:
+            buf[site:site + 4] = _jump(site, _target(buf, CODE_OFF + back), call)
         for o, (old, new) in SITES.items():
             buf[o:o + 4] = old
         buf[CODE_OFF:CODE_OFF + CODE_AREA] = b"\\xff" * CODE_AREA
+        for o, (n, b) in PARTS.items():
+            buf[o:o + n] = b"\\xff" * n
     return buf
 
 
@@ -86,7 +123,7 @@ def without(buf):
 def _cli(argv):
     path = argv[0]
     data = bytearray(open(path, "rb").read())
-    was = is_patched(data)
+    was = is_new(data)
     apply(data)
     open(path, "wb").write(bytes(data))
     print("  " + NAME + ": " + ("already in this image." if was else "added."))

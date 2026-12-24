@@ -5,7 +5,7 @@ J26 updater (tools/j26updater.py), which one step 4 over the ST-Link puts on.
   j26flash.py write IMAGE.bin --board B-... --backups DIR   back up, update, read back, compare
   j26flash.py undo  --board B-... --backups DIR             put back the build from before the last update
   j26flash.py read  OUT.bin                                 back up only
-      --port COM4     --yes (skip the question)
+      --port COM4     --yes (skip the question)      (macOS and Linux: bash fauxpi.sh update | undo)
       --unattended    like --yes, never asks for anything, and puts the old build back by itself if the
                       new one doesn't run steadily (used by /update in the J26 log window)
 
@@ -37,6 +37,11 @@ import oscal  # noqa: E402
 import uartstat  # noqa: E402
 from ui import GREEN, YEL, RED, BOLD, RST  # noqa: E402
 
+WIN = os.name == "nt"
+if not WIN:
+    sys.path.append(os.path.join(HERE, "..", "J26 USB logger", "laptop"))
+    import j26host  # noqa: E402
+
 SIZE = 128 * 1024
 KNOCK = b"UPDATE-FAUXPI-J26"
 CONFIRM = 4321                      # the restart command's confirm number
@@ -62,7 +67,8 @@ class Link:
     def __init__(self, port):
         import serial
         self.lost = (serial.SerialException, OSError)
-        self.s = serial.serial_for_url(port, 115200, timeout=0.02, write_timeout=5)
+        self.s = serial.serial_for_url(port, 115200, timeout=0.02, write_timeout=5,
+                                       **({} if WIN else {"exclusive": True}))      # Windows always is
         self.buf = bytearray()
         self.seq = 0
         self.text = []
@@ -589,9 +595,11 @@ class LogPause:
 
 
 def stay_awake(on):
-    if os.name == "nt":
-        import ctypes
-        ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | (1 if on else 0))
+    if not WIN:
+        j26host.keep_awake(on)
+        return
+    import ctypes
+    ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | (1 if on else 0))
 
 
 def find_port(args):
@@ -601,7 +609,8 @@ def find_port(args):
     import fauxpi_bridge as fb
     port = fb.pick_port(fb.settings())
     if not port:
-        raise Stop("  [X] No USB-TTL adapter found. Plug it into the laptop and run this again.")
+        raise Stop("  [X] No USB-TTL adapter found. Plug it into the laptop and run this again." if WIN else
+                   "  [X] " + "\n      ".join(j26host.no_port()))
     return port
 
 
@@ -611,7 +620,9 @@ def open_link(port, ask=input):
         try:
             return Link(port)
         except serial.SerialException as e:
-            if "denied" not in str(e).lower() and "busy" not in str(e).lower():
+            if not WIN and j26host.why(e) == "not allowed":
+                raise Stop("  [X] " + j26host.not_allowed(port))
+            if ("denied" not in str(e).lower() and "busy" not in str(e).lower()) if WIN else j26host.why(e) != "in use":
                 raise Stop(f"  [X] Can't open {port}. Is the USB-TTL adapter plugged into the laptop?")
         if ask is None:
             time.sleep(1)

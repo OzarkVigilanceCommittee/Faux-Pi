@@ -10,6 +10,35 @@ moves to release-candidate (RC) status once testing is done.
 
 BETA SERIES
 
+V8.15.dev (2026-12-23)  - DEV BUILD, DEVELOPER'S DRYER ONLY, DO NOT SHARE
+  EACH DRYER FINDS ITS OWN HEATER LIMITS, on top of V8.14(b). Heater test and a practice
+  cutout passed on the developer's dryer (2026-12-23, 100 C, empty); the rest is
+  emulator-tested only. Goes on over the J26 cable.
+  - Heater cutout watch, always on: on some dryers a heater switches itself off for
+    a minute at high heat, with no E code, and comes back by itself. The dryer now
+    notices that, lowers its own heater limit for that chamber to stay under it, and
+    remembers it. On a dryer whose heaters never do that, nothing changes.
+  - Heater test on the dryer's screen: UP + DOWN for 2 seconds, DOWN to "tESt", SET
+    twice. One empty chamber heats to the build's heat level and stays there for 20
+    minutes; about an hour. "PASS", or "HoLd" with the temperature it can hold. Any
+    key stops it. It never starts by itself.
+  - Found limits survive power cuts, step 4, updates over the J26 cable and
+    calibration. Step 3 and the test report show them.
+  - A fault stops only its own chamber. The factory firmware finds E1 to E5 separately
+    for each chamber, but then switches both off. Now the other chamber keeps running.
+    "L E1" or "r E1" blinks, whichever chamber is selected. Both still stop when both
+    have a fault, or when a heater stays hot with its power off.
+  - J26: /heatertest, and lines in the log for every cutout, limit, test and fault.
+  - Heater limit map (J26 /power, "Heater limit map.bat"): the heater gets exactly the
+    power the laptop asks for, to measure how much it can take at each chamber
+    temperature. Ends by itself; all safety stops stay on.
+  - J26 cable tools on macOS and Linux: bash fauxpi.sh log, update, undo, map,
+    graphs and ports (or j in its menu) do what the Windows start files do. Setup
+    on Linux also offers a USB permission rule for the adapter. Not run on a Mac
+    or on a real adapter yet.
+  - The way to recognize a cutout comes from X4L: Dry Harder (MIT license, see
+    THIRD-PARTY NOTICES.txt).
+
 Unreleased (documents only; nothing changes on the dryer or in the steps)
   - GUIDE, the calibration guide, both School Lab guides and TESTER COVER NOTE
     are PDFs in the kit and markdown pages on GitHub. The HTML files are gone.

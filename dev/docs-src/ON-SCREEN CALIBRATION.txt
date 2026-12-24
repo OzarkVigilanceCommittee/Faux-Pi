@@ -1,4 +1,4 @@
-ON-SCREEN CALIBRATION - Faux Pi V8.14(b) (2026-12-23)
+ON-SCREEN CALIBRATION - Faux Pi V8.15.dev (2026-12-23)
 ==============================================================
 BETA. Tested on the developer's dryer (V8.4(b), Extra Crispy, 2026-11-28):
 calibrating a chamber on screen and keeping the points through a power cut.
@@ -28,7 +28,8 @@ CALIBRATE A CHAMBER
   2. Select that chamber with the chamber button. Close any menu (wait 5 s).
   3. Hold UP and DOWN together for about 2 seconds, until "CAL" blinks in the
      filament-name area. Let go. (This is the Faux Pi menu: UP or DOWN here
-     scrolls to AnnEAL, see ANNEALING MODE.pdf. Leave it on CAL.)
+     scrolls to AnnEAL and tESt, see ANNEALING MODE.pdf and HEATER TEST.pdf.
+     Leave it on CAL.)
   4. Within 5 seconds press SET twice. The name area shows "CAL  L" or "CAL  r".
   5. The temperature field now shows the chamber temperature as the dryer
      measures it, in C. Press UP or DOWN until it matches the probe. Each press

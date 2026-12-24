@@ -2,15 +2,16 @@
 """Updates the dryer from the J26 log window: /update 100 confirm  and  /undoupdate confirm.
 
 The log window has the cable, so it does the handover itself: it checks that both chambers are off, lets go of the
-cable, runs the kit's own "Update over the J26 cable" step (all of its checks stay, only the typed answers are
+cable, runs the kit's own "Update over the J26 cable" step (macOS and Linux: bash fauxpi.sh update; all of its checks stay, only the typed answers are
 filled in), and goes on logging. Every line of the update goes into the J26 LOG as [UPDATE], and the end is always
 one line "[LOGGER] J26 UPDATE RESULT: ...". Typed in the window or sent through send-to-dryer.txt; the phone page
 and the remote panel can't start one. If the new build doesn't run steadily, the old one is put back by itself.
 """
-import hashlib, os, re, subprocess, sys, tempfile, threading, time, queue
+import hashlib, os, re, signal, subprocess, sys, tempfile, threading, time, queue
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.dirname(os.path.dirname(HERE))
+WIN = os.name == 'nt'
 LIMIT = 20 * 60                 # s: the longest an update with an undo behind it can take, with room to spare
 RESTART = 75                    # exit code: the start file runs the logger again (its own files are new)
 USAGE = {'update': '/update 100 confirm (the heat level: 90, 95 or 100)', 'undoupdate': '/undoupdate confirm'}
@@ -47,7 +48,7 @@ def blocked(log):
     if log.fp1 and log.clock() - log.fp1_at < 5:
         on = [n for n, i in (('left', 4), ('right', 11)) if log.fp1[i] or log.fp1[i + 1]]
         if on: return 'the %s chamber is running. Stop it first' % ' and '.join(on)
-    if os.name == 'nt' and not os.path.exists(os.path.join(KIT, 'tools', 'steps', 'j26update.bat')):
+    if not os.path.exists(os.path.join(KIT, 'tools', 'steps', 'j26update.bat') if WIN else os.path.join(KIT, 'fauxpi.sh')):
         return 'this kit has no J26 update step: ' + KIT
     return None
 
@@ -56,11 +57,10 @@ def command(job, level, port, tmp):
     env = dict(os.environ, FAUXPI_UNATTENDED='1', FAUXPI_J26_PORT=port, FAUXPI_J26_UNATTENDED='1')
     env.pop('FAUXPI_PLAIN_PERCHAMBER', None)
     a = os.path.join(tmp, 'answers.txt')
-    with open(a, 'wb') as f: f.write(b'%d\r\n' % levels()[level] if job == 'update' else b'\r\n')
-    step = 'j26update.bat' if job == 'update' else 'j26undo.bat'
-    test = os.environ.get('FAUXPI_J26_TEST_STEP')           # tests on Linux: a stand-in for the .bat
-    cmd = [sys.executable, test, job, str(level)] if test else ['cmd', '/d', '/c', os.path.join(KIT, 'tools', 'steps', step)]
-    return cmd, env, a
+    end = b'\r\n' if WIN else b'\n'
+    with open(a, 'wb') as f: f.write((b'%d' % levels()[level] if job == 'update' else b'') + end)
+    if WIN: return ['cmd', '/d', '/c', os.path.join(KIT, 'tools', 'steps', 'j26update.bat' if job == 'update' else 'j26undo.bat')], env, a
+    return ['/bin/bash' if os.path.exists('/bin/bash') else 'bash', os.path.join(KIT, 'fauxpi.sh'), job], env, a
 
 def run(log):
     """Runs log.update_job. The cable must be free. Returns the logger's exit code: RESTART, or None to go on."""
@@ -72,7 +72,8 @@ def run(log):
         with tempfile.TemporaryDirectory(prefix='j26update-') as tmp:
             cmd, env, answers = command(job, level, log.port, tmp)
             with open(answers, 'rb') as stdin:
-                p = subprocess.Popen(cmd, stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=KIT, env=env)
+                p = subprocess.Popen(cmd, stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=KIT, env=env,
+                                     start_new_session=not WIN)          # macOS and Linux: kill() ends all of it
                 q = queue.Queue()
                 def reader():
                     for raw in p.stdout: q.put(raw)
@@ -108,6 +109,8 @@ def run(log):
 def kill(p):
     """Stopping it part way is safe: the dryer goes on by itself (see tools/j26flash.py)."""
     if os.name == 'nt': subprocess.run(['taskkill', '/T', '/F', '/PID', str(p.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    else: p.kill()
+    else:
+        try: os.killpg(p.pid, signal.SIGKILL)
+        except OSError: pass
     try: p.wait(15)
     except subprocess.TimeoutExpired: pass

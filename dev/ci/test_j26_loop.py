@@ -2,14 +2,11 @@
 """The hands-off loop, with nobody at the laptop: the J26 log is open, commands come through
 send-to-dryer.txt, the log hands the cable over for the update and goes on by itself. Pretend dryer only.
   python test_j26_loop.py EMULATOR_PYTHON      (needs DFK_FACTORY; use a COPY of the kit, after Setup)
-Windows: starts "Start the J26 log.bat" and the real update steps. Linux: the logger itself,
-and a stand-in that builds the image and calls the same j26flash.py."""
-import json, os, re, shutil, struct, subprocess, sys, tempfile, time
+Windows: starts "Start the J26 log.bat" and the real update steps. macOS and Linux: fauxpi.sh log,
+which runs fauxpi.sh update and undo."""
+import json, os, re, shutil, signal, struct, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); KIT = os.path.dirname(os.path.dirname(HERE)); WIN = os.name == 'nt'
-if len(sys.argv) == 3 and sys.argv[1] in ('update', 'undo'):                       # the stand-in (Linux)
-    B = os.path.dirname(os.environ['J26LOOP_IMAGES']); img = os.path.join(os.environ['J26LOOP_IMAGES'], sys.argv[2] + '.bin')
-    j = [sys.executable, os.path.join(KIT, 'tools', 'j26flash.py')] + (['undo'] if sys.argv[1] == 'undo' else ['write', img])
-    r = subprocess.run(j + ['--board', os.environ['J26LOOP_BOARD'], '--backups', os.environ['J26LOOP_BACKUPS']]).returncode; sys.exit(0 if r in (0, 4) else 1)
+BASH = '/bin/bash' if sys.platform == 'darwin' else 'bash'
 EMU = sys.argv[1]; TMP = tempfile.mkdtemp(prefix='j26loop-'); MEM = os.path.join(TMP, 'dryer.bin'); OUT = os.path.join(TMP, 'logs'); os.mkdir(OUT)
 UID = bytes(range(0x30, 0x3C)); BOARD = 'B-' + UID.hex().upper(); BK = os.path.join(KIT, 'backups', BOARD); bad = []
 if os.path.isdir(os.path.join(KIT, 'backups')) and os.listdir(os.path.join(KIT, 'backups')): sys.exit('This kit has backups in it. Use a fresh copy.')
@@ -48,26 +45,18 @@ if WIN: block_com(KIT)
 shutil.copyfile(os.environ['DFK_FACTORY'], MEM)
 def kit_step(what, answers):
     a = os.path.join(TMP, 'a.txt'); open(a, 'wb').write(''.join(x + ('\r\n' if WIN else '\n') for x in answers).encode())
-    cmd = ['cmd', '/d', '/c', os.path.join(KIT, 'tools', 'steps', what + '.bat')] if WIN else ['bash', os.path.join(KIT, 'fauxpi.sh'), what]
+    cmd = ['cmd', '/d', '/c', os.path.join(KIT, 'tools', 'steps', what + '.bat')] if WIN else [BASH, os.path.join(KIT, 'fauxpi.sh'), what]
     return subprocess.run(cmd, stdin=open(a, 'rb'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=KIT, env=dict(env, FAUXPI_UNATTENDED='1'), timeout=300).returncode
 check('steps 3 and 4 with a pretend ST-Link', kit_step('backup', ['loop test', '', '']) == 0 and kit_step('flash', ['3', '1', '3', '']) == 0)
 first = open(MEM, 'rb').read()
-if not WIN:
-    I = os.path.join(TMP, 'img'); os.mkdir(I); shutil.copyfile(MEM, os.path.join(I, '100.bin')); py = os.path.join(KIT, '.venv-linux', 'bin', 'python')
-    for c in ('90', '95'):
-        f = os.path.join(I, c + '.bin'); shutil.copyfile(os.path.join(BK, 'MY_MOD_90C_ONSCREEN.bin'), f)
-        subprocess.run([py, '-c', "import sys; sys.path.insert(0, sys.argv[2]); import j26updater as u; b = u.without(open(sys.argv[1], 'rb').read()); open(sys.argv[1], 'wb').write(b)", f, os.path.join(KIT, 'tools')], check=True)
-        if c != '90': subprocess.run([py, os.path.join(KIT, 'tools', 'setmax.py'), f, c], check=True, stdout=subprocess.DEVNULL)
-        subprocess.run([py, os.path.join(KIT, 'tools', 'j26updater.py'), f, 'V ' + c + ' C'], check=True, stdout=subprocess.DEVNULL)
-    env.update(FAUXPI_J26_TEST_STEP=os.path.abspath(__file__), J26LOOP_IMAGES=I, J26LOOP_BOARD=BOARD, J26LOOP_BACKUPS=BK)
 
 import socket
 s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
 hang = os.path.join(TMP, 'hang')
 dry = subprocess.Popen([EMU, os.path.join(HERE, 'j26_pretend_dryer.py'), MEM, str(port), UID.hex(), '--hang', hang], stdout=subprocess.PIPE, text=True); assert dry.stdout.readline().strip() == 'ready'
 args = ['--port', f'socket://127.0.0.1:{port}', '--out', OUT, '--no-phone', '--no-panel']
-cmd = ['cmd', '/d', '/c', os.path.join(KIT, 'J26 USB logger', 'Start the J26 log.bat')] + args if WIN else [sys.executable, '-I', os.path.join(LAP, 'fauxpi_bridge.py'), 'usb-log'] + args
-win = open(os.path.join(TMP, 'window.txt'), 'wb'); lg = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=win, stderr=subprocess.STDOUT, env=env)
+cmd = ['cmd', '/d', '/c', os.path.join(KIT, 'J26 USB logger', 'Start the J26 log.bat')] + args if WIN else [BASH, os.path.join(KIT, 'fauxpi.sh'), 'log'] + args
+win = open(os.path.join(TMP, 'window.txt'), 'wb'); lg = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=win, stderr=subprocess.STDOUT, env=env, start_new_session=not WIN)
 try:
     check('the log is running', wait(r'\$FP1,', 60), log())
     r, n = result('/update 100', 20); check('without "confirm": not started', 'that needs' in r, r)
@@ -84,13 +73,12 @@ try:
     # a new kit was copied over this one: the logger starts itself again, with the new files
     with open(os.path.join(LAP, 'j26phone.py'), 'a') as f: f.write('\n# test: a newer logger\n')
     n = send('/undoupdate confirm\n/start left 60 30'); t = wait(r'J26 UPDATE RESULT: OK', 420, n); check('undo: back to the first build, not to the one that hung', '100 C' in t and 'Skipping' in t, t or log()[n:])
-    if WIN: check('new logger files: started again by itself', wait([r'starting it again(.*\n)*.*USB log: listening', r'starting it again(.*\n)*.*\$FP1,'], 60, n) and lg.poll() is None, log()[-1500:])
-    else: check('new logger files: leaves with code 75', lg.wait(30) == 75, lg.returncode)
+    check('new logger files: started again by itself', wait([r'starting it again(.*\n)*.*USB log: listening', r'starting it again(.*\n)*.*\$FP1,'], 60, n) and lg.poll() is None, log()[-1500:])
     check('a start given right after the undo was not sent', '"start left 60 C 30 min" not sent: an update is about to start' in log()[n:] and 'ANSWER start left' not in log()[n:], log()[n:])
 finally:
     lg.stdin.close()
     if WIN: subprocess.run(['taskkill', '/T', '/F', '/PID', str(lg.pid)], capture_output=True)
-    elif lg.poll() is None: lg.kill()
+    else: os.killpg(lg.pid, signal.SIGKILL)
 open(MEM + '.stop', 'w').close(); dry.wait(300); r = json.load(open(MEM + '.log')); now = open(MEM, 'rb').read()
 check('heaters off during every update, right pages only', not r['bad'], r['bad']); check('the dryer has its first build again, points the same', now[0x800:0xE800] == first[0x800:0xE800] and now[0x1F000:0x1F800] == first[0x1F000:0x1F800])
 win.close(); w = open(os.path.join(TMP, 'window.txt'), 'rb').read().decode('utf-8', 'replace'); check('no program error in the window', 'Traceback' not in w, w[-3000:])

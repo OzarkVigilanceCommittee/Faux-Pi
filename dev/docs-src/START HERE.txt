@@ -1,4 +1,4 @@
-FAUX PI V8.14(b) (2026-12-23)
+FAUX PI V8.15.dev (2026-12-23)
 Creality Space Pi X4 Lite, 90 C mod (95 and 100 C heat levels too)
 =================================================
 PUBLIC BETA by OzarkVigilanceCommittee.
@@ -62,6 +62,8 @@ LINUX and macOS: in a terminal in this folder run   bash fauxpi.sh
   macOS: python.org or Homebrew). On Linux, setup offers a one-time USB rule
   for the ST-Link; macOS needs no rule or driver. No Zadig. macOS is covered by
   the automated tests, and a tester flashed V8.8(b) from a Mac (2026-12-09).
+  J26 cable: bash fauxpi.sh log|update|undo|map|graphs|ports. How:
+  "J26 USB logger/J26 TOOLS ON MAC AND LINUX.pdf".
 
 WIRING  (dryer board header J25: VCC DIO CLK GND RST)
    FIRST: MEASURE THE ST-LINK'S 3.3V PIN (a multimeter is required)

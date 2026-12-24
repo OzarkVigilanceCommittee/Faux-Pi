@@ -8,7 +8,8 @@ code, sites, labels = nb.assemble()
 old, osites, _ = ob1.assemble()
 prev = bytes.fromhex(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'old', 'cc2-V8.12.dev', 'cc2_fw.txt')).read())
 prev13 = bytes.fromhex(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'old', 'V8.13.dev', 'cc2_fw.txt')).read())
-for p in (prev, prev13): assert p != code and len(p) <= nb.CODE_END - nb.CODE
+prev14 = bytes.fromhex(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'old', 'power-swing-build', 'cc2_fw.txt')).read())
+for p in (prev, prev13, prev14): assert p != code and len(p) <= nb.CODE_END - nb.CODE
 def hexblock(b): return "".join(f'    "{h}"\n' for h in textwrap.wrap(b.hex(), 96))
 def sitelines(s): return "".join(f'    0x{o:05X}: (bytes.fromhex("{a.hex()}"), bytes.fromhex("{b.hex()}")),\n' for o, (a, b) in sorted(s.items()))
 doc = nb.__doc__.split("Source: dev/cc2/")[0].rstrip()
@@ -20,7 +21,7 @@ edit the source, not this file.
 Sites (file offset: factory bytes -> patched bytes):
 ''' + "".join(f"  0x{o:05X}: {a.hex()} -> {b.hex()}\n" for o, (a, b) in sorted(sites.items())) + f'''  0x{nb.CODE - 0x08000000:05X}: blank (FF) -> {len(code)} bytes of code
 Convection Cooking 2 as flashed in V8.12.dev (element limit +30 at every setting) and as built in
-V8.13.dev (same sites and place) and the first Convection Cooking (V8.11.dev, code at 0x{ob1.CODE - 0x08000000:05X}) are recognized and replaced.
+V8.13.dev, Convection Cooking 3 of V8.14.dev without the dryer's own heater limits (same sites and place) and the first Convection Cooking (V8.11.dev, code at 0x{ob1.CODE - 0x08000000:05X}) are recognized and replaced.
 
 Usage: python steadyheat.py <image.bin>      (adds it, edits the file in place)
 """
@@ -34,12 +35,14 @@ CODE = bytes.fromhex(
 SITES = {
 ''' + sitelines(sites) + f'''}}
 
-# Convection Cooking 2 of V8.12.dev and V8.13.dev (same SITES and place): recognized, stripped, replaced.
+# Convection Cooking 2 of V8.12.dev and V8.13.dev, 3 of V8.14.dev (same SITES and place): recognized, stripped, replaced.
 PREV_CODE = {{
     "V8.12.dev": bytes.fromhex(
 ''' + hexblock(prev) + '''    ),
     "V8.13.dev": bytes.fromhex(
-''' + hexblock(prev13) + f'''    ),
+''' + hexblock(prev13) + '''    ),
+    "V8.14.dev": bytes.fromhex(
+''' + hexblock(prev14) + f'''    ),
 }}
 
 # The first Convection Cooking (V8.11.dev): recognized so step 3 can strip it and step 4 can replace it.
@@ -66,7 +69,7 @@ def is_new(buf):
 
 
 def prev_version(buf):
-    """The earlier dev build whose Convection Cooking 2 is in this image, or None."""
+    """The earlier build whose Convection Cooking 2 or 3 is in this image, or None."""
     return next((v for v, code in PREV_CODE.items() if _has(buf, SITES, CODE_OFF, CODE_AREA, code)), None)
 
 
@@ -87,7 +90,8 @@ def which(buf):
     if is_new(buf):
         return NAME
     if is_prev(buf):
-        return f"Convection Cooking 2 ({prev_version(buf)} version)"
+        v = prev_version(buf)
+        return f"Convection Cooking {3 if v == 'V8.14.dev' else 2} ({v} version)"
     return "Convection Cooking (first version)" if is_old(buf) else None
 
 

@@ -17,6 +17,7 @@
  *  3. Heat curve:  the power setting that really gives that much heat (measured, see UH/QH).
  * Near the limit and near the target the power eases down. It goes to 0 only when the reading is more
  * than CC_OVER above the target, or as a safety net when the heater NTC passes the cut.
+ *     own: this dryer's own heater limit, learned when a heater switched itself off (dev/guard/heat_fw.c); 130 = none.
  *     lim: heater limit test (J26 /elemlimit, 130 to 136 C): replaces the limit for that run; 0 = none.
  */
 #include <stdint.h>
@@ -31,6 +32,7 @@
 #define CC2_CAP_MAX 130.0f    /* element limit never above this (factory element cutoff 140 C) */
 #define CC_CUT 15.0f          /* safety net: power off this far over the element limit ... */
 #define CC_CUT_MAX 135.0f     /* ... and always from here; the heat already fades out over the last ... */
+#define CC_OWNCUT 5.0f        /* with a limit of its own the dryer is off this far over it */
 #define CC_FADE 4.0f          /* ... C before it */
 #define CC_LIMCUT 3.0f        /* the same in a heater limit test ... */
 #define CC_LIMCUT_MAX 136.5f  /* ... (the safety stop ends the test at 137) */
@@ -96,13 +98,17 @@ static inline float cc_curve(const float *x, const float *y, float v)
 static inline float cc_clamp(float v, float lo, float hi) { return v < lo ? lo : v > hi ? hi : v; }
 
 /* init: first call of a run, or somebody else (factory warm-up) set the power since. st->u = that power. */
-static inline float cc2_core(cc2_t *st, float Ts, float Tn, float Tr, int init, float lim)
+static inline float cc2_core(cc2_t *st, float Ts, float Tn, float Tr, int init, float lim, float own)
 {
     float cap = Tr + CC2_CAP_LOW;
     if (Tr >= 68.0f) cap = Tr + cc_clamp(30.0f + CC2_CAP_HI_K * (Tr - 68.0f), 30.0f, CC2_CAP_HI_MAX);
     if (cap > CC2_CAP_MAX) cap = CC2_CAP_MAX;
     float cut = cc_clamp(cap + CC_CUT, 0.0f, CC_CUT_MAX);
     float fade = CC_FADE;
+    if (own < CC2_CAP_MAX) {
+        if (cap > own) cap = own;
+        cut = cc_clamp(cap + CC_CUT, 0.0f, own + CC_OWNCUT);
+    }
     if (lim > 0.0f) { cap = lim; cut = cc_clamp(lim + CC_LIMCUT, 0.0f, CC_LIMCUT_MAX); fade = 0.5f; }
     st->cap = cap;
 

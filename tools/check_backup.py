@@ -39,6 +39,7 @@ import uartstat  # noqa: E402
 import j26cmd  # noqa: E402
 import j26updater  # noqa: E402
 import safetystops  # noqa: E402
+import heaterlimits  # noqa: E402
 import mismatch  # noqa: E402
 from ui import GREEN, YEL, RED, RST  # noqa: E402
 
@@ -363,6 +364,13 @@ def main():
                 print("  (Found the safety stops on the dryer.)")
             if had_updater:
                 print("  (Found the J26 updater on the dryer.)")
+            limits = heaterlimits.read(heaterlimits.area(data))
+            if limits:
+                print("  (Found this dryer's heater limits: " + heaterlimits.text(limits) + ")")
+                with open(os.path.join(backups, heaterlimits.FILE), "wb") as f:
+                    f.write(heaterlimits.area(data))
+            elif os.path.isfile(os.path.join(backups, heaterlimits.FILE)):      # none on the dryer now: an old copy says nothing
+                os.replace(os.path.join(backups, heaterlimits.FILE), os.path.join(backups, "HEATER_LIMITS.old.bin"))
             if oscal.is_patched(data):
                 pts = oscal.read_points(data[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE])
                 n = (len(pts[0]), len(pts[1])) if pts else (0, 0)

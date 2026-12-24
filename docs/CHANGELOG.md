@@ -4,6 +4,9 @@ The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
 
 ## Beta series
 
+- **V8.15.dev, 2026-12-23 (unreleased):** a dryer whose heater switches itself off at high heat notices it and
+  stays under that temperature. A heater test on the dryer's screen finds that limit in about an hour per
+  chamber. E1 to E5 stop only their own chamber. The J26 tools also run on macOS and Linux.
 - **Unreleased, documents only:** the guide, the calibration guide, the School Lab guides and the tester
   cover note are markdown pages on GitHub and PDFs in the kit; the HTML files are gone, and with them the
   calibration page's built-in calculator (step 7 does the same math). The calibration worksheet lists the

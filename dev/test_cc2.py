@@ -112,7 +112,7 @@ def run(kind, c=0, setting=60, seconds=1800, match=False, lid_at=None, amb=21.6,
         def h_out(uc, a, s, u):
             if cur:
                 calls[0] += 1
-                want = lib.cc2_host_duty(ref.st, cur['ts'], cur['tn'], cur['tr'], int(cur['init']), 0, cur['was'])
+                want = lib.cc2_host_duty(ref.st, cur['ts'], cur['tn'], cur['tr'], int(cur['init']), 0, cur['was'], 130.0)        # 130: no heater limit of its own
                 diffs.append(abs(d.mu.reg_read(UC_ARM_REG_R0) - want)); cur.clear()
         d.mu.hook_add(UC_HOOK_CODE, h_in, begin=run_at, end=run_at)
         for a in nb.SETPWM: d.mu.hook_add(UC_HOOK_CODE, h_out, begin=a, end=a)
@@ -177,4 +177,4 @@ if __name__ == '__main__':
         except Exception as e:
             fails += 1
             import traceback; print('FAIL ', t.__name__, '->', repr(e), flush=True); traceback.print_exc(limit=3)
-    print('ALL PASSED' if not fails else f'{fails} FAILED')
+    print('ALL PASSED' if not fails else f'{fails} FAILED'); sys.exit(1 if fails else 0)

@@ -269,7 +269,9 @@ def keep_onscreen_points(buf):
     dryer (flash page 0x0801F000), so re-flashing doesn't lose them - but only while the
     starting values stay the same. Each point is a correction on top of the starting
     values, so with new starting values (for example your own from step 7) the old
-    points would stack on the new values: then they're cleared."""
+    points would stack on the new values: then they're cleared.
+    The heater limits the dryer found for itself (heaterlimits.py) are always carried over."""
+    import heaterlimits  # noqa: E402
     import oscal  # noqa: E402
     import uartstat  # noqa: E402   (changes one call in the on-screen code: compare without it)
     import j26cmd  # noqa: E402     (changes the same call again: take it out first)
@@ -277,11 +279,12 @@ def keep_onscreen_points(buf):
 
     def plain(b):
         return uartstat.without(j26cmd.without(safetystops.without(b)))
-    if not oscal.is_patched(plain(buf)):
+    onscreen = oscal.is_patched(plain(buf))
+    if not onscreen and not safetystops.is_new(buf):
         return buf
     dump = temp_file("current")
     try:
-        say("  Reading what's on the dryer now, to check its on-screen points...", YEL)
+        say("  Reading what the dryer has saved now (calibration points, heater limits)...", YEL)
         fresh(dump)
         finish(session([savemem(MCU_FLASH_START, MCU_FLASH_BYTES, dump)],
                        lambda: has_size(dump, MCU_FLASH_BYTES), "read current firmware"),
@@ -289,16 +292,20 @@ def keep_onscreen_points(buf):
         current = open(dump, "rb").read()
     finally:
         fresh(dump)
-    page = current[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE]
+    if safetystops.is_new(buf) and heaterlimits.keep(buf, current):
+        say("  Keeping the heater limits this dryer found: " + heaterlimits.text(heaterlimits.read(heaterlimits.area(current))), GREEN)
+    if not onscreen:
+        return buf
+    page = current[oscal.REC_OFF:heaterlimits.OFF]                  # the points' half of the page
     pts = oscal.read_points(page) if oscal.is_patched(plain(current)) else None
     new_base = oscal.base_values(buf)
     if pts:
         n = f"{len(pts[0])} left / {len(pts[1])} right"
         if oscal.same_base(oscal.base_values(current), new_base):
-            buf[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE] = page
+            buf[oscal.REC_OFF:heaterlimits.OFF] = page
             say(f"  Keeping the dryer's {n} on-screen points (same starting values).", GREEN)
         else:
-            buf[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE] = b"\xff" * oscal.REC_PAGE
+            buf[oscal.REC_OFF:heaterlimits.OFF] = b"\xff" * (heaterlimits.OFF - oscal.REC_OFF)
             say(f"  CLEARING the dryer's {n} on-screen points: the starting values changed,", YEL)
             say("  and those points were corrections to the old ones. Calibrate on the dryer", YEL)
             say("  again afterwards if you want on-screen points on top of the new values.", YEL)

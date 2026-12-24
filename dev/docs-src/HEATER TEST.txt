@@ -1,0 +1,60 @@
+FAUX PI - HEATER TEST
+=====================
+On some dryers a heater switches itself off for about a minute at high heat,
+then comes back. There is no E code. The chamber heats unevenly and may never
+reach a high setting. The dryer notices this by itself during normal drying and
+stays under that temperature from then on. The heater test finds it in one go.
+
+Do it with the chamber empty, the lid closed and somebody at home. The chamber
+goes to the kit's heat level (90, 95 or 100 C).
+
+RUN IT
+------
+  1. Both chambers off, and the one to test under 50 C.
+  2. Select it with the chamber button.
+  3. Hold UP and DOWN for 2 seconds until CAL blinks. Press DOWN: tESt blinks.
+  4. Press SET twice. The chamber starts. It takes about an hour, up to 2.5
+     hours on a weak heater.
+  5. It ends by itself and turns the chamber off. Read the word on the screen,
+     then press any key.
+  6. Do the other chamber the same way.
+
+Any key stops the test early. Your own temperature setting isn't changed.
+
+WHAT THE SCREEN SAYS
+--------------------
+  - tESt, blinking fast: the test is offered, SET twice starts it. Blinking
+    slowly: the test is running.
+  - PASS: the chamber held the heat level for 20 minutes without the heater
+    switching itself off.
+  - HoLd 94: done, but this is the most the chamber holds, in C. Set it no
+    higher than that.
+  - CooL: the chamber is still over 50 C. Open the lid and try again later.
+  - no End: not finished in 2.5 hours, or the other chamber was started. Limits
+    found so far are kept.
+  - no FAn, no Air or SEnSor: a safety stop ended the test. The heat is off and
+    the fan runs on for 2 minutes.
+
+GOOD TO KNOW
+------------
+  - You don't have to run it. Without it, the dryer learns the same thing the
+    first few times a heater switches itself off.
+  - Run it again after changing a heater, after step 5, or after going back to
+    an older kit.
+  - Found limits stay through power cuts, step 4, updates and calibration.
+  - The limits are never higher than the kit's normal one, so the test can't
+    make a heater run hotter.
+  - On the developer's dryer (2026-12-23, 100 C, empty) both chambers passed.
+    The heaters peaked at 130.5 and 131.5 C. A dryer whose heaters really switch
+    themselves off has only been tried in simulation.
+
+WITH A J26 CABLE
+----------------
+  /heatertest left                  the limits of that chamber, last result
+  /heatertest left start confirm    starts the test, same as on the screen
+  /heatertest left stop             ends it early
+  /heatertest left forget confirm   forgets the limits of that chamber
+
+Faux Pi by OzarkVigilanceCommittee.
+Copyright (c) 2026 OzarkVigilanceCommittee.
+Documents: CC BY 4.0 (LICENSE-DOCS.txt).

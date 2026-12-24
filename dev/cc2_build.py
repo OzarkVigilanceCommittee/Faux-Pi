@@ -87,7 +87,7 @@ def host_lib(cap_low=None, cap_hi_k=None):
     os.replace(so + '.%d' % os.getpid(), so)          # tests may run side by side
     lib = ctypes.CDLL(so)
     lib.cc2_host_duty.restype = ctypes.c_int
-    lib.cc2_host_duty.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int16, ctypes.c_uint8, ctypes.c_int, ctypes.c_int, ctypes.c_uint32]
+    lib.cc2_host_duty.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int16, ctypes.c_uint8, ctypes.c_int, ctypes.c_int, ctypes.c_uint32, ctypes.c_float]
     return lib
 
 class Ref:
@@ -95,13 +95,13 @@ class Ref:
     def __init__(s, lib=None):
         import ctypes
         s.lib = lib or host_lib(); s.st = ctypes.create_string_buffer(64); s.last = None; s.mine = None
-    def update(s, raw_ts, raw_tn, treg, ms=None, duty50=None, lim=0):
+    def update(s, raw_ts, raw_tn, treg, ms=None, duty50=None, lim=0, own=130.0):
         """Inputs as the firmware reads them: reading x10, heater NTC x10, target byte, ms, factory last duty."""
         init = (s.mine is None or (ms is not None and s.last is not None and ((ms - s.last) & 0xFFFFFFFF) > 5000)
                 or (duty50 is not None and duty50 != s.mine))
         was = 0 if duty50 is None else int(duty50)
         s.last = ms
-        s.mine = s.lib.cc2_host_duty(s.st, int(raw_ts), int(raw_tn), int(treg), int(bool(init)), int(lim), was)
+        s.mine = s.lib.cc2_host_duty(s.st, int(raw_ts), int(raw_tn), int(treg), int(bool(init)), int(lim), was, own)
         return s.mine
     def field(s, off, fmt='<f'): return struct.unpack_from(fmt, s.st.raw, off)[0]
 

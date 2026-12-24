@@ -12,6 +12,7 @@
                                                  type /help in its window for dryer commands over the same cable
   python fauxpi_bridge.py ports                  list the USB serial ports (COM ports) this computer sees
   python fauxpi_bridge.py graphs [YYYY-MM-DD [YYYY-MM-DD]]   graph pages for a day (or a range) from the J26 logs
+On macOS and Linux:  bash fauxpi.sh log | graphs | ports  in the kit folder starts this for you.
 Options: --host fauxpi-bridge.local   --out <log folder>   --key <control password>
          --port COM5 (usb-log; otherwise picked by itself and remembered)
 Logs go to Desktop\\FauxPi\\J26 logs unless bridge-settings.ini or --out says otherwise.
@@ -39,11 +40,15 @@ Turn it off with --no-phone; another port with --phone-port 8767.
 Remote panel (j26panel.py + panel.html next to this file): the dryer's screen and buttons in a browser window on
 this laptop, over the same cable. Type /panel to open it. This laptop only (127.0.0.1:8768). Needs dryer firmware
 with J26 command set 3. Turn it off with --no-panel.
-It keeps Windows from going to sleep while it runs (the screen may still turn off).
+It keeps the computer from going to sleep by itself while it runs (the screen may still turn off).
 """
 import argparse, configparser, queue, threading, datetime, hashlib, hmac, json, os, shutil, sys, time, urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+WIN = os.name == 'nt'
+if not WIN:                # macOS and Linux: sleep, browser, port names, closing the window
+    if HERE not in sys.path: sys.path.insert(0, HERE)
+    import j26host
 OLD_SETTINGS = os.path.join(HERE, 'bridge-settings.ini')      # where 0.1.dev kept it (inside the kit folder)
 
 def settings_path():
@@ -326,13 +331,12 @@ def open_file(path):
     """Open a graph page in the default browser."""
     if os.environ.get('FAUXPI_NO_BROWSER'): return            # automated tests
     try:
-        if os.name == 'nt': os.startfile(path)          # noqa  (Windows only)
-        else:
-            import webbrowser; webbrowser.open('file://' + os.path.abspath(path))
+        if WIN: os.startfile(path)          # noqa  (Windows only)
+        else: j26host.open_page(os.path.abspath(path))
     except Exception: pass
 
 def make_day_graphs(out, days, show=True):
-    """Graph pages for whole days from the CSV files ("Make graphs from a day's log.bat")."""
+    """Graph pages for whole days from the CSV files ("Make graphs from a day's log.bat", bash fauxpi.sh graphs)."""
     g = _graphs()
     rec = g.from_logs(out, days[0], days[-1])
     label = 'DAY %s' % days[0].strftime('%Y-%m-%d') + ('' if len(days) == 1 else ' to %s' % days[-1].strftime('%Y-%m-%d'))
@@ -360,12 +364,13 @@ def usb_ports():
     def num(n):
         d = ''.join(ch for ch in n if ch.isdigit())
         return (int(d) if d else 0, n)
-    return sorted(((p.device, p.description or '', p.vid) for p in s.tools.list_ports.comports() if p.vid is not None),
-                  key=lambda x: num(x[0]))
+    found = sorted(((p.device, p.description or '', p.vid) for p in s.tools.list_ports.comports() if p.vid is not None),
+                   key=lambda x: num(x[0]))
+    return found if WIN else [(j26host.steady_name(d), t, v) for d, t, v in found]
 
 def show_ports():
     ports = usb_ports()
-    if not ports: print('No USB serial ports. Is the USB-TTL adapter plugged in (and its driver installed)?'); return
+    if not ports: print('No USB serial ports. Is the USB-TTL adapter plugged in (and its driver installed)?' if WIN else '\n'.join(j26host.no_port())); return
     for dev, desc, vid in ports:
         print('%-8s %s%s' % (dev, desc, '  [USB-TTL chip: %s]' % TTL_VIDS[vid] if vid in TTL_VIDS else ''))
 
@@ -389,10 +394,11 @@ def pick_port(cfg):
     return choice
 
 def keep_awake():
-    """Ask Windows not to sleep while the log runs (released when this program ends)."""
-    if os.name == 'nt':
-        import ctypes
-        ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001)   # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
+    """Ask the computer not to sleep while the log runs (released when this program ends). False if it refused."""
+    if not WIN: return j26host.keep_awake()
+    import ctypes
+    ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001)   # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
+    return True
 
 def readout(v, fan=(None, None)):
     """Short plain-text line from one $FP1 status line, for the window."""
@@ -426,12 +432,29 @@ USB_HELP = """Commands (type them here and press Enter; the dryer checks every o
   /update 100 confirm      put this kit's build on the dryer, at that heat level (90, 95 or 100). The old build
                            comes back by itself if the new one doesn't run steadily.
   /undoupdate confirm      back to the build from before the last update
+ Heater limit map (dryer firmware with command set 5; the tool "Heater limit map.bat" sends these for you):
+  /power left 40           give the heater exactly 40 % (15-100) instead of the normal control. The chamber must
+                           be running at 90 C or more. Ends by itself after 60 s without another /power, at a
+                           135 C heater, and near the setting. All safety stops stay on.
+  /power left normal       back to the normal control
+ Heater test (dryer firmware with command set 5; same as tESt on the dryer's screen; about an hour, no filament inside):
+  /heatertest left               the limits the dryer found for this chamber's heater, and whether a test is running
+  /heatertest left start confirm start it: both chambers off, the chamber under 50 C, lid closed
+  /heatertest left stop          end it early (any key on the dryer does the same)
+  /heatertest left practice      for testing the kit: switches a running chamber's heat off for 40 s, as a heater
+                                 that cuts itself out does. The dryer should notice and lower its limit.
+  /heatertest left forget confirm  forget the limits found for this chamber
+  /heatertest left fault confirm   for testing the kit: a practice E3 on this chamber. Only this chamber stops.
+                                 /restart confirm (or unplugging) clears it
  Remote panel (dryer firmware with command set 3 or later):
   /panel                   open the dryer's screen and buttons in a browser window on this laptop
 Anything typed without a / at the front is a note in the log."""
+if not WIN: USB_HELP = USB_HELP.replace('the tool "Heater limit map.bat"', '"bash fauxpi.sh map" in a second terminal')
+GRAPHS_AGAIN = '"Make graphs from a day\'s log.bat"' if WIN else '"bash fauxpi.sh graphs"'
 USB_OPS = {'ping': 'P', 'start': 'S', 'stop': 'X', 'temp': 'T', 'time': 'M',
-           'status': 'Q', 'cal': 'C', 'caltable': 'K', 'clearcal': 'Z', 'restart': 'B', 'elemlimit': 'E'}
-NO_RESEND = 'CZB'          # writes flash or restarts: never sent twice blindly
+           'status': 'Q', 'cal': 'C', 'caltable': 'K', 'clearcal': 'Z', 'restart': 'B', 'elemlimit': 'E', 'power': 'W', 'heatertest': 'H'}
+NO_RESEND = 'CZBH'         # writes flash, restarts or starts a test: never sent twice blindly
+HEAT_DO = ('', 'start', 'stop', 'practice', 'forget', 'fault')
 OLD_CMD, OLD_FILE = 30, 120  # seconds: a typed command / a send-to-dryer.txt older than this is not sent
 CONFIRM = 4321             # the dryer wants this number with /clearcal and /restart
 CAL_LOW, CAL_HIGH = 20.0, 110.0
@@ -441,15 +464,29 @@ USB_MEANING = ("OK", "bad line or checksum", "bad chamber", "temperature out of 
                "saving to flash failed (the old points are still there; try again)", "needs the word confirm",
                "calibration change too big (more than -8 / +15 C at this point): check the probe",
                "a safety stop is showing on the dryer: read it, then press a key on that chamber or send /stop",
-               "the heater limit test only works at settings of 90 C and up")
+               "the heater limit test and fixed power only work at settings of 90 C and up",
+               "the chamber is too warm: the heater test starts under 50 C")
 ANSWER_HINT = {('E', 9): ' (the heater limit test needs dryer firmware with command set 4)',
-               ('E', 6): ': start it first, then set the limit', ('E', 3): ': 130 to 136 C, or normal'}
+               ('E', 6): ': start it first, then set the limit', ('E', 3): ': 130 to 136 C, or normal',
+               ('W', 9): ' (fixed power needs dryer firmware with command set 5)', ('W', 6): ': start it first, then set the power',
+               ('W', 3): ': 15 to 100 %, or normal', ('H', 9): ' (the heater test needs dryer firmware that has it)',
+               ('H', 5): ': the heater test needs both chambers off', ('H', 6): ': nothing to stop or practice on'}
 LOW_T, HIGH_T, MAX_MIN = 45, 100, 2880
 ELEM_LOW, ELEM_HIGH, ELEM_SET = 130, 136, 90
+POWER_LOW = 15
+FIX_OVER = {1: 'the heater reached 135 C', 2: 'the chamber is near its setting', 3: 'no new /power for 60 s',
+            4: 'the chamber was stopped or set under 90 C', 5: 'ended by command'}
 STOPS = {1: 'near full power but the air didn\'t get warmer (screen: no Air)',
          2: "the heater sensor doesn't follow the heater (screen: SEnSor)",
          3: 'the heater reached 137 C in a limit test (screen: Hot)',
          4: 'the fan output was off for 30 s (screen: no FAn)'}
+
+TEST_END = {1: 'PASSED (screen: PASS)', 2: 'over: this heater holds less than the heat level (screen: HoLd and the temperature)',
+            3: 'stopped before the end', 4: 'not finished in 2.5 hours (screen: no End)', 5: 'ended by a safety stop or fault',
+            6: 'ended: the other chamber was started (screen: no End)'}
+
+def own_limits(a, b):
+    return 'normal (no lower limit needed)' if (a, b) == (130, 130) else '%d C heating up, %d C holding' % (a, b)
 
 def guard_words(text):
     """'$FPG,<ms>,<chamber>,<event>,<air x10>,<heater x10>,<power %>,<value>' in plain words, or None."""
@@ -459,10 +496,20 @@ def guard_words(text):
     side = ('LEFT', 'RIGHT')[ch]
     h = 'heater sensor no reading' if heater == -32768 else 'heater %.1f C' % (heater / 10)
     at = ' (air sensor %.1f C, %s, power asked %d %%)' % (air / 10, h, power)
+    if ev == 17: return '%s: E%d IN THIS CHAMBER, it was stopped. The other chamber can go on%s' % (side, value, at)
+    if ev == 18: return '%s: THE HEATER STAYS HOT WITHOUT POWER. Both chambers are off. Unplug the dryer%s' % (side, at)
     if ev in STOPS: return 'SAFETY STOP %s: %s%s' % (side, STOPS[ev], at + (', limit test was %d C' % value if value else ''))
     if ev == 5: return '%s: heat held off, the fan output is off%s' % (side, at)
     if ev == 6: return '%s: the fan output is on again, heat allowed%s' % (side, at)
     if ev == 7: return '%s: safety stop message cleared, the chamber can be started again' % side
+    if ev == 9: return '%s: FIXED POWER %d %%%s' % (side, value, at)
+    if ev == 11: return '%s: THE HEATER SWITCHED ITSELF OFF at %.1f C with the power on%s' % (side, value / 10, at)
+    if ev == 12: return '%s: own heater limits now %s' % (side, own_limits(*divmod(value, 1000)))
+    if ev == 13: return '%s: HEATER TEST started, to %d C%s' % (side, value, at)
+    if ev == 14: return '%s: HEATER TEST %s%s' % (side, TEST_END.get(value, 'over (%d)' % value), at)
+    if ev == 15: return '%s: heater test held %d C' % (side, value)
+    if ev == 16: return '%s: the heater limits could not be saved (they count until the power goes off)' % side
+    if ev == 10: return '%s: fixed power over, %s%s' % (side, FIX_OVER.get(value, 'reason %d' % value), at)
     if ev == 8: return '%s: heater limit %s%s' % (side, 'TEST at %d C' % value if value else 'back to normal', at)
     return None
 
@@ -486,20 +533,28 @@ def parse_usb_cmd(text):
         if op == 'T': temp = int(w[2])
         if op == 'M': minutes = int(w[2])
         if op == 'E': temp = 0 if w[2].lower() in ('normal', 'off', '0') else int(w[2])
+        if op == 'W': temp = 0 if w[2].lower() in ('normal', 'off', '0') else int(w[2].rstrip('%'))
         if op == 'C': temp = int(round(float(w[2].replace(',', '.')) * 10))
         if op == 'Z' and w[2].lower() != 'confirm': raise ValueError
         if op == 'B' and w[1].lower() != 'confirm': raise ValueError
-        if op in 'ZB': minutes = CONFIRM
+        if op == 'H':
+            temp = HEAT_DO.index(w[2].lower()) if len(w) > 2 else 0
+            if temp in (1, 4, 5) and w[3].lower() != 'confirm': raise ValueError
+        if op in 'ZB' or op == 'H' and temp in (1, 4, 5): minutes = CONFIRM
     except (IndexError, KeyError, ValueError):
         return 'that needs: ' + {'S': '/start left 60 30', 'X': '/stop left', 'T': '/temp left 70', 'M': '/time left 10',
                                  'C': '/cal right 74.4', 'K': '/caltable right', 'Z': '/clearcal right confirm',
-                                 'B': '/restart confirm', 'E': '/elemlimit left 134 (or: /elemlimit left normal)'}[op]
+                                 'B': '/restart confirm', 'E': '/elemlimit left 134 (or: /elemlimit left normal)',
+                                 'W': '/power left 40 (or: /power left normal)',
+                                 'H': '/heatertest left start confirm (or: stop, practice, forget confirm, fault confirm, nothing = ask)'}[op]
     side = ('left', 'right')[ch]
     words = {'P': 'ping', 'S': 'start %s %d C %d min' % (side, temp, minutes), 'X': 'stop %s' % side,
              'T': 'temp %s %d C' % (side, temp), 'M': 'time %s %d min' % (side, minutes), 'Q': 'status',
              'C': 'cal %s probe %.1f C' % (side, temp / 10), 'K': 'caltable %s' % side,
              'Z': 'clearcal %s' % side, 'B': 'restart',
-             'E': 'elemlimit %s %s' % (side, '%d C' % temp if temp else 'normal')}[op]
+             'E': 'elemlimit %s %s' % (side, '%d C' % temp if temp else 'normal'),
+             'W': 'power %s %s' % (side, '%d %%' % temp if temp else 'normal'),
+             'H': ('heatertest %s %s' % (side, HEAT_DO[temp] if temp < len(HEAT_DO) else '')).strip()}[op]
     return (op, ch, temp, minutes, words)
 
 PAGES = {6: 'normal screen'}
@@ -514,11 +569,15 @@ def answer_detail(op, fields, points=()):
         more = ''
         if len(fields) >= 11:                       # command set 4: safety stops and heater limit test
             for side, st, lm in (('left', fields[7], fields[9]), ('right', fields[8], fields[10])):
-                if st: more += ', SAFETY STOP %s: %s' % (side, STOPS.get(st, st))
+                if st: more += ', E%d IN THE %s CHAMBER' % (st - 4, side.upper()) if 5 <= st <= 9 else ', SAFETY STOP %s: %s' % (side, STOPS.get(st, st))
                 if lm: more += ', heater limit TEST %s %d C' % (side, lm)
         return (' - heat level %d C, faults %s, screen: %s%s, calibration points left %d / right %d'
                 % (lvl, ('%d (E3 lid)' % faults if faults == 32 else faults) or 'none', PAGES.get(page, 'a SET page is open'),
                    ', CAL/Faux Pi menu open' if menu else '', nl, nr) + more)
+    if op == 'H' and len(fields) >= 6:
+        a, b, done, held, running, cuts = fields[:6]
+        return ' - heater limits %s; %s; heater cutouts noticed since power-up or test start: %d' % (own_limits(a, b), 'TEST RUNNING' if running else
+            ('no test finished', 'test passed, held %d C' % held, 'test done, holds %d C at most' % held)[min(done, 2)], cuts)
     if op == 'K':
         if not points: return ' - no calibration points'
         return ' - %d point%s: %s' % (len(points), '' if len(points) == 1 else 's', '; '.join(
@@ -595,11 +654,12 @@ class SerialLogger(Logger):
                 try: os.remove(os.path.join(self.graph_dir, self.MARK))
                 except OSError: pass
             except Exception as e:
-                self.note('graphs not made (%s); run "Make graphs from a day\'s log.bat"' % e)
+                self.note('graphs not made (%s); run %s' % (e, GRAPHS_AGAIN))
 
     def catch_close(self):
-        """Windows: closing the window with X gives the program about 5 s; make the graphs in that time."""
-        if os.name != 'nt': return
+        """Windows: closing the window with X gives the program about 5 s; make the graphs in that time.
+        macOS and Linux: closing the terminal window works like Ctrl+C."""
+        if not WIN: j26host.close_is_ctrl_c(); return
         import ctypes
         HANDLER = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_uint)
         def on_event(ev):
@@ -654,6 +714,8 @@ class SerialLogger(Logger):
         if op in 'SM' and not 1 <= minutes <= MAX_MIN: bad = 4
         if op == 'E' and temp and not ELEM_LOW <= temp <= ELEM_HIGH:
             self.note('command "%s" not sent: the limit test takes %d to %d C, or normal' % (words, ELEM_LOW, ELEM_HIGH)); return
+        if op == 'W' and temp and not POWER_LOW <= temp <= 100:
+            self.note('command "%s" not sent: fixed power takes %d to 100 %%, or normal' % (words, POWER_LOW)); return
         if op == 'C' and not CAL_LOW * 10 <= temp <= CAL_HIGH * 10: bad = 3
         if op == 'M' and self.run_since[ch] and (self.clock() - self.run_since[ch]) // 60 + minutes > MAX_MIN: bad = 11
         if bad:
@@ -710,7 +772,7 @@ class SerialLogger(Logger):
         if c:
             if t - c['at'] < 1.5: return
             if c['op'] != 'X' and self.too_old(c): self.pending = None; return
-            if c['op'] in NO_RESEND:
+            if c['op'] in NO_RESEND and (c['op'] != 'H' or c['temp']):      # (asking about the heater test is harmless)
                 self.pending = None
                 self.note('ANSWER %s: no answer (not sent again, it changes the dryer). Check with /status or '
                           '/caltable before trying again.' % c['words'])
@@ -792,7 +854,8 @@ class SerialLogger(Logger):
         where = 'http://%s:%d' % (ip, port) if ip else 'port %d (this laptop has no Wi-Fi address right now)' % port
         Logger.note(self, 'phone page on (address %s)' % where)    # the code is never written to the log
         self.say('PHONE: on a phone on the same Wi-Fi open %s   access code %s' % (where, code))
-        self.say('       (first time only: if Windows asks about Python and networks, tick Private, untick Public, Allow)')
+        self.say('       (first time only: if Windows asks about Python and networks, tick Private, untick Public, Allow)' if WIN else
+                 '       (if the phone can\'t open it: allow Python in this computer\'s firewall, port %d)' % port)
 
     def phone_tick(self):
         if getattr(self, 'phone', None) is None: return
@@ -812,8 +875,12 @@ class SerialLogger(Logger):
     def panel_open(self):
         p = getattr(self, 'panel', None)
         if p is None: self.say('The remote panel is off (started with --no-panel, or its port was busy).'); return
-        import webbrowser
-        webbrowser.open('http://127.0.0.1:%d/' % p.port)
+        page = 'http://127.0.0.1:%d/' % p.port
+        if WIN:
+            import webbrowser
+            webbrowser.open(page)
+        elif os.environ.get('FAUXPI_NO_BROWSER') or not j26host.open_page(page):
+            self.say('Open this page in a browser on this computer: %s  Button presses there go to the real dryer.' % page); return
         self.say('opened the remote panel in your browser. Button presses there go to the real dryer.')
 
     def panel_tick(self):
@@ -933,11 +1000,12 @@ class SerialLogger(Logger):
 
     def run(self, cfg=None, phone_port=None, panel_port=None):
         s = _serial()
-        keep_awake()
+        awake = keep_awake()
         try: import j26selfupdate; self.made_of = j26selfupdate.fingerprint()
         except ImportError: pass
         self.note('USB log: listening on %s at %d baud (8N1), logs in %s' % (self.port, self.baud, self.out))
         self.say('Leave this window open. Close it (or press Ctrl+C) to stop. Readout every %d s.' % self.show_every)
+        if not WIN: self.say(j26host.awake_words(awake))
         self.say('To add a note (a probe reading, a part of the test plan): type it here and press Enter.')
         self.say('To send the dryer a command over this cable, type /help for the list.')
         self.say('Commands saved in %s (in the logs folder) are sent too, one per line.' % self.INBOX)
@@ -962,14 +1030,15 @@ class SerialLogger(Logger):
                 if ser is None:
                     try:
                         ser = s.serial_for_url(self.port, self.baud, bytesize=8, parity='N', stopbits=1, timeout=0.2,
-                                       write_timeout=1)
+                                       write_timeout=1, **({} if WIN else {'exclusive': True}))      # Windows always is
                         self.ser = ser
                         if waiting: self.note('USB adapter on %s is back' % self.port)
                         waiting = False
                     except (s.SerialException, OSError, ValueError) as e:
                         if not waiting:
                             self.note("can't open %s (%s); trying again every 5 s" % (self.port, e))
-                            self.say('If %s is plugged in, another program has it open (only one at a time), for example the '
+                            if not WIN and j26host.why(e) == 'not allowed': self.say(j26host.not_allowed(self.port))
+                            else: self.say('If %s is plugged in, another program has it open (only one at a time), for example the '
                                      'Serial Logger page in Brave, PuTTY or an Arduino serial monitor. Close or disconnect that.' % self.port)
                         waiting = True; time.sleep(5); continue
                 try:
@@ -1083,6 +1152,7 @@ def main(argv=None):
     if a.what == 'usb-log':
         port = a.port or pick_port(cfg)
         if not port:
+            if not WIN: print('\n'.join(j26host.no_port())); return 1
             print('No USB serial port found. Plug the USB-TTL adapter into the laptop, wait for Windows to set it')
             print('up (first time: up to a minute), then start this again.')
             return 1

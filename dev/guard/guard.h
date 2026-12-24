@@ -10,9 +10,12 @@
 #define LIM_LO 130                  /* heater limit test (/elemlimit): allowed range, C */
 #define LIM_HI 136                  /* hard ceiling */
 #define LIM_SET 90                  /* only at settings from here up */
-#define LIM_CUT 137                 /* chamber stopped at this heater reading while a test limit is set */
+#define LIM_CUT 137                 /* chamber stopped at this heater reading while a test limit or test power is set */
+#define FIX_LO 15                   /* heater limit map (/power): fixed power for a running chamber, allowed range, % */
+#define FIX_END 135                 /* the fixed power ends at this heater reading ... */
+#define FIX_TICKS 600u              /* ... and when the laptop hasn't repeated it for this long (x100 ms) */
 
-enum { STOP_NONE, STOP_AIR, STOP_SENSOR, STOP_HOT, STOP_FAN };      /* why a chamber was stopped */
+enum { STOP_NONE, STOP_AIR, STOP_SENSOR, STOP_HOT, STOP_FAN, STOP_E1 };     /* why a chamber was stopped; STOP_E1 + 0..4: the dryer's own E1 to E5 */
 #define NS 13                       /* one sample every 10 s: 13 samples span 2 minutes */
 
 typedef struct {
@@ -25,7 +28,7 @@ typedef struct {
     uint8_t stop;        /* 16 STOP_... : the chamber stays off until a key press or a J26 stop */
     uint8_t lim;         /* 17 heater limit test: 0 = normal, else LIM_LO..LIM_HI */
     uint8_t lim_told;    /* 18 last limit reported on J26 */
-    uint8_t pad;
+    uint8_t fix;         /* 19 heater limit map: fixed power in %, 0 = normal control */
     uint32_t cold_ms;    /* 20 how long the heater sensor has read far too low */
     uint32_t fan_ms;     /* 24 how long the fan output has been off while the chamber runs */
     uint32_t stop_at;    /* 28 ms */
@@ -38,10 +41,13 @@ typedef struct {
 typedef struct {
     uint32_t magic, last;
     uint32_t t1;         /* when tn1 / rise were last taken (ms) */
-    uint32_t spare;
+    uint16_t fix_left[2];  /* fixed power: ticks until it ends by itself (the J26 command sets it) */
     guard_ch c[2];       /* +16, +104 */
     uint8_t frame[20];   /* screen copy with the reason on it */
-    char tx[72];
+    char tx[68];
+    uint8_t fix_told[2];     /* last fixed power reported on J26 */
+    uint8_t watch[2];        /* fixed power ended at 135 C: the 137 C stop stays on until the heater is under 130 C */
+    uint8_t both, pad[3];    /* a heater stayed hot with its power off after an E code: both chambers stay off */
 } guard_t;
 #define GD ((volatile guard_t *)GUARD_RAM)
 

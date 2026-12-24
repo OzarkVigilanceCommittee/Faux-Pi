@@ -3,9 +3,9 @@
   <img src="branding/lockups/faux-pi-horizontal-for-light-backgrounds.svg" alt="Faux Pi: Same Pi, Hotter Oven" width="380">
 </picture>
 
-# Faux Pi V8.14(b): 90 °C mod for the Creality Space Pi X4 Lite
+# Faux Pi V8.15.dev: 90 °C mod for the Creality Space Pi X4 Lite
 
-Kit version V8.14(b) beta · 2026-12-23 · **Beta series.** The kit flashes per-chamber calibration with on-screen fine-tuning built in, then asks how you'll calibrate your own dryer (see [ON-SCREEN CALIBRATION.pdf](ON-SCREEN%20CALIBRATION.pdf)). A step-by-step edition for students and first-timers is in the folder [SCHOOL LAB EDITION](SCHOOL%20LAB%20EDITION/GUIDE.md). Raises the max temperature from 75 °C to 90 °C on both chambers (the flash also offers Crispy 95 °C and Extra Crispy 100 °C) (minimum setting 40 °C instead of 45 °C), lowers the heater-fault (E2) threshold so low settings don't trip it, and gives each chamber its own temperature calibration. Also sets the filament presets from manufacturer drying data.
+Kit version V8.15.dev · 2026-12-23 · **DEV BUILD: for the developer's own dryer only. Do not share.** Beta series. The kit flashes per-chamber calibration with on-screen fine-tuning built in, then asks how you'll calibrate your own dryer (see [ON-SCREEN CALIBRATION.pdf](ON-SCREEN%20CALIBRATION.pdf)). A step-by-step edition for students and first-timers is in the folder [SCHOOL LAB EDITION](SCHOOL%20LAB%20EDITION/GUIDE.md). Raises the max temperature from 75 °C to 90 °C on both chambers (the flash also offers Crispy 95 °C and Extra Crispy 100 °C) (minimum setting 40 °C instead of 45 °C), lowers the heater-fault (E2) threshold so low settings don't trip it, and gives each chamber its own temperature calibration. Also sets the filament presets from manufacturer drying data.
 
 [What you need](#what-you-need) · [Safety](#golden-rules) · [1 Setup](#step-1-setup-once-about-5-minutes-no-hardware) · [Wiring](#open-the-dryer-and-wire-it) · [2–4 Flash](#steps-24-test-back-up-flash) · [Test plan](#test-plan) · [Report](#step-6-report-back) · [Problems](#if-something-goes-wrong) · [Undo](#how-to-undo)
 
@@ -147,6 +147,23 @@ Your untouched original is saved as `backups\<board id>\MY_FACTORY_BACKUP.bin` a
 Press <kbd>4</kbd> (Flash the mod). Each chamber gets its own temperature correction, starting from `tools\per_chamber_calibration.txt` (values measured on the developer's dryer, or your own from step 7), with on-screen calibration built in so you can fine-tune on the dryer later. At *Heat level*, press <kbd>Enter</kbd> for **Original Recipe (90 °C)**, the default. Crispy (95 °C) and Extra Crispy (100 °C) are tested on the developer's dryer; for your first runs at those levels, use a thermocouple and stay nearby (see [KNOWN ISSUES.pdf](KNOWN%20ISSUES.pdf)). At the red safety warning, type <kbd>1</kbd> and press <kbd>Enter</kbd>. Hold the wires steady for 10–20 seconds. You want **[OK] SUCCESS – Original Recipe (90 C) IS ON THE DRYER AND VERIFIED** (or the heat level you chose). Step 4 then asks how you'll **calibrate your own dryer**: <kbd>1</kbd> on the dryer itself with its buttons (no re-flash, see [ON-SCREEN CALIBRATION.pdf](ON-SCREEN%20CALIBRATION.pdf)), <kbd>2</kbd> thermocouple readings at 40, 55, 70, 85 and 100 °C entered in step 7, then step 4 again, or <kbd>3</kbd> later. Until you calibrate, the display can be a few degrees off, because the starting values come from another dryer.
 
 Then unplug the ST-Link, remove the wires and header, **count your pins**, close the case, and put the feet back. Clean the old glue off with rubbing alcohol first; if the original tape is damaged, use **3M 300LSE** double-sided tape.
+
+## Heater test (about an hour per chamber)
+
+On some dryers a heater switches itself off for a minute at high heat. The dryer notices that by itself and stays under that temperature from then on. The heater test finds it in one go, before you dry anything:
+
+1. Chamber empty, lid closed, both chambers off, and cooled to under 50 °C.
+2. Select the chamber. Hold <kbd>UP</kbd> and <kbd>DOWN</kbd> for 2 seconds until **CAL** blinks, then press <kbd>DOWN</kbd>: **tESt** blinks. Press <kbd>SET</kbd> twice within 5 seconds each.
+3. The chamber heats to the kit's heat level and stays there for 20 minutes. Any key stops the test. Stay nearby.
+4. It ends by itself and the chamber turns off. **PASS**: it holds the heat level. **HoLd** and two digits: the most it holds, in °C. **no End**: not finished in 2.5 hours. A key clears the message.
+
+[HEATER TEST.pdf](HEATER%20TEST.pdf) has the details and what each word on the screen means.
+
+## An E code stops only its own chamber
+
+The dryer checks each chamber separately for E1 to E5. With this kit only the chamber with the fault stops, and the other one keeps running. **L E1** means E1 in the left chamber, **r E1** in the right one. It blinks whichever chamber is selected. The fan of the stopped chamber runs on for 2 minutes. Both chambers still stop when both have a fault, or when a heater stays hot with its power off.
+
+E1, E2 and E3 stay until you unplug the dryer. E4 and E5 go away when the sensor reads again; then press a key and start the chamber yourself. Find the cause before you use that chamber again.
 
 ## Flashing several boards
 

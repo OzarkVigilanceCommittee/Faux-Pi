@@ -7,6 +7,7 @@ the on-screen patch hooks into, so oscal.apply() works on it. Checks:
   2. dryer has points, new starting values   -> points cleared, message shown
   3. dryer has no points, backup copy made against the same values -> reused
   4. backup copy made against other values   -> not carried over
+  5. heater limits the dryer found for itself -> always kept, never brought back from an old image
 Run: python dev/ci/test_points.py   (exit 0 = all passed)
 """
 import os
@@ -21,6 +22,7 @@ import oscal  # noqa: E402
 import uartstat  # noqa: E402
 import j26cmd  # noqa: E402
 import safetystops  # noqa: E402
+import heaterlimits  # noqa: E402
 
 A = {"left_scale": 1.11219, "left_offset": 59.36770, "right_scale": 1.09486, "right_offset": 57.69876}
 B = {"left_scale": 1.10000, "left_offset": 58.00000, "right_scale": 1.12000, "right_offset": 61.00000}
@@ -116,6 +118,33 @@ def main():
         got = oscal.read_points(mem[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE])
         check("adding the J26 status line: dryer's points kept", rc == 0 and got and len(got[0]) == 2
               and "Keeping the dryer's 2 left / 1 right" in out, out)
+
+        # heater limits found by the dryer (the points' page, second half)
+        def limits(img, *recs):
+            for k, r in enumerate(recs):
+                r = b"HTL1" + bytes(r)
+                img[heaterlimits.OFF + 16 * k:heaterlimits.OFF + 16 * k + 16] = r + struct.pack("<I", oscal._crc(r))
+            return img
+        first, last = (118, 121, 130, 130, 0, 0, 0, 0), (116, 119, 110, 125, 1, 0, 98, 0)
+        want = {"left": (116, 119, 1, 98), "right": (110, 125, 0, 0)}
+        for name, dryer, image, points in (
+                ("same starting values", limits(build(A, pts, True), first, last), build(A, None, True), 2),
+                ("new starting values", limits(build(A, pts, True), first, last), build(B, None, True), 0),
+                ("no points on the dryer", limits(build(A, None, True), first, last), build(A, None, True), 0),
+                ("backup points, old limits in the image", limits(build(A, None, True), first, last),
+                 limits(build(A, pts, True), (100, 100, 100, 100, 0, 0, 0, 0)), 2)):
+            rc, out, mem = flash(dryer, image, tmp)
+            got = oscal.read_points(mem[oscal.REC_OFF:oscal.REC_OFF + oscal.REC_PAGE])
+            check(f"heater limits kept: {name}", rc == 0 and heaterlimits.read(heaterlimits.area(mem)) == want
+                  and (len(got[0]) if got else 0) == points and "Keeping the heater limits" in out, out)
+        rc, out, mem = flash(build(A, pts, True), limits(build(A, None, True), last), tmp)
+        check("no heater limits on the dryer: none from the image", rc == 0
+              and heaterlimits.area(mem) == b"\xff" * 0x400 and "Keeping the heater limits" not in out, out)
+        bad = limits(build(A, None, True), first, last)
+        bad[heaterlimits.OFF + 20] ^= 1
+        rc, out, mem = flash(bad, build(A, None, True), tmp)
+        check("damaged record: the one before it counts", rc == 0
+              and heaterlimits.read(heaterlimits.area(mem)) == {"left": (118, 121, 0, 0), "right": (130, 130, 0, 0)}, out)
 
         # make_oscal: backup copy made against other values is not carried over
         bk = os.path.join(tmp, "bk")
