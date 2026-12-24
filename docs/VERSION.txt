@@ -11,9 +11,9 @@ moves to release-candidate (RC) status once testing is done.
 BETA SERIES
 
 V8.15.dev (2026-12-23)  - DEV BUILD, DEVELOPER'S DRYER ONLY, DO NOT SHARE
-  EACH DRYER FINDS ITS OWN HEATER LIMITS, on top of V8.14(b). Heater test and a practice
-  cutout passed on the developer's dryer (2026-12-23, 100 C, empty); the rest is
-  emulator-tested only. Goes on over the J26 cable.
+  EACH DRYER FINDS ITS OWN HEATER LIMITS, on top of V8.14(b). Heater test, a practice
+  cutout and practice faults passed on the developer's dryer (2026-12-23, empty);
+  the rest is emulator-tested only. Goes on over the J26 cable.
   - Heater cutout watch, always on: on some dryers a heater switches itself off for
     a minute at high heat, with no E code, and comes back by itself. The dryer now
     notices that, lowers its own heater limit for that chamber to stay under it, and

@@ -81,6 +81,13 @@ HEATERS THAT SWITCH THEMSELVES OFF (new in V8.15.dev)
   - Going back to an older kit version, or clearing points in it, can erase the limits.
     Run the heater test again afterward.
 
+A FAULT STOPS ONLY ITS OWN CHAMBER (new in V8.15.dev)
+  - On the developer's dryer (2026-12-23): a practice E3 in each chamber, with both
+    running at 60 C. That chamber's heat went off at once and its fan ran on for
+    2 minutes. The other chamber kept heating both times.
+  - Only practice faults have been tried on a real dryer. E1, E2, E4 and E5
+    passed in the emulator.
+
 ANNEALING MODE (new in V8.14(b))
   - One 45 C run on the developer's dryer (2026-12-20, an earlier development
     build): the whole program ran with no fault. Not run at 55-100 C on a real
@@ -95,6 +102,10 @@ LOWERING THE HEAT LEVEL (fixed in V8.14(b))
     to the new level (checked in the emulator).
 
 SERIAL PORT J26
+  - When a chamber is started from the computer, the screen keeps showing the
+    chamber's saved setting, not the one it's heating to. Seen on 2026-12-23:
+    started at 60 C, the screen said 45. The reading on the screen is right, and
+    the log window shows the real target. V8.14(b) does this too.
   - V8.14(b) sends a status log on the board's J26 header and accepts commands
     there: start, change, stop, calibrate, restart, a heater limit test and
     firmware updates. Nothing can reach it without wires on that header. The
