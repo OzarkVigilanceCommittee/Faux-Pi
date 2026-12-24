@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Emulation tests for Convection Cooking 3 (tools/steadyheat.py, source dev/cc2/), whole firmware.
+"""Emulation tests for Convection Cooking 3 (tools/steadyheat.py, source firmware/cc2/), whole firmware.
 
 python test_cc2.py [test names]      Needs DFK_FACTORY (see README.txt), arm-none-eabi-gcc and gcc.
 The heat tests use plant.FittedChamber (fitted to 7 real runs) in real dryer time: slow (about 30 min each).

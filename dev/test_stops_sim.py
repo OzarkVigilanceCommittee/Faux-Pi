@@ -1,6 +1,6 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
 """Safety stops and heater limit test over long runs, on the PC (Linux, gcc): the dryer's own C source
-(dev/guard/guard_fw.c and dev/cc2/) compiled for the PC with the dryer's registers mapped at their real
+(firmware/guard/guard_fw.c and firmware/cc2/) compiled for the PC with the dryer's registers mapped at their real
 addresses, driving plant.FittedChamber (or RealChamber: PLANT=real16) in real dryer time. Hours of dryer time take seconds, so slow
 cases (warm-ups, holds, lids, weak heaters, other rooms) can be tried by the dozen.
 test_stops.py runs the whole firmware in the emulator.   python test_stops_sim.py [test names]"""
@@ -13,7 +13,7 @@ from plant import FittedChamber, RealChamber
 def _load():
     so = os.path.join(tempfile.mkdtemp(prefix='fp-guard-'), 'libguard.so')      # its own copy: tests may run side by side
     subprocess.run(['gcc', '-O2', '-w', '-DGUARD_HOST', '-ffp-contract=off', '-fsingle-precision-constant', '-fPIC', '-shared',
-                    'guard_fw.c', '-o', so], cwd=os.path.join(HERE, 'guard'), check=True)
+                    'guard_fw.c', '-o', so], cwd=os.path.join(HERE, '..', 'firmware', 'guard'), check=True)
     libc = ctypes.CDLL(None, use_errno=True); libc.mmap.restype = ctypes.c_void_p
     libc.mmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t] + [ctypes.c_int] * 3 + [ctypes.c_long]
     for a, n in ((0x20000000, 0x3000), (0x40010000, 0x4000), (0x08000000, 0x20000)):

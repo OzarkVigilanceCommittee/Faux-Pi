@@ -38,7 +38,7 @@ class Cutout:
     falling heater would look like room for more power.
     step() returns None, or (s, chamber C, heater C) of the moment before the heater went off."""
     LOOK, HOLD, POWER, FALL, AIR = 24, 20, 15, 5.0, 2.0     # s back, s the power was on, % at least, heater C down, air C down at most (lid)
-    U, Q = (0, 10, 20, 25, 30, 37, 45, 100), (0, .05, .14, .28, .48, .70, .88, 1)       # power % -> share of full heat (dev/cc2/cc2_core.h)
+    U, Q = (0, 10, 20, 25, 30, 37, 45, 100), (0, .05, .14, .28, .48, .70, .88, 1)       # power % -> share of full heat (firmware/cc2/cc2_core.h)
     def heat(self, u):
         for i in range(1, len(self.U)):
             if u <= self.U[i]: return self.Q[i - 1] + (u - self.U[i - 1]) * (self.Q[i] - self.Q[i - 1]) / (self.U[i] - self.U[i - 1])

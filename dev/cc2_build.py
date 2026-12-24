@@ -17,8 +17,8 @@ still swings (a dryer unlike the measured one), both steps get gentler after eve
 The J26 heater limit test (/elemlimit, 130 to 136 C, see guard_build.py) replaces the limit for one
 run. While the fan output is off the power is 0. Everything else stays factory: the over-temperature
 stop, sensor/heater fault stops, timers and the 140 C element cutoff.
-Source: dev/cc2/ (C, built with arm-none-eabi-gcc; folder and function names stay cc2); the PC build of
-the same file (dev/cc2/cc2_host.c) is the test reference. dev/cc2/fit = how the curve was measured.
+Source: firmware/cc2/ (C, built with arm-none-eabi-gcc; folder and function names stay cc2); the PC build of
+the same file (firmware/cc2/cc2_host.c) is the test reference. firmware/cc2/fit = how the curve was measured.
 
 Hooks (factory -> patched): same four places as the first Convection Cooking:
   0x08000F24 -> b.w cc2_left, 0x08000F74 -> b.w cc2_right, NOP 0x080016FE / 0x08001926.
@@ -32,7 +32,7 @@ air, sensor, room, peak ahead, power, mode), so the log's columns keep their old
 """
 import os, sys, struct, subprocess, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, 'cc2')
+SRC = os.path.join(HERE, '..', 'firmware', 'cc2')
 sys.path.insert(0, HERE)
 import oscal_build as ob
 
@@ -57,7 +57,7 @@ def _run(cmd):
     subprocess.run(cmd, cwd=SRC, check=True)
 
 def build(cap_low=None, cap_hi_k=None):
-    """Compile dev/cc2 for the dryer. Returns (code bytes, {symbol: address})."""
+    """Compile firmware/cc2 for the dryer. Returns (code bytes, {symbol: address})."""
     cap_low = CAP_LOW if cap_low is None else cap_low
     cap_hi_k = CAP_HI_K if cap_hi_k is None else cap_hi_k
     tag = ('' if cap_low == CAP_LOW else '_cap%g' % cap_low) + ('' if cap_hi_k == CAP_HI_K else '_hik%g' % cap_hi_k)

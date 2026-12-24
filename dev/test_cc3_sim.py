@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Convection Cooking 3 over long runs on the PC (Linux, gcc): the dryer's own control source (dev/cc2)
+"""Convection Cooking 3 over long runs on the PC (Linux, gcc): the dryer's own control source (firmware/cc2)
 against plant.FittedChamber, which is fitted to the developer's real logs and swings with the older
 control (t_old_control_swings checks that, so a pass here means something).
 

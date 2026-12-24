@@ -1,8 +1,8 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Builds dev/updater/ (needs arm-none-eabi-gcc) and writes it into tools/j26updater.py.
+"""Builds firmware/updater/ (needs arm-none-eabi-gcc) and writes it into tools/j26updater.py.
 python gen_updater_module.py"""
 import os, re, struct, subprocess
-HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(HERE, 'updater')
+HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(HERE, '..', 'firmware', 'updater')
 OUT = os.path.join(HERE, '..', 'tools', 'j26updater.py')
 BASE, ROOM = 0x0801D800, 0x1800
 

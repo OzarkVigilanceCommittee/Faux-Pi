@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""One-chamber fault stop, whole firmware in the emulator (dev/guard/guard_fw.c, guard_fault).
+"""One-chamber fault stop, whole firmware in the emulator (firmware/guard/guard_fw.c, guard_fault).
 
 python test_faults.py [test names]        Needs DFK_FACTORY (see README.txt).
 The dryer's own codes: E1 heater over 140 C, E2 heater not warming, E3 heat not staying in (lid), E4 air sensor,

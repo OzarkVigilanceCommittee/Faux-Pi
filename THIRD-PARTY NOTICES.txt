@@ -15,7 +15,7 @@ Inspiration
   independently, and differs from the original (see docs\WHAT THIS KIT CHANGES.pdf).
 
 Method and code ideas: X4L: Dry Harder
-  How this kit recognizes a heater that has switched itself off (dev\guard\heat_fw.c,
+  How this kit recognizes a heater that has switched itself off (firmware\guard\heat_fw.c,
   J26 USB logger\laptop\j26map.py) follows the project X4L: Dry Harder (link in
   CONTRIBUTORS.md), used under its MIT license:
 

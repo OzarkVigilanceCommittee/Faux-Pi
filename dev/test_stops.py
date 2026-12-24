@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Safety stops and heater limit test, whole firmware in the emulator (tools/safetystops.py, source dev/guard/).
+"""Safety stops and heater limit test, whole firmware in the emulator (tools/safetystops.py, source firmware/guard/).
 
 python test_stops.py [test names]        Needs DFK_FACTORY (see README.txt).
 Every test also runs test_edge.py's guard. "plain" = the per-chamber fallback build, worked by its keys."""

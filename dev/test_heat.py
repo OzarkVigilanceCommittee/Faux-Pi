@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Heater test and heater watch, whole firmware in the emulator (dev/guard/heat_fw.c, part of tools/safetystops.py).
+"""Heater test and heater watch, whole firmware in the emulator (firmware/guard/heat_fw.c, part of tools/safetystops.py).
 
 python test_heat.py [test names]        Needs DFK_FACTORY (see README.txt).
 Long waits are shortened by moving the test's own clocks; test_heat_sim.py runs them in full, on hundreds of dryers.

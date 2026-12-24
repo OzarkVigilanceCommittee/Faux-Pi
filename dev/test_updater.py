@@ -1,7 +1,7 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
 """J26 updater, end to end (Linux, emulator): the real tools/j26flash.py talking over a serial port (pty) to
 the real updater and the whole dryer firmware in updchip.py.   python test_updater.py [test names]
-Needs DFK_FACTORY (see README.txt). The flash-step-by-flash-step power cut test is updater/test_cuts.c.
+Needs DFK_FACTORY (see README.txt). The flash-step-by-flash-step power cut test is firmware/updater/test_cuts.c.
 A test fails if a heater output is ever on while the updater runs, if anything outside pages 1..58 is
 written, or if a program that doesn't match its record is started."""
 import os, pty, random, re, shutil, struct, subprocess, sys, tempfile, termios, threading, time, tty

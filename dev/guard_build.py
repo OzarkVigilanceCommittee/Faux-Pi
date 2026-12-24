@@ -71,7 +71,7 @@ Code at 0x0800A000 (area to 0x0800B000), RAM 0x20002000-0x2000211F and, for 7 an
 """
 import os, re, sys, struct, subprocess, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, 'guard')
+SRC = os.path.join(HERE, '..', 'firmware', 'guard')
 sys.path.insert(0, HERE)
 import oscal_build as ob
 import cc2_build as cb2

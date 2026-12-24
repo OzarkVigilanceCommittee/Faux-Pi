@@ -18,7 +18,7 @@ def load():
     global L
     if L: return
     so = os.path.join(tempfile.mkdtemp(prefix='fp-heat-'), 'sim.so')
-    subprocess.run(['gcc', '-O2', '-w', '-ffp-contract=off', '-fsingle-precision-constant', '-fPIC', '-shared', 'heat_sim.c', '-o', so, '-lm'], cwd=os.path.join(HERE, 'guard'), check=True)
+    subprocess.run(['gcc', '-O2', '-w', '-ffp-contract=off', '-fsingle-precision-constant', '-fPIC', '-shared', 'heat_sim.c', '-o', so, '-lm'], cwd=os.path.join(HERE, '..', 'firmware', 'guard'), check=True)
     L = ctypes.CDLL(so); shutil.rmtree(os.path.dirname(so)); assert L.sim_init() == 0, 'address in use'
 def page(b=None):
     load(); x = ctypes.create_string_buffer(bytes(b) if b is not None else bytes(2048), 2048); L.sim_page(x, int(b is not None)); return x.raw

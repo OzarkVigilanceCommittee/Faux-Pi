@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""The heater limits a dryer has found for itself (heater test and heater watch, dev/guard/heat_fw.c).
+"""The heater limits a dryer has found for itself (heater test and heater watch, firmware/guard/heat_fw.c).
 
 Records of 16 bytes at 0x0801F400, in the second half of the flash page with the on-screen
 calibration points; the last valid one counts:

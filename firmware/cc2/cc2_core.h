@@ -17,7 +17,7 @@
  *  3. Heat curve:  the power setting that really gives that much heat (measured, see UH/QH).
  * Near the limit and near the target the power eases down. It goes to 0 only when the reading is more
  * than CC_OVER above the target, or as a safety net when the heater NTC passes the cut.
- *     own: this dryer's own heater limit, learned when a heater switched itself off (dev/guard/heat_fw.c); 130 = none.
+ *     own: this dryer's own heater limit, learned when a heater switched itself off (firmware/guard/heat_fw.c); 130 = none.
  *     lim: heater limit test (J26 /elemlimit, 130 to 136 C): replaces the limit for that run; 0 = none.
  */
 #include <stdint.h>
@@ -39,7 +39,7 @@
 #define CC_OVER 1.0f          /* reading this far over the target: power may go to 0 */
 #define CC_LOW 0.06f          /* up to the target at least this trickle (about 3 % of the heat) */
 
-#ifndef CC_TUNED              /* chosen on plants fitted to the 7 real runs (dev/cc2/fit, plant.FittedChamber) */
+#ifndef CC_TUNED              /* chosen on plants fitted to the 7 real runs (firmware/cc2/fit, plant.FittedChamber) */
 #define K_AIR 5.0f            /* heater C per C of air missing */
 #define TI_AIR 80.0f          /* s, how fast the need is learned */
 #define E_MAX 1.0f            /* C, largest error the need learns from */

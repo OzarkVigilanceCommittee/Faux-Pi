@@ -134,7 +134,7 @@ SAFETY STOPS AND HEATER LIMIT TEST (test_stops.py, test_stops_sim.py), 2026-12-2
 
 CONVECTION COOKING 3 (test_cc3_sim.py, test_cc2.py, test_stops_sim.py), 2026-12-22, unreleased dev build
   Chamber model: plant.FittedChamber, fitted to 7 logged runs on the developer's dryer (12-19 to
-  12-21, both chambers, 45 to 100 C; dev/cc2/fit). It swings with the older controls as the real dryer does:
+  12-21, both chambers, 45 to 100 C; firmware/cc2/fit). It swings with the older controls as the real dryer does:
   the real left 60 C run of 12-21 21:38 has 22 cuts to 0 % in 20 minutes, the new control in the model none.
   Dryer's own C source on the PC, factory warm-up included:
     45 to 100 C, both chambers, cold to hot rooms: no cut to 0 % under target + 1 C, no swing (fall and climb

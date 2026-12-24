@@ -8,11 +8,11 @@ anneal_build.py     Faux Pi menu (UP + DOWN: CAL / AnnEAL) and Annealing Mode, p
                     on-screen build (code at 0x08007880, presets at 0x08008280); also holds the
                     Always On time-adjust routine, moved out of the full on-screen code area
 test_smoothhold.py  smoother heat hold tests (python test_smoothhold.py [test names]; t_heat is slow)
-cc2\               Convection Cooking 3 source (C; the folder kept its name). cc2_core.h = the
+..\firmware\cc2\   Convection Cooking 3 source (C; the folder kept its name). cc2_core.h = the
                     control and the heat curve (same file for the dryer and the PC), cc2_fw.c = dryer
                     side, cc2_host.c = PC test reference, fit\ = how the curve and plant.FittedChamber
                     were fitted to the logs (needs numpy, scipy, gcc)
-cc2_build.py        builds cc2\ for the dryer (needs arm-none-eabi-gcc) and the PC reference (gcc)
+cc2_build.py        builds ..\firmware\cc2\ for the dryer (needs arm-none-eabi-gcc) and the PC reference (gcc)
 gen_steadyheat_module.py  regenerates ..\tools\steadyheat.py: Convection Cooking 3 plus the earlier
                     versions' bytes, so step 3 / step 4 recognize and replace it
 test_cc2.py         Convection Cooking 3 in the whole firmware (t_heat_60/100 compare stock, V8.13.dev
@@ -35,19 +35,19 @@ mkimg.py            builds test images from a factory dump
 uartstat_build.py   J26 status line source; gen_uartstat_module.py writes tools\uartstat.py
 test_uartstat.py    status line tests (python test_uartstat.py [test names])
 j26cmd_build.py     J26 commands source; gen_j26cmd_module.py writes tools\j26cmd.py
-guard\             safety stops source (C); guard.h is shared with cc2\ (heater limit test)
-guard_build.py      builds guard\ (needs arm-none-eabi-gcc) and says what each stop does;
+..\firmware\guard\ safety stops source (C); guard.h is shared with cc2\ (heater limit test)
+guard_build.py      builds ..\firmware\guard\ (needs arm-none-eabi-gcc) and says what each stop does;
                     gen_guard_module.py writes ..\tools\safetystops.py
 test_stops.py       safety stops and heater limit test, whole firmware (python test_stops.py [test names])
 test_stops_sim.py   the same C source on the PC against plant.RealChamber: hours of dryer time in
                     seconds, for false stops, odd dryers, lids, stuck sensors (Linux, gcc)
-test_heat.py        heater watch and heater test (guard\heat_fw.c), whole firmware
+test_heat.py        heater watch and heater test (..\firmware\guard\heat_fw.c), whole firmware
 test_heat_sim.py    the same C source on the PC, full length, on hundreds of odd dryers (Linux, gcc)
 test_faults.py      one-chamber fault stop, whole firmware
 with_stops.py       runs an older test script with the safety stops in its images (python with_stops.py test_anneal.py)
 with_updater.py     runs a test script on the build with the J26 updater, powered on through it (python with_updater.py test_edge.py)
 test_edge.py        dangerous edge cases (heater on with fan off, no target, or a fault = fail)
-test_updater.py     J26 updates end to end in the emulator (Linux); updater\test_cuts.c cuts the power at every write
+test_updater.py     J26 updates end to end in the emulator (Linux); ..\firmware\updater\test_cuts.c cuts the power at every write
 ci\test_j26_bat.py, ci\test_j26_loop.py   the J26 update files and log window against a pretend dryer (not run by GitHub)
 test_j26cmd.py      J26 command tests (j26emu.py adds J26 receive/transmit to the emulator)
 j26cmd_v1_build.py  J26 commands as flashed in V8.11.dev / V8.12.dev (set 1), kept so the kit recognizes them
