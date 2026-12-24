@@ -9,19 +9,20 @@ Needs dryer firmware with command set 5 (/power) and the J26 log window running.
 (macOS and Linux: bash fauxpi.sh map both | left | right cold | result, in a second terminal window)
 
 Each chamber gets three runs up to a setting of 100 C, EMPTY, lid closed:
-  cold  from a cool chamber (under 35 C), 100 % power until the heater nears 133 C
+  cold  from a cool chamber (under 35 C), 100 % power until the heater nears 127 C
   warm  the same after the chamber was held at 75 C for 40 minutes (everything inside is hot)
   steps the same start as warm, but at 25, 30, 35, 40 and 45 % power for 5 minutes each
-In the first two, the power then goes up and down in small steps so the heater stays just under 135 C while the
+In the first two, the power then goes up and down in small steps so the heater stays at about 128 C while the
 chamber gets warmer. The power that does it is the limit at that chamber temperature.
 
 This tool only writes commands into send-to-dryer.txt and reads the J26 FULL log. The dryer itself ends the
 fixed power at a 135 C heater, near the setting, and 60 s after the last command, and every safety stop
 stays on. If the log stops, a fault shows, the heater switches itself off or anything looks wrong, the tool
-stops the chamber and ends. A heater that switched itself off is written into HEATER CUTOUTS.csv."""
+stops the chamber and ends. A heater that switched itself off is written into HEATER CUTOUTS.csv.
+128 C: on the developer's dryer the left heater switched itself off at 130.7 C at full power."""
 import csv, datetime, os, sys, time
 
-GOAL, TOPT = 133.0, 134.0       # heater: where the steps aim, and the forecast that lowers the power
+GOAL, TOPT = 127.0, 128.0       # heater: where the steps aim, and the forecast that lowers the power
 SETTING = 100
 END_AIR = SETTING - 3.0         # reading where a run is over (the dryer ends the fixed power at 98)
 KNEE = 45                       # % power; from here to 100 % the heater gives nearly the same heat
@@ -78,6 +79,7 @@ class Ride:
         self.hist = [x for x in self.hist if x[0] > t - 60] + [(t, heat)]
         self.slow = [x for x in getattr(self, 'slow', []) if x[0] > t - 90] + [(t, heat, air)]
         if self.phase == 'check':
+            if r['target'] and t - self.t0 < 15: return []          # the stop of the run before needs a moment to show
             if r['target']: raise Stopped('the %s chamber is already running' % self.side)
             if self.kind == 'cold' and air > COOL:
                 if not self.wait_said: self.wait_said = True; self.words = 'waiting for the %s chamber to cool from %.0f to %.0f C' % (self.side, air, COOL)
@@ -139,12 +141,12 @@ class Ride:
 
 def table(rows, wide=2.5):
     """rows (s, air, heater, power, C/min) -> [(chamber C, power %, heater C, seconds)] where the power stood just under
-    the limit: heater 131 to 135 and changing slower than 1.5 C a minute; and the full-power part [(chamber C, hottest heater)]."""
+    the limit: heater 125 to 129 and changing slower than 1.5 C a minute; and the full-power part [(chamber C, hottest heater)]."""
     edge, full = {}, {}
     for a, b in zip(rows, rows[1:]):
         dt = min(b[0] - a[0], 5.0); k = round(a[1] / wide) * wide
         if a[3] > KNEE: full[k] = max(full.get(k, 0), a[2])
-        elif 131 <= a[2] <= 135 and abs(a[4]) < 1.5:
+        elif GOAL - 2 <= a[2] <= TOPT + 1 and abs(a[4]) < 1.5:
             e = edge.setdefault(k, [0, 0, 0]); e[0] += dt; e[1] += dt * a[3]; e[2] += dt * a[2]
     return [(k, e[1] / e[0], e[2] / e[0], e[0]) for k, e in sorted(edge.items()) if e[0] >= 20], sorted(full.items())
 

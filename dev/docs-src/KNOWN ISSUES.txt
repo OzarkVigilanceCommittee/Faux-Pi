@@ -66,14 +66,21 @@ HEATERS THAT SWITCH THEMSELVES OFF (new in V8.15.dev)
   - On one tester's dryer the heaters switch themselves off for about a minute at
     high heat, without an E code, and come back by themselves. At 100 C this can happen dozens of
     times an hour on kits up to V8.14(b). The dryer stays safe, but it heats
-    unevenly. The developer's own dryer has never done it.
+    unevenly. The developer's own dryer has done it once, in a test that forced
+    full power (see below), and never in normal drying.
   - This build notices it and stays under that temperature. In simulation that takes 1 to 3
     cutouts, then one now and then. A dryer like that may hold less than 100 C:
     the heater test shows how much ("HoLd").
-  - Real cutouts have only been tried in simulation, copied from that tester's
-    recordings. On the developer's dryer (2026-12-23, 100 C, empty) both heaters
-    passed the test with no cutout, and a practice cutout was noticed after 20
-    seconds. The heater then stayed within 3 C of its new limit.
+  - On the developer's dryer (2026-12-23, 100 C, empty) both heaters passed the
+    test with no cutout, and a practice cutout was noticed after 20 seconds. The
+    heater then stayed within 3 C of its new limit.
+  - One real cutout so far, the same night: in the heater limit map, after 15
+    minutes of forced full power, the left heater switched itself off at 130.7 C.
+    This build noticed it within 10 seconds and lowered that chamber's limit. Two
+    more runs kept at 128 C had none. PASS in the heater test doesn't rule out a
+    cutout at full power.
+  - A dryer that cuts out again and again has only been tried in simulation,
+    copied from that tester's recordings.
   - In simulation about 3 in 100 dryers that switch off early stop with "no Air" or "SEnSor"
     because the heater stays off too long. Start again after a key press; the lower limit is kept.
   - A cutout within a minute of a fan stop, or while the air is still falling after
@@ -128,8 +135,10 @@ SERIAL PORT J26
   - The adapter must be unplugged from the laptop during any ST-Link step. A
     connected one is the likely cause of a flash that failed part way
     (2026-12-19; running step 4 again fixed it).
-  - The heater limit test (up to 136 C at the heater) and the heater limit map
-    ("Heater limit map.bat") have never been run on a real dryer. Leave them alone.
+  - The heater limit test (up to 136 C at the heater) has never been run on a
+    real dryer. The heater limit map ("Heater limit map.bat") has run once, on the
+    developer's left chamber, and the heater switched itself off. Both are for the
+    developer. Leave them alone.
   - None of this is in the plain per-chamber fallback build
     (FAUXPI_PLAIN_PERCHAMBER).
 

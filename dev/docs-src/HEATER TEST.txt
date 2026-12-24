@@ -45,8 +45,8 @@ GOOD TO KNOW
   - The limits are never higher than the kit's normal one, so the test can't
     make a heater run hotter.
   - On the developer's dryer (2026-12-23, 100 C, empty) both chambers passed.
-    The heaters peaked at 130.5 and 131.5 C. A dryer whose heaters really switch
-    themselves off has only been tried in simulation.
+    The heaters peaked at 130.5 and 131.5 C. A dryer whose heaters switch
+    themselves off again and again has only been tried in simulation.
 
 WITH A J26 CABLE
 ----------------
