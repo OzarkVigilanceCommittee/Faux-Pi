@@ -136,7 +136,11 @@ m.close(); check('map: closing its window stops the chamber', wait(r'\$FPC,\d+,X
 # ---- closing the window
 helper = [int(x) for x in read(TMP + '/awake.pid').split()]
 w.close(); st = w.ended(20); check('window closed: the program ends', st is not None, st)
-g = os.path.join(OUT, 'graphs'); names = os.listdir(g) if os.path.isdir(g) else []
+def graphs(): g = os.path.join(OUT, 'graphs'); return os.listdir(g) if os.path.isdir(g) else []
+def made(): return any(x.startswith('SESSION') for x in graphs()) and 'session-open.json' not in graphs() and 'SESSION' in read(TMP + '/opened')
+end = time.time() + 20                      # the shell is gone at once; the log program behind it still makes its graphs
+while not made() and time.time() < end: time.sleep(0.2)
+names = graphs()
 check('window closed: totals are in the log, graphs are made', 'USB log stopped. Totals' in log() and any(x.startswith('SESSION') for x in names) and 'session-open.json' not in names, str(names) + log()[-800:])
 check('the graph opens in the browser', 'SESSION' in read(TMP + '/opened'), read(TMP + '/opened'))
 if MAC:                                     # the real caffeinate ends by itself (-w); this stand-in only sleeps
