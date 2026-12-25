@@ -38,6 +38,8 @@ WHICH FILE FOR WHAT
                                   that order; the rest stand alone. The wireless
                                   add-on on wireless-in-progress.png is not
                                   released yet.
+  social/cards-v8.15/             The same for the V8.15(b) release: cards 1 to 4,
+                                  in that order.
 
 COLORS
   Ink (dark brown)    #2B1F17     Background cream  #F6EFE3
