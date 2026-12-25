@@ -48,7 +48,7 @@ with_stops.py       runs an older test script with the safety stops in its image
 with_updater.py     runs a test script on the build with the J26 updater, powered on through it (python with_updater.py test_edge.py)
 test_edge.py        dangerous edge cases (heater on with fan off, no target, or a fault = fail)
 test_updater.py     J26 updates end to end in the emulator (Linux); ..\firmware\updater\test_cuts.c cuts the power at every write
-ci\test_j26_bat.py, ci\test_j26_loop.py   the J26 update files and log window against a pretend dryer (not run by GitHub)
+ci\test_j26_bat.py, ci\test_j26_loop.py   the J26 update files and log window against a simulated dryer (not run by GitHub)
 test_j26cmd.py      J26 command tests (j26emu.py adds J26 receive/transmit to the emulator)
 j26cmd_v1_build.py  J26 commands as flashed in V8.11.dev / V8.12.dev (set 1), kept so the kit recognizes them
 old\cc2-V8.12.dev\   Convection Cooking 2 as flashed in V8.12.dev (built code as hex text), recognized by step 3
@@ -56,7 +56,7 @@ old\V8.13.dev\       Convection Cooking 2 and J26 command code of V8.13.dev, rec
 (Free flash: 0x08009000-0x080097FF kept for the status line, 0x0800E000-0x0801EFFF unused. The safety
 stops are at 0x0800A000-0x0800AFFF.)
 ci\test_j26_posix.py  the J26 log window on macOS and Linux (fauxpi.sh log, map, graphs, ports) against a
-                    pretend adapter; needs no firmware file, dryer or setup, about a minute
+                    simulated adapter; needs no firmware file, dryer or setup, about a minute
 test_partial.py     step 3 and a chip left part-written by a stopped flash (python test_partial.py)
 
 Needs: pip install -r requirements-dev.txt  (in the kit folder; Python 3.12 or 3.13)

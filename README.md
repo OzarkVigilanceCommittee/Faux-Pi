@@ -39,6 +39,12 @@ A free firmware kit that takes the **Creality Space Pi X4 Lite** filament dryer 
 about an hour. A K-type thermocouple meter is optional, for calibration. First-timers and classrooms: see
 [SCHOOL LAB EDITION](SCHOOL%20LAB%20EDITION/GUIDE.md).
 
+## As mild or as wild as you like
+
+Stay at 90 °C with the filament presets, or add calibration, 95 or 100 °C, annealing and computer logging. Pick any
+mix, stop wherever you like, go further later, or restore the factory program. The [FAQ](FAQ.md) covers the
+choices, why the kit exists, how it works, how it's tested and what keeps it safe.
+
 ## About Faux Pi
 
 [![Kit tests](https://github.com/OzarkVigilanceCommittee/Faux-Pi/actions/workflows/kit-tests.yml/badge.svg)](https://github.com/OzarkVigilanceCommittee/Faux-Pi/actions/workflows/kit-tests.yml)
@@ -72,9 +78,7 @@ proven yet.
 ## Who does what
 
 I set the goals and safety rules, run the hardware tests and calibration on my own dryer, and decide
-what ships. I use AI tools to write and analyze code, and in some logged runs to switch the heat on
-and off while I read the probe. New dryer firmware doesn't go to testers until it has passed on my
-own dryer.
+what ships. New dryer firmware doesn't go to testers until it has passed on my own dryer.
 
 ## What you get
 
@@ -179,6 +183,7 @@ dryer's own firmware.
 | `Faux Pi.bat`, `tools/steps/`, `fauxpi.sh` | The menu and its steps, for Windows, and for Linux and macOS |
 | `tools/` | The patch builders, checks and helpers the steps call |
 | [`GUIDE.md`](GUIDE.md), [`CALIBRATION - DMM and K-type method.md`](CALIBRATION%20-%20DMM%20and%20K-type%20method.md) | The illustrated guide and the thermocouple calibration method, to read here; the PDFs next to them are the kit's copies |
+| [`FAQ.md`](FAQ.md) | Why, how, testing, safety, and how far to go or turn back; the PDF next to it is the kit's copy |
 | `docs/` | [Tester cover note](docs/TESTER%20COVER%20NOTE.md), test summary, case studies, version history, release notes, credits and technical details |
 | `dev/` | Patch sources and the emulator test suite (needs your own factory dump; none is included) |
 | `branding/` | Logo pack: SVG and PNG, text converted to shapes |

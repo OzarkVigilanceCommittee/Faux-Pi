@@ -22,7 +22,7 @@ double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.pdf
 - **A fault stops only its own chamber.** With E1 to E5 the other chamber keeps running. Before, both stopped. The screen
   says which side it is: **L E1** or **r E1**.
 - **J26 tools on macOS and Linux.** Logging, commands and updates without the ST-Link now work from a terminal there
-  too. They passed automated tests with a pretend adapter; nobody has used them with a real one yet, so reports help.
+  too. They passed automated tests with a simulated adapter; nobody has used them with a real one yet, so reports help.
 - **Heater limit map.** An optional J26 tool that measures how much power each heater can take.
 - The heater watch and heater test come from findings by [SK360](https://github.com/SK360) in [X4L: Dry Harder](https://github.com/SK360/x4l-dry-harder).
 

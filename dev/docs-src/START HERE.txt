@@ -112,6 +112,7 @@ SEVERAL BOARDS
 
 OTHER FILES
   GUIDE.pdf                   illustrated guide and test plan
+  FAQ.pdf                     why, how, testing, safety, and how far to go
   KNOWN ISSUES.pdf            what's untested or known to misbehave; read first
   branding\                   Faux Pi logo files (see branding\README.txt)
   SCHOOL LAB EDITION\          the same instructions, step by step, for students
