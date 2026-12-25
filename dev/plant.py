@@ -52,7 +52,7 @@ class RealChamber(Chamber):
 
 class FittedChamber(Chamber):
     """Real-time model fitted to 7 of the developer's logged runs (2026-12-19 to 12-21, 45 to 100 C; how:
-    dev/cc2/fit). Unlike RealChamber the heat is NOT proportional to the power setting: almost none under
+    firmware/cc2/fit). Unlike RealChamber the heat is NOT proportional to the power setting: almost none under
     15 %, nearly all from about 45 % up (g1..g6 = slope of the heat curve between the settings in UK).
     Heater core c -> fins e (with a slow housing h) -> air a <-> chamber walls m; pt = the heater gets
     weaker as it warms (PTC). With it V8.12.dev and V8.13.dev swing as they do on the real dryer.

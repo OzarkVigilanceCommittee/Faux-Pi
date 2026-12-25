@@ -2,9 +2,10 @@
 """Runs the two J26 update files for real, against a pretend dryer. No COM port, no ST-Link, no dryer.
   python test_j26_bat.py EMULATOR_PYTHON      (a Python with unicorn in it; needs DFK_FACTORY)
 Use it on a COPY of the kit in a temporary folder: it makes its own backups folder and refuses if there is
-one already. Run the kit's Setup in that copy first. On Linux it runs fauxpi.sh and j26flash.py instead."""
+one already. Run the kit's Setup in that copy first. On macOS and Linux it runs fauxpi.sh update and undo instead."""
 import json, os, re, shutil, socket, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); KIT = os.path.dirname(os.path.dirname(HERE)); WIN = os.name == 'nt'
+BASH = '/bin/bash' if sys.platform == 'darwin' else 'bash'      # a Mac's own bash 3.2, what people have
 sys.path.insert(0, os.path.join(KIT, 'tools'))
 EMU = sys.argv[1]; TMP = tempfile.mkdtemp(prefix='j26bat-'); MEM = os.path.join(TMP, 'dryer.bin'); UID = bytes(range(0x30, 0x3C))
 BACKUPS = os.path.join(KIT, 'backups'); BOARD = os.path.join(BACKUPS, 'B-' + UID.hex().upper())
@@ -16,19 +17,10 @@ def step(what, answers, port):
     env = dict(os.environ, FAUXPI_UNATTENDED='1', FAUXPI_MOCK_PYOCD=os.path.join(HERE, 'mock_pyocd.py'), FAUXPI_MOCK_SCENARIO='ok',
                FAUXPI_MOCK_MEM=MEM, FAUXPI_J26_PORT=port, FAUXPI_J26_SLOW='2')
     if WIN: cmd = ['cmd', '/d', '/c', os.path.join(KIT, what if ' ' in what else os.path.join('tools', 'steps', what + '.bat'))]
-    elif ' ' not in what: cmd = ['bash', os.path.join(KIT, 'fauxpi.sh'), what]
-    else:
-        py = os.path.join(KIT, '.venv-linux', 'bin', 'python'); img = os.path.join(BOARD, 'MY_MOD_95C.bin'); answers = answers[-1:]
-        cmd = [py, os.path.join(KIT, 'tools', 'j26flash.py')] + (['undo'] if 'Undo' in what else ['write', img]) + ['--board', os.path.basename(BOARD), '--backups', BOARD]
-        if 'Undo' not in what: make95(py, img)
+    else: cmd = [BASH, os.path.join(KIT, 'fauxpi.sh'), 'undo' if 'Undo' in what else 'update' if 'Update' in what else what]
     a = os.path.join(TMP, 'answers.txt'); open(a, 'wb').write(''.join(x + ('\r\n' if WIN else '\n') for x in answers).encode())
     p = subprocess.run(cmd, stdin=open(a, 'rb'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=KIT, env=env, timeout=600)
     return p.returncode, re.sub(r'\x1b\[\d+m', '', p.stdout.decode('utf-8', 'replace'))
-
-def make95(py, img):
-    shutil.copyfile(os.path.join(BOARD, 'MY_MOD_90C_ONSCREEN.bin'), img)
-    subprocess.run([py, '-c', "import sys; sys.path.insert(0, sys.argv[2]); import j26updater as u; b = u.without(open(sys.argv[1], 'rb').read()); open(sys.argv[1], 'wb').write(b)", img, os.path.join(KIT, 'tools')], check=True)
-    for t in (['setmax.py', img, '95'], ['j26updater.py', img, 'V 95 C']): subprocess.run([py, os.path.join(KIT, 'tools', t[0]), *t[1:]], check=True, stdout=subprocess.DEVNULL)
 
 def check(name, res, rc, *words):
     miss = [w for w in words if w not in res[1]]; good = res[0] == rc and not miss
@@ -68,10 +60,10 @@ first = open(MEM, 'rb').read(); L95 = ['2']
 
 check('update, no such port', step(UPD, L95 + ['UPDATE'], 'COM99' if WIN else '/dev/none'), 1, "Can't open")
 d = Pretend()
-check('update, answered no', step(UPD, L95 + ['no'], d.port), 1 if WIN else 3, 'ABOUT TO UPDATE', 'Canceled')
+check('update, answered no', step(UPD, L95 + ['no'], d.port), 1, 'ABOUT TO UPDATE', 'Canceled')
 check('update to 95 C', step(UPD, L95 + ['UPDATE'], d.port), 0, 'Both chambers are off', 'Verified', 'The dryer is running')
 check('auto-open helper switched back on', (open(STATE).read().strip() != 'on', ''), 0)
-check('the same update again', step(UPD, L95 + ['update'], d.port), 0 if WIN else 4, 'already on the dryer')
+check('the same update again', step(UPD, L95 + ['update'], d.port), 0, 'already on the dryer')
 now = d.stop('update'); check('95 C is on it, the rest unchanged', (now[0x10AC] != 95 or now[0x1F000:] != first[0x1F000:] or now[:0x800] != first[:0x800], ''), 0)
 d = Pretend(cut=20000); check('undo, cable pulled part way', step(UNDO, ['UPDATE'], d.port), 1, 'cable')
 time.sleep(1); r = step(UNDO, ['UPDATE'], d.port); check('undo again', r, 0, 'may still be hot', 'Verified', 'The dryer is running')
@@ -79,10 +71,9 @@ check('undo again: no needless unplugging', ('Unplug' in r[1], r[1]), 0)
 now = d.stop('undo'); check('100 C is back, all of the program', (now[0x800:0xE800] != first[0x800:0xE800] or now[0x1F000:] != first[0x1F000:], ''), 0)
 d = Pretend(uid=bytes(range(1, 13))); check('update, a different dryer', step(UPD, L95 + ['UPDATE'], d.port), 1, 'different dryer', 'gone back')
 check('nothing changed on it', (d.stop('different dryer')[0x800:0xE800] != first[0x800:0xE800], ''), 0)
-if WIN:
-    log = open(os.path.join(BOARD, 'flash_log.txt'), errors='replace').read()
-    check('flash_log.txt', (0, log), 0, 'C | board', 'RESULT OK, verified', 'nothing to do, already on the dryer', 'C | NOT DONE', '| NOT DONE')
-    check('flash_log.txt: one line per try', (abs(log.count('J26 update |') - 5) + abs(log.count('J26 undo |') - 2), log), 0)
+log = open(os.path.join(BOARD, 'flash_log.txt'), errors='replace').read()
+check('flash_log.txt', (0, log), 0, 'C | board', 'RESULT OK, verified', 'nothing to do, already on the dryer', 'C | NOT DONE', '| NOT DONE')
+check('flash_log.txt: one line per try', (abs(log.count('J26 update |') - 5) + abs(log.count('J26 undo |') - 2), log), 0)
 check('step 3 afterward', step('backup', ['', '', ''], 'none'), 0, 'J26 updater on the dryer')
 shutil.rmtree(TMP, ignore_errors=True)
 print('ALL PASS' if not bad else f'{len(bad)} FAILED: ' + '; '.join(bad)); sys.exit(bool(bad))

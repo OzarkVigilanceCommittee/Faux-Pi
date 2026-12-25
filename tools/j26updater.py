@@ -2,7 +2,7 @@
 """J26 updater (DEV, emulation-tested): lets later builds go in over the J26 cable (tools/j26flash.py).
 
 Step 4 puts it on LAST, over every other patch, because it also writes a checksum of the finished
-program; step 3 takes it out FIRST. Source: dev/updater/ (C). This file is written by
+program; step 3 takes it out FIRST. Source: firmware/updater/ (C). This file is written by
 dev/gen_updater_module.py, apart from the text and helpers here.
 
 Flash (2 KB pages):

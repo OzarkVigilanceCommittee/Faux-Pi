@@ -134,7 +134,7 @@ SAFETY STOPS AND HEATER LIMIT TEST (test_stops.py, test_stops_sim.py), 2026-12-2
 
 CONVECTION COOKING 3 (test_cc3_sim.py, test_cc2.py, test_stops_sim.py), 2026-12-22, unreleased dev build
   Chamber model: plant.FittedChamber, fitted to 7 logged runs on the developer's dryer (12-19 to
-  12-21, both chambers, 45 to 100 C; dev/cc2/fit). It swings with the older controls as the real dryer does:
+  12-21, both chambers, 45 to 100 C; firmware/cc2/fit). It swings with the older controls as the real dryer does:
   the real left 60 C run of 12-21 21:38 has 22 cuts to 0 % in 20 minutes, the new control in the model none.
   Dryer's own C source on the PC, factory warm-up included:
     45 to 100 C, both chambers, cold to hot rooms: no cut to 0 % under target + 1 C, no swing (fall and climb
@@ -159,3 +159,22 @@ CONVECTION COOKING 3 (test_cc3_sim.py, test_cc2.py, test_stops_sim.py), 2026-12-
   t_version_chord_while_hot: with L/R + SET held, the factory 140 C cutoff takes 0.2 to 3.2 s, the same in V8.13.dev
   (0.2 to 2.1 s without keys). The test's time limit was 2.0 s, now 3.4 s.
   Not run as written: test_cc2.py t_heat_60, t_heat_100, t_lid (hours each); the runs above replace them.
+
+HEATER TEST, CUTOUT WATCH, ONE-CHAMBER FAULT STOP, 2026-12-23, unreleased dev build
+  Whole firmware in the emulator: 276 tests of all test_*.py files, 275 pass (some of them with the J26 updater in).
+  Not passed: test_cc2.py t_heat_60. The right chamber is warm for 60 C after 487 s, the factory control after 364 s; the
+  test allows 455 s. V8.14.dev takes the same 487 s. The factory control is quicker and goes 2.9 C over, this one 0.3 C.
+  At 100 C: 2029 s, factory 1955 s. Held within 0.1 C at both, no power cut to 0 %.
+  Corrected tests: test_cc2.py t_match and test_uartstat.py t_steady_match called the PC reference without the new "own
+  limit" value; test_oscal.py t_closed_loop expected a dryer last set to 75 C. Several test files ended with "ok" after a
+  failed test; all now end with an error. The counts above come from the output of every test, not from that.
+  Cutout rule: test_stops.py t_lid found that easing off after an open lid was taken for a cutout on a heater that
+  follows the power evenly. With the rule as it is now: 0 false finds in 13,000 healthy runs, every cutout of 459 dryers
+  noticed (test_heat_sim.py), 0 finds in the developer's real logs of 12-19 to 12-21 (19 h of heating).
+  V8.15.dev: the same program with updater version 2 from the current V8.14.dev. V8.14.dev with the developer's points and
+  settings -> V8.15.dev -> undo -> V8.15.dev over the emulated cable: points, settings and a learned limit kept. Power cut
+  while the program is replaced: V8.15.dev complete at the next start.
+  With updater version 2: test_updater.py 18 of 18, test_edge.py 26 of 26, 2 heater and 7 fault tests, run_tests.py 30 of 30
+  (setup skipped), test_j26_bat.py and test_j26_loop.py: pass.
+  The developer's V8.14.dev heat runs of 12-22 (6.4 h on the real dryer) replayed through the cutout rule: 0 finds.
+  Not yet on a real dryer.

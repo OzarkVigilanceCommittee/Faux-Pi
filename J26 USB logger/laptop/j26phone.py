@@ -20,6 +20,7 @@ Standard library only.
 import hmac, ipaddress, json, os, secrets, socket, threading, time, urllib.parse
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socketserver import TCPServer
 
 PORT = 8766
 KEEP = 400                 # log lines the phone can scroll back through
@@ -53,6 +54,10 @@ def clean_note(text):
     if len(t) > NOTE_MAX: return None, 'too long (%d characters, the most is %d)' % (len(t), NOTE_MAX)
     return t, ''
 
+class Server(ThreadingHTTPServer):
+    def server_bind(self):          # the standard one also looks up this computer's name, which can take long on a Mac
+        TCPServer.server_bind(self); self.server_name, self.server_port = self.server_address[:2]
+
 class PhonePage:
     def __init__(self, code, port=PORT, host='0.0.0.0', clock=time.monotonic):
         self.code, self.port, self.host, self.clock = code, port, host, clock
@@ -84,7 +89,7 @@ class PhonePage:
     def start(self):
         page = self
         class H(Handler): pp = page
-        self.server = ThreadingHTTPServer((self.host, self.port), H)
+        self.server = Server((self.host, self.port), H)
         self.server.daemon_threads = True
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         return self

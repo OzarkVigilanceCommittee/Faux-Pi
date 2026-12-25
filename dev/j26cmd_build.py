@@ -34,16 +34,24 @@ Command line (from the bridge), checksum = XOR of every byte between '$' and '*'
        limit for this run, 130..136 C, 0 = back to normal. Only for a running chamber set to 90 C or more.
        Gone when the chamber stops, when its setting goes under 90 C and after a restart. Never saved.
        At 137 C the dryer stops the chamber.
+    W  heater limit map (command set 5): <temp C> = fixed power in %, 15..100, 0 = back to normal control. Same
+       conditions as E. Ends by itself 60 s after the last W, at 135 C, and near the setting. Never saved.
+    H  heater watch and heater test (command set 5): <temp C> = 0 ask, 1 start the heater test on an idle, cool
+       chamber (<minutes> must be 4321), 2 stop it, 3 practice cutout (heat off for 40 s on a running chamber, as if
+       the heater had switched itself off), 4 forget the learned limits (<minutes> must be 4321). Replies
+       $FPA,<seq>,<code>,<limit heating hard C>,<limit holding C>,<test: 0 not done, 1 passed, 2 holds less>,
+       <held C>,<1 = test running>,<cutouts this run>.
   S is refused (15) while a safety stop is showing; X clears it (so does any key press on the dryer).
   Unused fields are 0. chamber 0 = left, 1 = right.
-  P replies $FPA,<seq>,0,<set>: set = command set (2 = with the test controls, 3 = remote panel, 4 = heater limit test; set 1 sends no number).
+  P replies $FPA,<seq>,0,<set>: set = command set (2 = with the test controls, 3 = remote panel, 4 = heater limit test, 5 = fixed power, heater watch and test; set 1 sends no number).
 Reply (always, one per command line):
   $FPA,<seq>,<code>\r\n
     0 OK, 1 bad line or checksum, 2 bad chamber, 3 temp out of range (45..flashed heat level),
     4 minutes out of range (1..2880), 5 chamber already running, 6 chamber not running,
     7 dryer reports a fault, 8 someone is using the panel menu, 9 unknown command, 10 annealing,
     12 saving to flash failed, 13 confirm number missing, 14 calibration change too big.
-    15 a safety stop is showing (stop the chamber first), 16 limit test needs a setting of 90 C or more.
+    15 a safety stop is showing (stop the chamber first), 16 limit test needs a setting of 90 C or more,
+    17 chamber too warm to start the heater test (it must be under 50 C).
     (11 is used only by the laptop logger, for its own 48-hour remote limit.)
 
 What a command does is what the panel does: START = the anneal module's proven start (Always On
@@ -85,7 +93,7 @@ ST_TICK  = 0x08008400
 WAIT     = 40000
 MIN_T, MAX_MIN = 45, 2880
 # test controls (command set 2): the on-screen calibration's own state, record and routines
-CMDVER   = 4
+CMDVER   = 5
 CS       = 0x20001800          # on-screen calibration RAM state (oscal_build.CS)
 CS_MAGIC = 0xCA1B0001
 CS_STATE, CS_SLAST, CS_TNOK, REC_OFF = 0x04, 0x18, 0x20, 0x40
@@ -94,7 +102,11 @@ DATA     = 0x08007800          # on-screen calibration constants
 D_C50, D_DMIN, D_DMAX, D_KMIN, D_KMAX = 0x18, 0x28, 0x2C, 0x30, 0x34
 CAL_LO, CAL_HI = 200, 1100     # probe reading in tenths of a degree C: 20.0 .. 110.0
 GUARD    = 0x20002000 + 16    # safety stops: per-chamber state (guard_build.RAM + C0), 84 bytes each
-G_STRIDE, G_STOP, G_LIM = 88, 16, 17
+G_STRIDE, G_STOP, G_LIM, G_FIX = 88, 16, 17, 19
+FIX_LEFT = 0x20002000 + 12     # 2 x 16 bit: ticks of fixed power left
+FIX_LO, FIX_TICKS = 15, 600
+HEAT_CMD = 0x0800A000 + 20     # heater watch and heater test: entry in the safety stops' code (guard_build.HEAT_CMD) ...
+HEAT_ANS = 0x20002200 + 604    # ... and its six answer bytes (heat.h)
 LIM_LO, LIM_HI, LIM_SET = 130, 136, 90
 CONFIRM  = 4321                # minutes field for Z (clear points) and B (restart)
 
@@ -290,6 +302,10 @@ cs_d:
     beq op_min
     cmp r5, #0x45
     beq op_elem
+    cmp r5, #0x57
+    beq op_power
+    cmp r5, #0x48
+    beq op_heat
     bl #0x{EXT:08X}
     b p_reply
 
@@ -314,6 +330,49 @@ oe_set:
     bl guard_at
     strb r7, [r0, #{G_LIM}]
     b p_reply
+
+op_power:
+    bl chk_run
+    cmp r10, #0
+    bne p_reply
+    ldrh r7, [r4, #{S_TEMP}]
+    cmp r7, #0
+    beq ow_set
+    movs r10, #3
+    cmp r7, #{FIX_LO}
+    blo p_reply
+    cmp r7, #100
+    bhi p_reply
+    movs r10, #16
+    {m32('r0', TGT)}    ldrb r0, [r0, r11]
+    cmp r0, #{LIM_SET}
+    blo p_reply
+ow_set:
+    movs r10, #0
+    {m32('r0', FIX_LEFT)}    mov.w r1, #{FIX_TICKS}
+    strh r1, [r0, r11, lsl #1]
+    bl guard_at
+    strb r7, [r0, #{G_FIX}]
+    b p_reply
+
+op_heat:
+    mov r0, r11
+    ldrh r1, [r4, #{S_TEMP}]
+    ldrh r2, [r4, #{S_MIN}]
+    bl #0x{HEAT_CMD:08X}
+    mov r10, r0
+    movs r0, #0x41
+    bl hdr
+    mov r0, r10
+    bl put_cdec
+    movs r7, #0
+oh_next:
+    {m32('r0', HEAT_ANS)}    ldrb r0, [r0, r7]
+    bl put_cdec
+    adds r7, r7, #1
+    cmp r7, #6
+    blo oh_next
+    b p_send
 
 guard_at:
     {m32('r0', GUARD)}    movs r1, #{G_STRIDE}
@@ -805,6 +864,7 @@ def assemble():
     assert (ob.D_C50, ob.D_DMIN, ob.D_DMAX, ob.D_KMIN, ob.D_KMAX) == (D_C50, D_DMIN, D_DMAX, D_KMIN, D_KMAX)
     assert ob.DISP_ADD == 2.0
     import guard_build as gb
+    assert (HEAT_CMD, HEAT_ANS) == (gb.CODE + gb.HEAT_CMD, gb.HEAT + gb.H_ANS)
     assert (gb.RAM + gb.C0, gb.STRIDE, gb.C_STOP, gb.C_LIM, gb.LIM_LO, gb.LIM_HI, gb.LIM_SET) == (GUARD, G_STRIDE, G_STOP, G_LIM, LIM_LO, LIM_HI, LIM_SET)
     _, lab = ob.assemble()
     src = re.sub(r'udiv r(\d+), r(\d+), r(\d+)', _udiv,
@@ -837,7 +897,8 @@ CODES = {0: 'OK', 1: 'bad line or checksum', 2: 'bad chamber', 3: 'temperature o
          4: 'minutes out of range', 5: 'chamber already running', 6: 'chamber not running',
          7: 'dryer reports a fault', 8: 'panel menu in use', 9: 'unknown command', 10: 'annealing',
          12: 'saving to flash failed', 13: 'needs the confirm number', 14: 'calibration change too big',
-         15: 'safety stop showing: stop the chamber first', 16: 'limit test needs a setting of 90 C or more'}
+         15: 'safety stop showing: stop the chamber first', 16: 'limit test needs a setting of 90 C or more',
+         17: 'chamber too warm for the heater test'}
 
 def line(seq, op, ch=0, temp=0, minutes=0):
     body = f"FPC,{seq},{op},{ch},{temp},{minutes}"

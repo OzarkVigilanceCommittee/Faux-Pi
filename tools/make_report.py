@@ -65,6 +65,14 @@ except OSError:
 except Exception as e:  # noqa: BLE001
     onscreen_line = f"(couldn't read: {e})"
 
+try:
+    import heaterlimits
+    limits_line = heaterlimits.text(heaterlimits.read(open(os.path.join(bk, heaterlimits.FILE), "rb").read())) + "  (at last backup)"
+except OSError:
+    limits_line = "none saved at last backup"
+except Exception as e:  # noqa: BLE001
+    limits_line = f"(couldn't read: {e})"
+
 out = f"""FAUX PI - TEST REPORT
 ===================================
 Faux Pi by OzarkVigilanceCommittee
@@ -81,6 +89,7 @@ Mod image (per-ch): sha256 {sha(os.path.join(bk, 'MY_MOD_90C_PERCHAMBER.bin'))}
 Mod image (onscr.): sha256 {sha(os.path.join(bk, 'MY_MOD_90C_ONSCREEN.bin'))}
 On-screen points  : {onscreen_line}
 Per-chamber values: {percal_line}
+Heater limits     : {limits_line}
 System            : {platform.platform()}
 Python / pyOCD    : {platform.python_version()} / {pyocd_ver}
 

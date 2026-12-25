@@ -62,6 +62,43 @@ SAFETY STOPS (new in V8.14(b))
     heater is near full power. If the heater has already reached its own limit
     (130 C), that limit is what protects it.
 
+HEATERS THAT SWITCH THEMSELVES OFF (new in V8.15(b))
+  - On one tester's dryer the heaters switch themselves off for about a minute at
+    high heat, without an E code, and come back by themselves. At 100 C this can happen dozens of
+    times an hour on kits up to V8.14(b). The dryer stays safe, but it heats
+    unevenly. The developer's own dryer has done it once, in a test that forced
+    full power (see below), and never in normal drying.
+  - This build notices it and stays under that temperature. In simulation that takes 1 to 3
+    cutouts, then one now and then. A dryer like that may hold less than 100 C:
+    the heater test shows how much ("HoLd").
+  - On the developer's dryer (2026-12-23, 100 C, empty) both heaters passed the
+    test with no cutout, and a practice cutout was noticed after 20 seconds. The
+    heater then stayed within 3 C of its new limit.
+  - Two real cutouts so far, both on the left heater after about 15 minutes of
+    forced full power: at 130.7 C that night, and at 130.4 C the next day, when the
+    run was repeated on purpose. This build noticed each within about 10 seconds
+    and lowered that chamber's limit. Two more runs kept at 128 C had none, nor did
+    two on the right heater. PASS in the
+    heater test doesn't rule out a cutout at full power.
+  - The next day (2026-12-24), both chambers together from cold with the normal
+    heat control: 98 C after 22 minutes on the left, with its lower limit, and 20 on
+    the right. No cutouts. The heaters peaked at 128.2 and 130.8 C.
+  - A dryer that cuts out again and again has only been tried in simulation,
+    copied from that tester's recordings.
+  - In simulation about 3 in 100 dryers that switch off early stop with "no Air" or "SEnSor"
+    because the heater stays off too long. Start again after a key press; the lower limit is kept.
+  - A cutout within a minute of a fan stop, or while the air is still falling after
+    an open lid, is not counted.
+  - Going back to an older kit version, or clearing points in it, can erase the limits.
+    Run the heater test again afterward.
+
+A FAULT STOPS ONLY ITS OWN CHAMBER (new in V8.15(b))
+  - On the developer's dryer (2026-12-23): a practice E3 in each chamber, with both
+    running at 60 C. That chamber's heat went off at once and its fan ran on for
+    2 minutes. The other chamber kept heating both times.
+  - Only practice faults have been tried on a real dryer. E1, E2, E4 and E5
+    passed in the emulator.
+
 ANNEALING MODE (new in V8.14(b))
   - One 45 C run on the developer's dryer (2026-12-20, an earlier development
     build): the whole program ran with no fault. Not run at 55-100 C on a real
@@ -76,10 +113,16 @@ LOWERING THE HEAT LEVEL (fixed in V8.14(b))
     to the new level (checked in the emulator).
 
 SERIAL PORT J26
+  - When a chamber is started from the computer, the screen keeps showing the
+    chamber's saved setting, not the one it's heating to. Seen on 2026-12-23:
+    started at 60 C, the screen said 45. The reading on the screen is right, and
+    the log window shows the real target. V8.14(b) does this too.
   - V8.14(b) sends a status log on the board's J26 header and accepts commands
     there: start, change, stop, calibrate, restart, a heater limit test and
     firmware updates. Nothing can reach it without wires on that header. The
-    laptop tools for it are optional and for Windows. Read J26 GUIDE.pdf first.
+    laptop tools for it are optional. Read J26 GUIDE.pdf first.
+  - The macOS and Linux versions of those tools have only been tried with a
+    pretend adapter, not with a real one.
   - Updates over J26: five updates and one undo passed on the developer's
     dryer, one of them right after a hot run. With the adapter pulled out, or
     the dryer unplugged, while an update was arriving, the old version came
@@ -97,7 +140,9 @@ SERIAL PORT J26
     connected one is the likely cause of a flash that failed part way
     (2026-12-19; running step 4 again fixed it).
   - The heater limit test (up to 136 C at the heater) has never been run on a
-    real dryer.
+    real dryer. The heater limit map ("Heater limit map.bat") has run on the
+    developer's dryer, and the left heater switched itself off twice. Both are for the
+    developer. Leave them alone.
   - None of this is in the plain per-chamber fallback build
     (FAUXPI_PLAIN_PERCHAMBER).
 
@@ -164,13 +209,15 @@ HEAT LEVELS ABOVE 90 C
     in each chamber and stay nearby for the first runs.
   - E1 (heater over 140 C) is the main risk. V8.14(b) steers the heater to at
     most 130 C, fades the heat out from 131 C and turns it off at 135 C. The
-    hottest heater reading in its real runs was 131 C, at the 100 C setting.
-    E1 in either chamber stops both chambers; restart the dryer to clear it.
+    hottest heater reading in real runs so far is 131.5 C, at the 100 C setting.
+    From V8.15(b) on, E1 stops only its own chamber ("L E1" or "r E1"); up to
+    V8.14(b) it stops both. Unplug the dryer to clear it.
     Report any E code with the setting, side and time into the run.
   - Some dryers' heaters switch themselves off for a while at the 100 C
     level, with no E code. On one other dryer, running different firmware,
     both heaters did this repeatedly, at heater readings of about 116 to
-    129 C. V8.14(b) can run a heater at up to 130 C and doesn't detect this.
+    129 C. V8.14(b) can run a heater at up to 130 C and doesn't detect this;
+    V8.15(b) does.
     If a chamber's heat drops while it should be warming, use a lower heat
     level and report it.
   - The case is plastic (Creality lists ABS/PA/PC). Watch for warping,
@@ -216,6 +263,16 @@ MACOS
     dryer from a Mac (2026-12-09).
     Before V8.5.1, setup's USB-rule question crashed on the Mac's older bash,
     and the menu showed "FAUX PI unknown". Both fixed.
+
+J26 CABLE ON MACOS AND LINUX (new in V8.15(b))
+  - Log, commands, phone page, remote panel, updates, undo and the heater map
+    run from bash fauxpi.sh. Tested on Linux with pretend dryers and adapters,
+    also with bash 3.2 (the version on a Mac) and Python 3.8. Not tested yet:
+    a real adapter or dryer on Linux, and any Mac.
+  - A closed laptop lid still puts the computer to sleep. The log then stops,
+    and the dryer goes on by itself.
+  - Linux without a desktop session (SSH) can refuse to switch off automatic
+    sleep. The log window says so.
 
 CONNECTING (STEP 2 AND LATER)
   - "STLink error ... Get IDCODE error" / "can't reach the dryer's chip": the

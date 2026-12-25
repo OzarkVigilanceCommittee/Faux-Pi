@@ -17,8 +17,8 @@ still swings (a dryer unlike the measured one), both steps get gentler after eve
 The J26 heater limit test (/elemlimit, 130 to 136 C, see guard_build.py) replaces the limit for one
 run. While the fan output is off the power is 0. Everything else stays factory: the over-temperature
 stop, sensor/heater fault stops, timers and the 140 C element cutoff.
-Source: dev/cc2/ (C, built with arm-none-eabi-gcc; folder and function names stay cc2); the PC build of
-the same file (dev/cc2/cc2_host.c) is the test reference. dev/cc2/fit = how the curve was measured.
+Source: firmware/cc2/ (C, built with arm-none-eabi-gcc; folder and function names stay cc2); the PC build of
+the same file (firmware/cc2/cc2_host.c) is the test reference. firmware/cc2/fit = how the curve was measured.
 
 Hooks (factory -> patched): same four places as the first Convection Cooking:
   0x08000F24 -> b.w cc2_left, 0x08000F74 -> b.w cc2_right, NOP 0x080016FE / 0x08001926.
@@ -32,7 +32,7 @@ air, sensor, room, peak ahead, power, mode), so the log's columns keep their old
 """
 import os, sys, struct, subprocess, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, 'cc2')
+SRC = os.path.join(HERE, '..', 'firmware', 'cc2')
 sys.path.insert(0, HERE)
 import oscal_build as ob
 
@@ -57,7 +57,7 @@ def _run(cmd):
     subprocess.run(cmd, cwd=SRC, check=True)
 
 def build(cap_low=None, cap_hi_k=None):
-    """Compile dev/cc2 for the dryer. Returns (code bytes, {symbol: address})."""
+    """Compile firmware/cc2 for the dryer. Returns (code bytes, {symbol: address})."""
     cap_low = CAP_LOW if cap_low is None else cap_low
     cap_hi_k = CAP_HI_K if cap_hi_k is None else cap_hi_k
     tag = ('' if cap_low == CAP_LOW else '_cap%g' % cap_low) + ('' if cap_hi_k == CAP_HI_K else '_hik%g' % cap_hi_k)
@@ -87,7 +87,7 @@ def host_lib(cap_low=None, cap_hi_k=None):
     os.replace(so + '.%d' % os.getpid(), so)          # tests may run side by side
     lib = ctypes.CDLL(so)
     lib.cc2_host_duty.restype = ctypes.c_int
-    lib.cc2_host_duty.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int16, ctypes.c_uint8, ctypes.c_int, ctypes.c_int, ctypes.c_uint32]
+    lib.cc2_host_duty.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int16, ctypes.c_uint8, ctypes.c_int, ctypes.c_int, ctypes.c_uint32, ctypes.c_float]
     return lib
 
 class Ref:
@@ -95,13 +95,13 @@ class Ref:
     def __init__(s, lib=None):
         import ctypes
         s.lib = lib or host_lib(); s.st = ctypes.create_string_buffer(64); s.last = None; s.mine = None
-    def update(s, raw_ts, raw_tn, treg, ms=None, duty50=None, lim=0):
+    def update(s, raw_ts, raw_tn, treg, ms=None, duty50=None, lim=0, own=130.0):
         """Inputs as the firmware reads them: reading x10, heater NTC x10, target byte, ms, factory last duty."""
         init = (s.mine is None or (ms is not None and s.last is not None and ((ms - s.last) & 0xFFFFFFFF) > 5000)
                 or (duty50 is not None and duty50 != s.mine))
         was = 0 if duty50 is None else int(duty50)
         s.last = ms
-        s.mine = s.lib.cc2_host_duty(s.st, int(raw_ts), int(raw_tn), int(treg), int(bool(init)), int(lim), was)
+        s.mine = s.lib.cc2_host_duty(s.st, int(raw_ts), int(raw_tn), int(treg), int(bool(init)), int(lim), was, own)
         return s.mine
     def field(s, off, fmt='<f'): return struct.unpack_from(fmt, s.st.raw, off)[0]
 

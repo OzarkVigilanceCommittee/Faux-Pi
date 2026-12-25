@@ -1,6 +1,6 @@
-# Faux Pi V8.14(b): public beta
+# Faux Pi V8.15(b): public beta
 
-## [⬇ Download the kit: FauxPi-V8.14b.zip](https://github.com/OzarkVigilanceCommittee/Faux-Pi/releases/download/v8.14-beta/FauxPi-V8.14b.zip)
+## [⬇ Download the kit: FauxPi-V8.15b.zip](https://github.com/OzarkVigilanceCommittee/Faux-Pi/releases/download/v8.15-beta/FauxPi-V8.15b.zip)
 
 > [!CAUTION]
 > **NEVER connect the ST-Link's 5V pin.** 5 V on the dryer's 3.3 V pin **destroys the dryer's chip**,
@@ -9,8 +9,32 @@
 > a multimeter before it touches the dryer: 3.0–3.6 V only.** Step 2 asks for the reading and stops above 3.6 V.
 
 **Same Pi, Hotter Oven.** A free firmware kit for the Creality Space Pi X4 Lite filament
-dryer (model DB-06). Download **FauxPi-V8.14b.zip** with the link above (not "Source code"), unzip it to a folder on your PC, then
-double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.pdf and GUIDE.html explain each step.
+dryer (model DB-06). Download **FauxPi-V8.15b.zip** with the link above (not "Source code"), unzip it to a folder on your PC, then
+double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.pdf and GUIDE.pdf explain each step.
+
+## New in V8.15(b): your dryer finds its own heater limits
+
+- **Heater cutouts are noticed.** On some dryers a heater switches itself off for about a minute at high heat, with no
+  error code, and the chamber heats unevenly. The dryer now notices that, lowers its own limit for that heater and
+  remembers it. If your heaters never do that, nothing changes.
+- **Heater test.** It finds that limit in one go, about an hour per chamber, with the chamber empty: hold UP and DOWN for
+  2 seconds, press DOWN to **tESt**, then SET twice. **HEATER TEST.pdf** explains the results.
+- **A fault stops only its own chamber.** With E1 to E5 the other chamber keeps running. Before, both stopped. The screen
+  says which side it is: **L E1** or **r E1**.
+- **J26 tools on macOS and Linux.** Logging, commands and updates without the ST-Link now work from a terminal there
+  too. They passed automated tests with a pretend adapter; nobody has used them with a real one yet, so reports help.
+- **Heater limit map.** An optional J26 tool that measures how much power each heater can take.
+- The heater watch and heater test come from findings by [SK360](https://github.com/SK360) in [X4L: Dry Harder](https://github.com/SK360/x4l-dry-harder).
+
+**Tested on one dryer, the developer's, with empty chambers:** both heaters passed the heater test at 100 °C. Its left heater
+cut out twice, both times near 130 °C after a tool forced full power for about 15 minutes. The dryer noticed each one within about 10 seconds. A dryer that cuts out
+again and again has only been tried in simulation. The highest heater reading so far is 131.5 °C.
+
+To update from V8.14(b): use **Update over the J26 cable.bat**, or run steps 3 and 4 again. From an older version, run steps 3 and
+4. Calibration points saved on the dryer are kept if the starting values haven't changed.
+
+<details>
+<summary><b>What changed in older versions</b></summary>
 
 ## New in V8.14(b): a fan edge case fixed, and steadier heat
 
@@ -35,12 +59,6 @@ double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.pdf
 - The step 3 backup fix and the E1 correction come from findings by [SK360](https://github.com/SK360) in [X4L: Dry Harder](https://github.com/SK360/x4l-dry-harder).
 - **The documents are PDFs now**, and there is a one-page
   [test summary](https://github.com/OzarkVigilanceCommittee/Faux-Pi/blob/main/docs/test-summary.md).
-
-To update: run steps 3 and 4 again. Calibration points saved on the dryer are kept if the starting values
-haven't changed.
-
-<details>
-<summary><b>What changed in older versions</b></summary>
 
 ## New in V8.8(b): 5V and 3.3V safety
 
@@ -151,7 +169,7 @@ warp or deform plastic spools and soften, fuse or discolor filament.
 
 ## Tested so far: mostly one dryer (the developer's)
 
-- 100 °C on each chamber alone and on both at once (27 min from cold), with no error codes
+- 100 °C on each chamber alone and on both at once (22 min from cold), with no error codes
   and no case damage.
 - 120+ hours of long-term runs at 100 °C on that dryer so far.
 - Per-chamber calibration within 1.5 °C from 40 to 100 °C on both chambers.
@@ -160,7 +178,7 @@ warp or deform plastic spools and soften, fuse or discolor filament.
   chamber on a timed job.
 - Steps 1–7 on Windows. The Linux script is checked without a dryer only.
 
-A tester flashed V8.8(b) from a Mac; no other dryer has run V8.14(b) yet. Above 90 °C, use a thermocouple and stay nearby for
+A tester flashed V8.8(b) from a Mac; no other dryer has run V8.15(b) yet. Above 90 °C, use a thermocouple and stay nearby for
 the first runs. Full list: **KNOWN ISSUES.pdf** in the kit.
 
 ## Safety

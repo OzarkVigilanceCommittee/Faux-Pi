@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Safety stops and heater limit test, whole firmware in the emulator (tools/safetystops.py, source dev/guard/).
+"""Safety stops and heater limit test, whole firmware in the emulator (tools/safetystops.py, source firmware/guard/).
 
 python test_stops.py [test names]        Needs DFK_FACTORY (see README.txt).
 Every test also runs test_edge.py's guard. "plain" = the per-chamber fallback build, worked by its keys."""
@@ -296,6 +296,64 @@ def t_ladder_134(): return _ladder(134, 100, 80.0)
 def t_ladder_136(): return _ladder(136, 100, 80.0)
 def t_ladder_136_90(): return _ladder(136, 90, 70.0)
 def t_ladder_136_from_cold(): return _ladder(136, 100, 25.0, 900)
+
+# ---------------- heater limit map: fixed power (/power) ----------------
+def fix(r, c): return G(r, c, gb.C_FIX)
+def fixend(r, c): return [l[6] for l in lines(r) if l[1] == c and l[2] == 10]
+def t_power_refusals():
+    r = rig(start=60.0); codes = {'off': r.cmd('W', 0, 40)}; assert codes['off'] == 6 and not fix(r, 0)
+    start(r, 0, 89); codes['89 C'] = r.cmd('W', 0, 40); assert codes['89 C'] == 16 and not fix(r, 0)
+    assert r.cmd('T', 0, 100) == 0
+    for v in (1, 14, 101, 255, 256 + 40, 65536 + 40, 2**32 + 40, -1, -40, 10**12):
+        codes[v] = r.cmd('W', 0, v); assert codes[v] and not fix(r, 0), (v, codes[v])
+    for v in (15, 40, 100): assert r.cmd('W', 0, v) == 0 and fix(r, 0) == v and not fix(r, 1), v
+    assert r.cmd('W', 1, 40) == 6 and not fix(r, 1) and r.cmd('W', 0, 0) == 0
+    r.run(500); assert not fix(r, 0) and fixend(r, 0)[-1] == 5
+    return r.g.check(f'answers {codes}')
+
+def t_power_is_exact():
+    """The heater gets exactly the power asked for, warm-up and control periods included; the other chamber isn't touched."""
+    r = rig(start=70.0); start(r, 0, 100); start(r, 1, 60); r.run(3000); out = []       # the fan output comes on within 2 s
+    for v in (100, 20, 45, 33, 15):
+        assert r.cmd('W', 0, v) == 0; r.run(300); seen = set()
+        for _ in range(80): r.run(100); seen.add(pwm(r, 0)); assert fix(r, 1) == 0
+        assert seen == {v * 8}, (v, seen); out.append(v)
+    u = pwm(r, 0); assert r.cmd('W', 0, 0) == 0; r.run(4500); assert not fix(r, 0) and r.tgt(0) == 100
+    return r.g.check(f'exact at {out} %, then back to normal control at {pwm(r, 0) / 8:.0f} %')
+
+def t_power_goes_away():
+    r = rig(start=70.0); out = []
+    def on(p=40): start(r, 0, 100); r.run(2500); assert r.cmd('W', 0, p) == 0; r.run(500); assert fix(r, 0) == p and pwm(r, 0) == p * 8
+    def gone(w, why_): r.run(500); assert not fix(r, 0) and fixend(r, 0)[-1] == why_, (w, fixend(r, 0)); out.append(w)
+    on(); stop_(r, 0); gone('stop', 4); on(); r.cmd('T', 0, 89); gone('setting 89', 4); stop_(r, 0)
+    on(); r.d.mu.mem_write(T.CNT, struct.pack('<I', 2)); r.run(4000); assert not r.tgt(0); gone('timer end', 4)
+    on(); key(r, 0); assert not r.tgt(0); gone('stop on the panel', 4)
+    on(); t = r.d.ms
+    while fix(r, 0): r.run(100); assert r.d.ms - t < 65000
+    gone('laptop quiet for %.0f s' % ((r.d.ms - t) / 1000), 3); assert r.d.ms - t > 55000 and r.tgt(0); stop_(r, 0)
+    on(); q = T.Rig(r.d.flash_image()); assert not fix(q, 0) and not q.tgt(0); out.append('restart')
+    return r.g.check('back to normal after: ' + ', '.join(out))
+
+def t_power_ends_at_135():
+    """Heater pushed past 135 C with the fixed power on: heat off at once, chamber keeps running, no E1."""
+    r = rig(start=80.0); start(r, 0, 100); assert r.cmd('W', 0, 45) == 0; r.run(1000); x = ch(r, 0); x.e = x.heater = 134.0
+    add = lambda d: (setattr(x, 'e', x.e + 0.0004), setattr(x, 'heater', x.e)); r.d.on_ms.append(add); t = r.d.ms
+    while fix(r, 0): r.run(100); assert r.d.ms - t < 8000, 'still on'
+    r.d.on_ms.remove(add); h = r.b.heatL; r.run(2500); assert fixend(r, 0) == [1] and h < 136 and r.tgt(0) and not why(r, 0) and pwm(r, 0) < 240, (h, pwm(r, 0))
+    r.g.bad = [b for b in r.g.bad if 'heater sensor' not in b[2]]
+    return r.g.check(f'fixed power ended at {h:.1f} C')
+
+def t_power_fan_off():
+    """Fan output off: no heat although 100 % is asked for, then "no FAn"."""
+    r = rig(start=60.0); start(r, 0, 100); assert r.cmd('W', 0, 100) == 0; r.run(1000)
+    off = lambda d: setattr(r.g.gpb, 'octl', r.g.gpb.octl & ~1); r.d.on_ms.append(off); r.run(300)
+    for _ in range(50): r.run(100); assert not pwm(r, 0)
+    r.run(27000); assert why(r, 0) == FAN and not r.tgt(0) and not fix(r, 0); r.d.on_ms.remove(off); r.g.bad.clear()
+    assert r.cmd('W', 0, 40) == 6
+    return 'heat off at once, chamber stopped after 30 s'
+
+def t_power_not_in_anneal():
+    r = rig(start=40.0); E.anneal(r); a = r.cmd('W', 0, 40); assert a and not fix(r, 0); return r.g.check(f'refused during an anneal (answer {a})')
 
 def t_limit_cut_137():
     """Heater forced past 137 C in a limit test: stopped before the factory's 140 C, no E1, the other chamber runs on."""

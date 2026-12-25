@@ -1,4 +1,4 @@
-FAUX PI V8.14(b) - J26 GUIDE (2026-12-23)
+FAUX PI V8.15(b) - J26 GUIDE (2026-12-24)
 
 J26 is a 3-hole port on the dryer's board. With a small adapter and a
 Windows laptop you can log a run, draw graphs and put later versions on the
@@ -27,14 +27,14 @@ BEFORE YOU WIRE
 
 WHAT YOU NEED
 -------------
-  - V8.14(b) already on the dryer (steps 1 to 4 with the ST-Link). That flash
+  - V8.14(b) or later already on the dryer (steps 1 to 4 with the ST-Link). That flash
     puts on the part that takes later updates.
   - A USB-TTL adapter set to 3.3 V. If it has a voltage jumper, set it to 3V3.
     Measure TXD to GND with a multimeter first: about 3.3 V, never 5 V.
   - A USB isolator, 12 Mbps "full speed" or better.
   - Three wires from J26 to the adapter.
-  - A Windows laptop on its charger. The update files don't run on Linux or
-    macOS.
+  - A laptop on its charger. The steps below are for Windows. On macOS and
+    Linux, "bash fauxpi.sh" does the same: see J26 TOOLS ON MAC AND LINUX.pdf.
 
 WIRING (dryer board header J26: TX RX GND)
 ------------------------------------------

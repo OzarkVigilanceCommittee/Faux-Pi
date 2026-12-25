@@ -1,0 +1,85 @@
+FAUX PI - J26 TOOLS ON MAC AND LINUX
+====================================
+Everything the Windows kit does over the J26 cable, from a terminal: log a run,
+send commands, and update the dryer without the ST-Link.
+
+##############################################################
+##  !!  THE DRYER HAS MAINS POWER WHILE YOU USE J26  !!     ##
+##  Its board may not be isolated from mains.               ##
+##  PUT A USB ISOLATOR BETWEEN THE COMPUTER AND THE         ##
+##  ADAPTER. Wire J26 only with the dryer UNPLUGGED from    ##
+##  the wall, and close the case before you plug it in.     ##
+##############################################################
+
+Set the adapter to 3.3 V and leave its VCC pin EMPTY. Wires: J26 GND to GND, J26
+TX to the adapter's RXD, J26 RX to the adapter's TXD. More: J26 GUIDE.pdf.
+
+BEFORE THE FIRST TIME
+---------------------
+  1. Open a terminal in the kit folder. On a Mac: open Terminal, type cd and a
+     space, drag the kit folder into the window, press Enter. The folder's path
+     can't contain a space.
+  2. Run "bash fauxpi.sh setup". On Linux, answer Y at the USB permission question, then unplug the adapter
+     and plug it in again. If you ran setup with an older kit, run it once more
+     for the adapter's rule. A Mac needs no permission.
+  3. Run "bash fauxpi.sh ports". The adapter should be in the list.
+
+THE COMMANDS
+------------
+  bash fauxpi.sh log      opens the log window: live log, phone page, notes
+                          and commands. Close it or press Ctrl+C to stop.
+                          The graphs open in your browser.
+  bash fauxpi.sh update   puts this kit's build on the dryer over the cable
+  bash fauxpi.sh undo     puts back the build from before the last update
+  bash fauxpi.sh map      heater limit map; needs the log window open in a
+                          second terminal
+  bash fauxpi.sh graphs   graph pages from one day's log
+  bash fauxpi.sh ports    lists the USB serial ports
+
+They are also in the menu: run bash fauxpi.sh and press j.
+
+IN THE LOG WINDOW
+-----------------
+  - /help lists every command. /heatertest left start confirm starts the heater
+    test, and /panel opens the dryer's screen and buttons in your browser.
+  - /update 100 confirm and /undoupdate confirm update from inside the window.
+    The log goes on by itself afterward.
+  - The window shows the phone page's address and access code. If a phone on the
+    same Wi-Fi can't open it, allow Python (port 8766) in the computer's
+    firewall.
+
+UPDATING
+--------
+The dryer needs one step 4 with the ST-Link first, from V8.14(b) or later.
+Updates also need this dryer's backups on the same computer. If you made them on
+another computer, copy its backups folder into this kit. Both chambers must be
+off.
+
+IF SOMETHING IS OFF
+-------------------
+  - The log stops when you close the lid: a closed lid puts most laptops to
+    sleep. Keep it open and the charger in. The dryer goes on by itself.
+  - "The J26 log window is using the cable": only one program can use the
+    adapter. Close the log window, or update from inside it.
+  - "Your user isn't allowed to use the USB adapter" (Linux): run setup again and
+    answer Y, then replug the adapter. Over SSH, run the usermod command the
+    message shows and sign in again.
+  - Linux, the adapter disappears right after you plug it in: some versions hand
+    CH340 and CP210x adapters to a braille display service. If you use no braille
+    display: sudo apt remove brltty
+  - Mac, the adapter isn't listed: macOS 11 and later has drivers for the usual
+    FTDI, CP210x, CH340 and PL2303 adapters. An older macOS needs the driver from
+    the adapter's maker.
+
+WHAT HAS BEEN TESTED
+--------------------
+  - On Linux, with an emulated dryer: updates, undo, a cable pulled during an
+    undo, and a build that hangs (the old one came back by itself).
+  - On Linux, with a pretend adapter: the log, phone page, panel, notes,
+    commands, heater map, and an adapter pulled and put back. Also with bash 3.2,
+    the version on a Mac.
+  - Not tested: any Mac, and a real adapter or dryer on Linux.
+
+Faux Pi by OzarkVigilanceCommittee.
+Copyright (c) 2026 OzarkVigilanceCommittee.
+Documents: CC BY 4.0 (LICENSE-DOCS.txt).

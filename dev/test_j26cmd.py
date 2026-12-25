@@ -84,7 +84,7 @@ def t_limits():
     assert r.cmd('S', 0, 100, 0) == 4
     assert r.cmd('S', 0, 100, 2881) == 4
     assert r.cmd('S', 2, 60, 60) == 2
-    assert r.cmd('W', 0) == 9                             # not a command (Z is now clear points)
+    assert r.cmd('V', 0) == 9                             # not a command (Z is now clear points)
     assert r.tgt(0) == 0 and r.tgt(1) == 0
     assert r.cmd('S', 0, 45, 1) == 0 and r.tgt() == 45
     assert r.cmd('T', 0, 101) == 3 and r.tgt() == 45
@@ -105,17 +105,17 @@ def t_bad_lines():
     assert r.raw(b'random noise without a dollar\r\n\x00\xff\xfe') == []
     assert r.raw(b'BOX0: rise now!!\r\n') == []
     assert r.cmd('P') == 0                               # still alive
-    assert r.raw(j26cmd.line(42, 'P').lower().replace(b'fpc', b'FPC').replace(b'p,', b'P,')) == ['$FPA,42,0,4']  # lower-case hex ok (ping answers command set 4)
+    assert r.raw(j26cmd.line(42, 'P').lower().replace(b'fpc', b'FPC').replace(b'p,', b'P,')) == ['$FPA,42,0,5']  # lower-case hex ok (ping answers command set 5)
 
 def t_split_and_burst():
     r = Rig(plant=False)
     l = j26cmd.line(500, 'P')
     r.p.send(l[:7]); r.run(150); r.p.send(l[7:]); r.run(300)
-    assert '$FPA,500,0,4' in r.seen
+    assert '$FPA,500,0,5' in r.seen
     burst = b''.join(j26cmd.line(600 + i, 'P') for i in range(10))   # ~200 bytes at once
     assert len(burst) < 256
     acks = r.raw(burst)
-    assert acks == ['$FPA,%d,0,4' % (600 + i) for i in range(10)], acks
+    assert acks == ['$FPA,%d,0,5' % (600 + i) for i in range(10)], acks
     r.p.send(b'x' * 1000); r.run(300)                      # flood: overruns the ring, must not hang
     assert r.cmd('P') == 0
 
@@ -241,11 +241,11 @@ def calrig(tL=45.0, tR=72.0):
     r.run(4000)
     return r
 
-def t_ping_says_set4_and_query():
+def t_ping_says_set5_and_query():
     r = Rig(plant=False)
-    assert r.cmd('P') == 0 and ack(r) == [0, 4]
+    assert r.cmd('P') == 0 and ack(r) == [0, 5]
     assert r.cmd('Q') == 0
-    assert ack(r) == [0, 4, 100, 0, 6, 0, 0, 0, 0, 0, 0, 0], ack(r)    # set 4, heat level 100, no faults, normal screen, no points, no safety stops, no test limits
+    assert ack(r) == [0, 5, 100, 0, 6, 0, 0, 0, 0, 0, 0, 0], ack(r)    # set 5, heat level 100, no faults, normal screen, no points, no safety stops, no test limits
     r.d.mu.mem_write(FAULT, struct.pack('<H', 32))          # the E3 lid fault's bit
     assert r.cmd('Q') == 0 and ack(r)[3] == 32
 
@@ -374,7 +374,7 @@ def fpl(r):
 def t_remote_limits():
     r = Rig(plant=False)
     assert r.cmd('Y', 0, 9) == 3 and r.cmd('Y', 0, 15) == 3        # L/R + SET stalls the factory loop
-    assert r.cmd('Y', 0, 16) == 3 and r.cmd('L', 0, 0, 61) == 4 and r.cmd('W') == 9
+    assert r.cmd('Y', 0, 16) == 3 and r.cmd('L', 0, 0, 61) == 4 and r.cmd('V') == 9
     assert r.cmd('Y', 0, 0) == 0 and r.cmd('L', 0, 0, 0) == 0
     r.run(2000)
     assert not fpl(r), 'screen lines without L'

@@ -29,8 +29,8 @@ A mistake here can destroy a chip or overheat a chamber. Read this page before y
 | `Faux Pi.bat`, `fauxpi.sh` | The menu people start, on Windows and on Linux or macOS |
 | `tools/`, `tools/steps/` | The Python and batch files behind each step |
 | `J26 USB logger/` | The optional J26 log, commands and updates |
-| `dev/` | Firmware source, emulator and tests; [dev/README.txt](dev/README.txt) explains each file |
-| `dev/cc2`, `dev/guard`, `dev/updater` | The kit's own C code for the dryer |
+| `firmware/` | The kit's own C code for the dryer: heater control (`cc2`), safety stops (`guard`), J26 updater (`updater`) |
+| `dev/` | Python: patch source, build scripts, emulator and tests; [dev/README.txt](dev/README.txt) explains each file |
 | `dev/docs-src/` | The text of the PDF documents |
 
 Some files are generated. Change the source, then run its script:

@@ -20,6 +20,7 @@ Standard library only. Uses the practice panel's page (panel.html next to this f
 import json, os, threading, time
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socketserver import TCPServer
 
 PORT = 8768
 KEYS = {'chamber': 1, 'down': 2, 'up': 4, 'set': 8}
@@ -28,6 +29,10 @@ REFRESH = 1.0             # s: resend a held key this often (the dryer lets go a
 SCREEN_MIN = 2            # minutes asked for each time; asked again every minute while the page is open
 VIEW_GONE = 8             # s without the page asking: stop the screen, let go of the keys
 SEQ0 = 60001              # command numbers the panel uses (the logger's own stay below)
+
+class Server(ThreadingHTTPServer):
+    def server_bind(self):          # the standard one also looks up this computer's name, which can take long on a Mac
+        TCPServer.server_bind(self); self.server_name, self.server_port = self.server_address[:2]
 
 class RemotePanel:
     def __init__(self, port=PORT, clock=time.monotonic):
@@ -112,7 +117,7 @@ class RemotePanel:
     def start(self):
         page = self
         class H(Handler): pp = page
-        self.server = ThreadingHTTPServer(('127.0.0.1', self.port), H)
+        self.server = Server(('127.0.0.1', self.port), H)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         return self
     def stop(self):

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-# Faux Pi - Linux version of the Windows menu (Faux Pi.bat).
+# Faux Pi - Linux and macOS version of the Windows menu (Faux Pi.bat).
 #   bash fauxpi.sh            menu (with Guided: steps 1-4 in order)
 #   bash fauxpi.sh setup | test | backup | flash | restore | report | calibrate
+#   bash fauxpi.sh log | update | undo | map | graphs | ports      over the J26 cable (J26 USB logger)
 # Same tools, same safety checks and same logs as the .bat files.
 
 set -u
@@ -28,10 +29,13 @@ VENV="$ROOT/.venv-linux"
 VPY="$VENV/bin/python"
 FLASHER="$ROOT/tools/fauxpi.py"
 BACKUPS="$ROOT/backups"
+USER_TMPDIR="${TMPDIR:-}"
 export TMPDIR="$ROOT/tmp"
 mkdir -p "$TMPDIR" "$BACKUPS"
 KITVER="$(tr -d '\r' < "$ROOT/tools/common.bat" | sed -n 's/^set "KITVER=\(.*\)"$/\1/p')"   # BSD sed (macOS) has no \r
 [ -n "$KITVER" ] || KITVER="unknown"
+if [ "$(uname -s)" = "Darwin" ]; then SYSNAME="macOS"; else SYSNAME="$(uname -s)"; fi
+LAPTOP="$ROOT/J26 USB logger/laptop"
 # Save each connection's speed and time to flash_log.txt and a full copy of the Python
 # tools' output to session_log.txt, both in the board's backup folder (tools/kitlog.py).
 export KITVER FAUXPI_KITLOG=1
@@ -99,15 +103,17 @@ find_python() {
 }
 
 udev_rule() {
-  if [ "$(uname -s)" != "Linux" ]; then ok "       Not needed on $(uname -s): the ST-Link works without a driver."; return 0; fi
-  local rule=/etc/udev/rules.d/49-dryerflash-stlink.rules
-  if [ -f "$rule" ]; then ok "       USB permission rule already installed."; return 0; fi
-  say "       Linux needs a one-time rule so your user can use the ST-Link without sudo."
-  say "       It will write $rule (asks for your password)."
+  if [ "$(uname -s)" != "Linux" ]; then ok "       Not needed on $SYSNAME: the ST-Link and the usual USB-TTL adapters work without it."; return 0; fi
+  local rule=/etc/udev/rules.d/49-dryerflash-stlink.rules ttl=/etc/udev/rules.d/49-fauxpi-usb-ttl.rules yn
+  if [ -f "$rule" ] && [ -f "$ttl" ]; then ok "       USB permission rules already installed."; return 0; fi
+  say "       Linux needs one-time rules so your user can use the ST-Link and the USB-TTL"
+  say "       adapter of the J26 cable without sudo. It will write (asks for your password):"
+  [ -f "$rule" ] || say "         $rule"
+  [ -f "$ttl" ] || say "         $ttl"
   read -r -p "       Install it now? Type Y and press Enter: " yn || yn=""
-  if [ "$yn" != "Y" ] && [ "$yn" != "y" ]; then warn "       Skipped. If the ST-Link isn't found later, run setup again."; return 0; fi
+  if [ "$yn" != "Y" ] && [ "$yn" != "y" ]; then warn "       Skipped. If the ST-Link or the adapter can't be used later, run setup again."; return 0; fi
   # ST-Link V2, V2-1 and V3 (vendor 0483)
-  sudo tee "$rule" >/dev/null <<'RULES' || { warn "       Couldn't write the rule."; return 0; }
+  [ -f "$rule" ] || sudo tee "$rule" >/dev/null <<'RULES' || { warn "       Couldn't write the rule."; return 0; }
 # Faux Pi: let logged-in users use ST-Link programmers
 SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="3748", MODE="0666", TAG+="uaccess"
 SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="374b", MODE="0666", TAG+="uaccess"
@@ -116,8 +122,16 @@ SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="374f", MODE="0666
 SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="3752", MODE="0666", TAG+="uaccess"
 SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="3753", MODE="0666", TAG+="uaccess"
 RULES
+  # USB-TTL adapters: FTDI, Silicon Labs CP210x, WCH CH340, Prolific PL2303 (serial ports only)
+  [ -f "$ttl" ] || sudo tee "$ttl" >/dev/null <<'RULES' || { warn "       Couldn't write the rule."; return 0; }
+# Faux Pi: let the logged-in user use USB-TTL adapters (the J26 cable)
+SUBSYSTEM=="tty", SUBSYSTEMS=="usb", ATTRS{idVendor}=="0403", TAG+="uaccess"
+SUBSYSTEM=="tty", SUBSYSTEMS=="usb", ATTRS{idVendor}=="10c4", TAG+="uaccess"
+SUBSYSTEM=="tty", SUBSYSTEMS=="usb", ATTRS{idVendor}=="1a86", TAG+="uaccess"
+SUBSYSTEM=="tty", SUBSYSTEMS=="usb", ATTRS{idVendor}=="067b", TAG+="uaccess"
+RULES
   sudo udevadm control --reload-rules && sudo udevadm trigger
-  ok "       Installed. Unplug and replug the ST-Link before step 2."
+  ok "       Installed. Unplug and replug the ST-Link (or the adapter) before you use it."
 }
 
 cmd_setup() {
@@ -162,7 +176,7 @@ cmd_setup() {
     "$VPY" -m pyocd list --targets 2>/dev/null | grep -qi gd32f303cb || die " [X] Chip support didn't install."
   fi
   ok "       Chip support installed."
-  say " [4/5] USB permission for the ST-Link..."
+  say " [4/5] USB permission for the ST-Link and the J26 adapter..."
   udev_rule
   say " [5/5] Self-test (checks the kit's tools without touching any hardware)..."
   "$VPY" -I "$FLASHER" selftest || die " [X] Self-test failed."
@@ -282,11 +296,19 @@ calibrate_next() {   # shown right after a successful step 4
   esac
 }
 
-cmd_flash() {
+VIA=""
+cmd_flash() {   # with VIA=J26 (cmd_update): the same build, but it goes in over the J26 cable
   need_setup
   line; say "  STEP 4 - FLASH THE MOD"; line; say
-  checklist || exit 1
-  identify || exit 1
+  if [ "$VIA" = J26 ]; then
+    say "  Over the J26 cable: the dryer stays closed and plugged in, no ST-Link."
+    say "  Both chambers must be off. It works only if the dryer already has the"
+    say "  J26 updater, which this step puts on over the ST-Link the first time."; say
+    last_board || exit 1
+  else
+    checklist || exit 1
+    identify || exit 1
+  fi
   local STATUS=""; [ -f "$STATUSFILE" ] && STATUS="$(head -n1 "$STATUSFILE" | tr -d '\r')"
   [ -f "$MYMOD" ] || STATUS=""
   case "$STATUS" in
@@ -324,6 +346,7 @@ cmd_flash() {
   say; say "  Heat level: $LEVEL ($MAXC C)"
   # Always the last change to the image: it saves a checksum of the finished program.
   [ -n "${FAUXPI_PLAIN_PERCHAMBER:-}" ] || "$VPY" -I "$ROOT/tools/j26updater.py" "$FWFILE" "$KITVER $MAXC C" || exit 1
+  if [ "$VIA" = J26 ]; then j26_write; return; fi
   say; say "  The flasher will show a safety warning. Type 1 and press Enter to flash."; say
   if "$VPY" -I "$FLASHER" write "$FWFILE"; then
     printf '%s | kit %s | step 4 flash mod | %s %s C | calibration %s | board %s | backup check %s | RESULT OK, verified\n' \
@@ -400,6 +423,74 @@ cmd_report() {
   if [ -z "${FAUXPI_UNATTENDED:-}" ] && command -v xdg-open >/dev/null 2>&1; then xdg-open "$ROOT/TEST REPORT.txt" >/dev/null 2>&1 & fi
 }
 
+# ---------------------------------------------------------------- J26 cable ---------
+last_board() {   # over the cable there is no ST-Link to read the ID: the last board used here
+  "$VPY" -I "$ROOT/tools/board.py" last "$BACKUPS" "$TMPDIR/board.sh" || return 1
+  # shellcheck disable=SC1091
+  . "$TMPDIR/board.sh"; export FLASHLOG
+}
+
+j26_log() { printf '%s | kit %s | %s | %s\n' "$(stamp)" "$KITVER" "$1" "$2" >> "$FLASHLOG"; }
+
+j26_done() {   # $1 = what, $2 = j26flash.py's exit code: 0 done, 4 already on the dryer, anything else not done
+  case "$2" in
+    0) j26_log "$1 | board $BOARD" "RESULT OK, verified" ;;
+    4) j26_log "$1 | board $BOARD" "nothing to do, already on the dryer" ;;
+    *) j26_log "$1" "NOT DONE"; return 1 ;;
+  esac
+}
+
+j26_write() {
+  local rc=0; say
+  "$VPY" -I "$ROOT/tools/j26flash.py" write "$FWFILE" --board "$BOARD" --backups "$BACKUPS" || rc=$?
+  j26_done "J26 update | $LEVEL $MAXC C" $rc
+}
+
+cmd_update() { VIA=J26; cmd_flash; }
+
+cmd_undo() {
+  need_setup
+  line; say "  UNDO THE LAST J26 UPDATE"; line; say
+  last_board || exit 1
+  local rc=0
+  "$VPY" -I "$ROOT/tools/j26flash.py" undo --board "$BOARD" --backups "$BACKUPS" || rc=$?
+  j26_done "J26 undo" $rc
+}
+
+j26_tool() {   # runs a tool from "J26 USB logger/laptop"; these work before setup too, with any Python from 3.8
+  local py="$VPY" tool="$1"; shift
+  [ -x "$py" ] || py="$(find_python)" || py="$(command -v python3)" || die " [X] No Python found. Install Python 3.12 (or 3.8-3.13), then try again."
+  "$py" -c 'import sys; sys.exit(sys.version_info < (3, 8))' 2>/dev/null || die " [X] This needs Python 3.8 or newer."
+  ( if [ -n "$USER_TMPDIR" ]; then TMPDIR="$USER_TMPDIR"; else unset TMPDIR; fi
+    exec "$py" -I "$LAPTOP/$tool" "$@" )
+}
+
+cmd_log() {
+  local rc
+  while :; do      # code 75 = an update over the cable brought new logger files: start it again
+    rc=0; j26_tool fauxpi_bridge.py usb-log "$@" || rc=$?
+    [ $rc -eq 75 ] || return $rc
+  done
+}
+
+cmd_ports() { j26_tool fauxpi_bridge.py ports; }
+
+cmd_graphs() {
+  local d="$*"
+  [ -n "$d" ] || read -r -p "Which day? YYYY-MM-DD (two dates with a space = a range; just Enter = today): " d || d=""
+  # shellcheck disable=SC2086
+  j26_tool fauxpi_bridge.py graphs $d
+}
+
+cmd_map() {
+  local w="$*"
+  say "Both chambers EMPTY, lids closed, the J26 log open in another terminal window. Stay at home during the runs."; say
+  [ -n "$w" ] || read -r -p "Which chamber? left, right or both (add cold, warm or steps for one run; result = only the table): " w || w=""
+  [ -n "$w" ] || return 0
+  # shellcheck disable=SC2086
+  j26_tool j26map.py $w
+}
+
 # ---------------------------------------------------------------- 7 calibrate
 cmd_calibrate() {
   need_setup
@@ -455,14 +546,32 @@ guided() {
   runstep cmd_test && runstep cmd_backup && runstep cmd_flash
 }
 
+j26_menu() {
+  local c
+  while :; do
+    say; line; say "  J26 CABLE   (USB-TTL adapter on the dryer's J26 header, no ST-Link)"; line
+    say "    1  Log window: live log, phone page, notes, commands (type /help in it)"
+    say "    2  Update the dryer over the cable      3  Undo the last update"
+    say "    4  Heater limit map (needs the log window open in a second terminal)"
+    say "    5  Graphs from a day's log              6  Show USB serial ports"
+    say "    b  Back to the menu"
+    read -r -p "  Choose: " c || return 0
+    case "$c" in
+      1) runstep cmd_log ;; 2) runstep cmd_update ;; 3) runstep cmd_undo ;; 4) runstep cmd_map ;;
+      5) runstep cmd_graphs ;; 6) runstep cmd_ports ;; b|B) return 0 ;; *) continue ;;
+    esac
+    say; pause
+  done
+}
+
 menu() {
   while :; do
-    say; line; say "  FAUX PI $KITVER - Linux   by OzarkVigilanceCommittee"; line
+    say; line; say "  FAUX PI $KITVER - $SYSNAME   by OzarkVigilanceCommittee"; line
     status; say
     say "    1  Setup (once)            5  Restore factory firmware"
     say "    2  Test connection         6  Make test report"
     say "    3  Back up + check         7  Per-chamber calibration helper"
-    say "    4  Flash the mod"
+    say "    4  Flash the mod                j  J26 cable: log, update, undo, heater map"
     say "    g  Guided: steps 1-4 in order, stopping at the first [X]"
     say "    q  Quit"
     read -r -p "  Choose: " c || exit 0
@@ -470,6 +579,7 @@ menu() {
       1) runstep cmd_setup ;; 2) runstep cmd_test ;; 3) runstep cmd_backup ;; 4) runstep cmd_flash ;;
       5) runstep cmd_restore ;; 6) runstep cmd_report ;; 7) runstep cmd_calibrate ;;
       g|G) guided || { say; warn "  Guided stopped. Choose g again, or that step's number, to carry on."; } ;;
+      j|J) j26_menu; continue ;;
       q|Q) exit 0 ;;
       *) continue ;;
     esac
@@ -480,6 +590,9 @@ menu() {
 case "${1:-}" in
   setup) cmd_setup ;; test) cmd_test ;; backup) cmd_backup ;; flash) cmd_flash ;;
   restore) cmd_restore ;; report) cmd_report ;; calibrate) cmd_calibrate ;;
+  log) shift; cmd_log "$@" ;; update) cmd_update ;; undo) cmd_undo ;; ports) cmd_ports ;;
+  map) shift; cmd_map "$@" ;; graphs) shift; cmd_graphs "$@" ;;
   "") menu ;;
-  *) say "Usage: bash fauxpi.sh [setup|test|backup|flash|restore|report|calibrate]"; exit 2 ;;
-esac
+  *) say "Usage: bash fauxpi.sh [setup|test|backup|flash|restore|report|calibrate]"
+     say "       bash fauxpi.sh [log|update|undo|map|graphs|ports]   over the J26 cable"; exit 2 ;;
+esac; exit $?   # on one line with esac: a kit update may replace this file while the log runs

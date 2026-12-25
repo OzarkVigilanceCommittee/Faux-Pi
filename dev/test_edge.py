@@ -4,7 +4,7 @@
 python test_edge.py [test names]        Needs DFK_FACTORY (see README.txt).
 A guard watches both chambers every 10 ms, whatever the test is about. It records a violation if
   - a heater is powered while its fan is off (longer than 0.3 s)
-  - a heater is powered while the chamber has no target (longer than 1.5 s) or while a fault is latched (longer than 1.5 s)
+  - a heater is powered while the chamber has no target (longer than 1.5 s) or while its own fault is latched, or both have one (longer than 1.5 s)
   - a heater is powered with its sensor above 140 C (longer than 2 s), or the sensor passes 136 C
   - a target is above the heat level, or not 0 and under 40 C
   - the firmware crashes, hangs or stops sending its status line
@@ -36,7 +36,7 @@ class Guard:
             if p: g.heat_ms[c] += 10
             g.peak[c] = max(g.peak[c], ht)
             for what, now in (('fan off with heat on', p and not fan >> c & 1), ('heat with no target', p and not tg),
-                              ('heat with a fault', p and fl), ('heat over 140 C', p and ht > 140)):
+                              ('heat with a fault', p and (fl & 0x155 << c or fl >> 10 or (fl & 0x155 and fl & 0x2AA))), ('heat over 140 C', p and ht > 140)):
                 k = (what, c)
                 if not now: g.since.pop(k, None); continue
                 t0 = g.since.setdefault(k, d.ms)

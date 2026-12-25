@@ -11,6 +11,6 @@ capstone==5.0.9
 markdown-it-py>=4,<5
 playwright>=1.60,<2
 
-# dev/cc2/fit, the heater curve fit
+# firmware/cc2/fit, the heater curve fit
 numpy>=2.1,<3
 scipy>=1.15,<2

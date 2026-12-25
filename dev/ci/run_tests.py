@@ -352,6 +352,18 @@ def points_tests():
         RESULTS.append(("On-screen points tests ran", False, [p.stdout[-800:] + p.stderr[-800:]]))
 
 
+def j26_posix_tests():
+    """macOS and Linux: the J26 log window, map, graphs and ports, against a pretend adapter."""
+    r = subprocess.run([sys.executable, "-u", os.path.join(KIT, "dev", "ci", "test_j26_posix.py")],
+                       capture_output=True, text=True, errors="replace", timeout=600)
+    print(r.stdout + r.stderr, flush=True)
+    for line in r.stdout.splitlines():
+        if line.startswith(("PASS  ", "FAIL  ")):
+            RESULTS.append(("J26 log window: " + line[6:], line.startswith("PASS"), [] if line.startswith("PASS") else ["see above"]))
+    if "ALL PASS" not in r.stdout and not any(n.startswith("J26 log window") and not ok for n, ok, _ in RESULTS):
+        RESULTS.append(("J26 log window tests ran to the end", False, [(r.stdout + r.stderr)[-1500:]]))
+
+
 def main():
     args = sys.argv[1:]
     print(f"Faux Pi kit tests on {sys.platform}, kit folder {KIT}")
@@ -361,6 +373,8 @@ def main():
     core_tests(setup="--no-setup" not in args)
     points_tests()
     j26_test()
+    if not WIN:
+        j26_posix_tests()
     if WIN and "--network" in args:
         network_tests()
         spaces_test()

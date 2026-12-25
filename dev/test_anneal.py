@@ -308,4 +308,4 @@ if __name__ == '__main__':
         except Exception as e:
             fails += 1
             import traceback; print('FAIL ', t.__name__, '->', repr(e), flush=True); traceback.print_exc(limit=2)
-    print('ALL PASSED' if not fails else f'{fails} FAILED')
+    print('ALL PASSED' if not fails else f'{fails} FAILED'); sys.exit(1 if fails else 0)

@@ -1,6 +1,6 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
 """Safety stops and heater limit test over long runs, on the PC (Linux, gcc): the dryer's own C source
-(dev/guard/guard_fw.c and dev/cc2/) compiled for the PC with the dryer's registers mapped at their real
+(firmware/guard/guard_fw.c and firmware/cc2/) compiled for the PC with the dryer's registers mapped at their real
 addresses, driving plant.FittedChamber (or RealChamber: PLANT=real16) in real dryer time. Hours of dryer time take seconds, so slow
 cases (warm-ups, holds, lids, weak heaters, other rooms) can be tried by the dozen.
 test_stops.py runs the whole firmware in the emulator.   python test_stops_sim.py [test names]"""
@@ -13,13 +13,13 @@ from plant import FittedChamber, RealChamber
 def _load():
     so = os.path.join(tempfile.mkdtemp(prefix='fp-guard-'), 'libguard.so')      # its own copy: tests may run side by side
     subprocess.run(['gcc', '-O2', '-w', '-DGUARD_HOST', '-ffp-contract=off', '-fsingle-precision-constant', '-fPIC', '-shared',
-                    'guard_fw.c', '-o', so], cwd=os.path.join(HERE, 'guard'), check=True)
+                    'guard_fw.c', '-o', so], cwd=os.path.join(HERE, '..', 'firmware', 'guard'), check=True)
     libc = ctypes.CDLL(None, use_errno=True); libc.mmap.restype = ctypes.c_void_p
     libc.mmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t] + [ctypes.c_int] * 3 + [ctypes.c_long]
-    for a, n in ((0x20000000, 0x3000), (0x40010000, 0x4000), (0x08000000, 0x2000)):
+    for a, n in ((0x20000000, 0x3000), (0x40010000, 0x4000), (0x08000000, 0x20000)):
         assert libc.mmap(a, n, 7, mmap.MAP_PRIVATE | mmap.MAP_ANONYMOUS | 0x100000, -1, 0) == a, 'address in use'   # MAP_FIXED_NOREPLACE
     ctypes.memmove(0x08001119, b'\xc3', 1)               # the factory's "save settings" call: does nothing here
-    lib = ctypes.CDLL(so); shutil.rmtree(os.path.dirname(so)); return lib
+    lib = ctypes.CDLL(so); shutil.rmtree(os.path.dirname(so)); lib.host_own.restype = ctypes.c_float; return lib
 
 class Mem:
     """The dryer's memory at its real addresses."""
@@ -43,6 +43,7 @@ class Dryer:
     def __init__(s, start=25.0, amb=22.0, cal=True, **kw):
         setup()
         for a, n in ((0x20000000, 0x3000), (0x40010000, 0x4000)): ctypes.memset(a, 0, n)
+        ctypes.memset(0x0801F000, 0xFF, 2048)               # no calibration points, no heater limits found yet
         M.w(0x40013800, 'I', 0xC0); M.w(0x080010AC, 'B', 100); M.w(0x20000534, 'B', 6)
         s.ms = 3000; s.log = []; s.tx = b''; s.t = [0, 0]; s.pk = [0.0, 0.0]; s.air_f = [None, None]; s.ntc_f = [None, None]; s.fan_dead = [False, False]
         v = percal.read_values(); s.cal = [(v['left_scale'], v['left_offset']), (v['right_scale'], v['right_offset'])]
@@ -51,7 +52,7 @@ class Dryer:
             if OLD: x = RealChamber(amb, **{k: RealChamber.FIT[k] * f for k, f in kw.items()}); x.air = x.sens = x.heater = x.e = start
             else: x = FittedChamber('LR'[c], amb, start, **{{'Ke': 'g', 'La': 'Lm', 'delay': 'd'}.get(k, k): f for k, f in kw.items()}).calibrated(*s.cal[c])
             s.ch.append(x); s.cc.append(cb2.Ref(CC))
-            M.w(0x20000748 + 5 + 5 * c, 'B', 4)
+            M.w(0x20000748 + 5 + 5 * c, 'B', 4); M.w(0x20000174 + 4 * c, 'I', 0x20002800 + 0x80 * c)      # where the calibrated reading is
     def reading(s, c): k, o = s.cal[c]; return k * (s.raw(c) + 50) - o
     def raw(s, c): return s.air_f[c]() if s.air_f[c] else s.ch[c].reading()
     def ntc(s, c): return s.ntc_f[c]() if s.ntc_f[c] else s.ch[c].heater
@@ -73,10 +74,11 @@ class Dryer:
                 M.w(0x200001CE + 2 * c, 'h', int(round(s.ntc(c) * 10)))
                 r = min(0xFFFFF, max(0, int((s.raw(c) + 50) / 200 * (1 << 20)))); a = 0x200000CE if c else 0x20000046
                 M.w(a, 'B', r >> 16); M.w(a + 1, 'B', r >> 8 & 255); M.w(a + 2, 'B', r & 255)
+                M.w(0x20002860 + 0x80 * c, 'i', int(s.reading(c) * 10))
                 if s.fan_dead[c]: M.w(0x40010C0C, 'I', M.r(0x40010C0C, 'I') & ~(1 << c))
                 if s.ms % 2000 == 100 * c and s.tgt(c):
                     if M.r(0x40010C0C, 'I') >> c & 1:
-                        s.set_pwm(c, s.cc[c].update(int(s.reading(c) * 10), int(round(s.ntc(c) * 10)), s.tgt(c) - 2, s.ms, M.r(0x200005BC + 4 * c, 'I'), s.lim(c)))
+                        s.set_pwm(c, s.cc[c].update(int(s.reading(c) * 10), int(round(s.ntc(c) * 10)), s.tgt(c) - 2, s.ms, M.r(0x200005BC + 4 * c, 'I'), s.lim(c), G.host_own(c)))
                     else: s.set_pwm(c, 0); s.cc[c].mine = 0xFFFFFFFF
             G.guard_tick()
             b = M.r(0x40010C10, 'I'); M.w(0x40010C0C, 'I', M.r(0x40010C0C, 'I') | b & 3); M.w(0x40010C10, 'I', 0)
@@ -124,7 +126,7 @@ def _lid(secs, t, rate):
     d = Dryer(70.0 if t > 80 else 45.0); d.start(0, t); d.run(60)
     x = d.ch[0]
     def leak(s): x.air -= .1 * rate * (x.air - x.amb); x.sens -= .1 * rate * (x.sens - x.amb)
-    d.run(secs, leak); first = d.why(0); d.run(600); return d.why(0), first
+    d.run(secs, leak); first = d.why(0); d.run(600); assert not [l for l in d.log if l.split(',')[3] == '11'], d.log; return d.why(0), first
 def t_lid_open():
     """Reported, not a pass mark, for how long a lid can stay open; a quick look must never stop it."""
     out = []

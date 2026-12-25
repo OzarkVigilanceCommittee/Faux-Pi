@@ -9,6 +9,8 @@ ext, esites = ub.assemble_ext(), ub.ext_sites()
 old, osites = v1.build()
 assert len(old) <= v1.J_END - v1.J and old != code
 set3 = bytes.fromhex(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'old', 'V8.13.dev', 'j26cmd.txt')).read())
+set4 = bytes.fromhex(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'old', 'power-swing-build', 'j26cmd.txt')).read())
+assert set4 not in (set3, code) and len(set4) <= ub.J_END - ub.J
 assert set3 != code and len(set3) <= ub.J_END - ub.J
 hexold = textwrap.wrap(old.hex(), 96)
 hexlines = textwrap.wrap(code.hex(), 96)
@@ -39,6 +41,9 @@ EXT_SITES = {
 # command set 3 (V8.13.dev): same places and hooks, no heater limit test. Recognized and replaced the same way.
 SET3_CODE = bytes.fromhex(
 ''' + "".join(f'    "{h}"\n' for h in textwrap.wrap(set3.hex(), 96)) + f'''    )
+# command set 4 (the build with the new heater control): no fixed power for the heater limit map. Same handling.
+SET4_CODE = bytes.fromhex(
+''' + "".join(f'    "{h}"\n' for h in textwrap.wrap(set4.hex(), 96)) + f'''    )
 # command set 1 (V8.11.dev and V8.12.dev, before the test controls; at another place): recognized,
 # stripped by step 3, replaced by step 4
 OLD_CODE_OFF = 0x{v1.J - 0x08000000:05X}
@@ -82,6 +87,11 @@ def is_set3(buf):
     return _here(buf, SET3_CODE)
 
 
+def is_set4(buf):
+    """Command set 4, as built with the new heater control."""
+    return _here(buf, SET4_CODE)
+
+
 def is_old(buf):
     """Command set 1, as flashed in V8.11.dev and V8.12.dev."""
     return (_sites(buf, OLD_SITES, 1) and _sites(buf, EXT_SITES, 0)
@@ -89,12 +99,14 @@ def is_old(buf):
 
 
 def is_patched(buf):
-    return is_new(buf) or is_set3(buf) or is_old(buf)
+    return is_new(buf) or is_set4(buf) or is_set3(buf) or is_old(buf)
 
 
 def which(buf):
     if is_new(buf):
-        return "J26 commands with test controls, remote panel and heater limit test"
+        return "J26 commands with test controls, remote panel, heater limit test, fixed power and heater test"
+    if is_set4(buf):
+        return "J26 commands with test controls, remote panel and heater limit test (version before the heater limit map)"
     if is_set3(buf):
         return "J26 commands with test controls and remote panel (V8.13.dev version)"
     if is_old(buf):
@@ -111,7 +123,7 @@ def is_ready(buf):
 def apply(buf):
     if is_new(buf):
         return buf
-    if is_set3(buf) or is_old(buf):
+    if is_set4(buf) or is_set3(buf) or is_old(buf):
         strip(buf)
     if not is_ready(buf):
         raise SystemExit("  [X] J26 commands: this isn't the kit's on-screen calibration image with the status line. Nothing was changed.")
@@ -124,7 +136,7 @@ def apply(buf):
 
 
 def strip(buf):
-    if is_new(buf) or is_set3(buf):
+    if is_new(buf) or is_set4(buf) or is_set3(buf):
         parts = ((SITES, CODE_OFF, CODE_AREA), (EXT_SITES, EXT_OFF, EXT_AREA))
     elif is_old(buf):
         parts = ((OLD_SITES, OLD_CODE_OFF, OLD_CODE_AREA),)

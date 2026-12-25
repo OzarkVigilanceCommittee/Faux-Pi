@@ -2,7 +2,7 @@
  * Convection Cooking 3, dryer side. The factory heat-control calls (0x08000F24 left,
  * 0x08000F74 right) are branched to cc2_left / cc2_right, the first two words of the code. */
 #include "cc2_core.h"
-#include "../guard/guard.h"      /* safety stops: heater limit test */
+#include "../guard/heat.h"       /* safety stops: heater limit test, this dryer's own limits */
 
 #define RAM_STATE 0x20001C00u
 #define TICKMS    (*(volatile uint32_t *)0x20000020u)
@@ -48,7 +48,7 @@ __attribute__((used)) void cc2_run(int ch)
         uint32_t was = DUTY50[ch];
         st->u = was > 800u ? 1.0f : (float)was * (1.0f / 800.0f);
     }
-    float u = cc2_core(st, Ts, Tn, Tr, init, (float)guard_limit(ch));
+    float u = cc2_core(st, Ts, Tn, Tr, init, (float)guard_limit(ch), own_limit(ch));
     uint32_t duty = (uint32_t)(u * 800.0f + 0.5f);
     st->mine = duty;
     pwm(duty);

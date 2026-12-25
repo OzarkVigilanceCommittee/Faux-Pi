@@ -320,7 +320,10 @@ def t_closed_loop():
     bias = ((1.0, 4.0), (1.0, 0.0))          # left sensor reads 4 C low -> the chamber runs hot
     b = Board(IMG_ID, 24, 24); p = Plant(b, *bias); b.run(4000); d = b.d
     b.press('set', hold=100, gap=300)
-    for i in range(15): b.press('down', hold=60, gap=200)            # 75 -> 60
+    for i in range(60):                                              # whatever the backup was last set to -> 60
+        if d.u8(0x20000748 + 3) == 60: break
+        b.press('up' if d.u8(0x20000748 + 3) < 60 else 'down', hold=60, gap=200)
+    check(d.u8(0x20000748 + 3) == 60, f"setting is {d.u8(0x20000748 + 3)}, not 60")
     b.run(6000); hold(b, ('chamber',), 1200)
     b.run(150000)
     before = [p.L.air for _ in range(1)]
@@ -408,3 +411,4 @@ if __name__ == '__main__':
     try: old = json.load(open('results.json'))
     except Exception: old = {}
     old.update(RESULTS); json.dump(old, open('results.json', 'w'), indent=1)
+    sys.exit(1 if any(r[0] != 'PASS' for r in RESULTS.values()) else 0)
