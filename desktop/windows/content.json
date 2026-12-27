@@ -1,0 +1,292 @@
+{
+ "faq": [
+  {
+   "group": "Before you start",
+   "items": [
+    {
+     "q": "Which dryer is this for?",
+     "a": "Only the Creality Space Pi X4 Lite. The label says Space Pi X4L, model DB-06. The app checks the firmware and refuses to write to anything it doesn't recognize."
+    },
+    {
+     "q": "What do I need?",
+     "a": "An ST-Link V2 (the common blue USB stick works), 4 female-to-female jumper wires, a strip of 5 header pins, a Phillips screwdriver, a hair dryer, and a multimeter. The pin strip needs no soldering. You can also solder four separate wires into the J25 holes instead."
+    },
+    {
+     "q": "Can this break my dryer?",
+     "a": "A failed flash can't: the chip can always be written again. Wrong wiring can. 5V on the 3.3V pin destroys the chip for good, which is why the app keeps asking about it."
+    },
+    {
+     "q": "Does it void the warranty?",
+     "a": "Yes."
+    },
+    {
+     "q": "Which limit should I pick?",
+     "a": "90 °C covers every drying preset. 95 and 100 °C are tested mainly on the developer's dryer. Pick them only if you need them, and stay nearby with a thermocouple for the first runs."
+    },
+    {
+     "q": "Windows warned me about this app",
+     "a": "It isn't signed with a Windows certificate yet, so Windows doesn't know who made it. Only run a copy you downloaded from the project's own GitHub page."
+    }
+   ]
+  },
+  {
+   "group": "If something goes wrong",
+   "items": [
+    {
+     "q": "The PC can't see the ST-Link",
+     "a": "Unplug it and plug it back in. Use a port on the PC itself, not a hub. If its light is on and it still isn't found, Windows needs a driver for it. Open Flash, then Test the connection, and choose Set up the USB driver."
+    },
+    {
+     "q": "What is Zadig?",
+     "a": "A free tool by Pete Batard that installs the USB driver Windows needs for the ST-Link. The Faux Pi kit includes it, and so does this app. It asks for administrator permission. Pick only STM32 STLink in it. Changing the driver of another device can stop that device from working."
+    },
+    {
+     "q": "The ST-Link is there, but the dryer's chip doesn't answer",
+     "a": "Nearly always a wire. Push all four back on, check that DIO and CLK aren't swapped, and check that 3.3V goes to the square hole. RST stays empty."
+    },
+    {
+     "q": "The voltage is too low, or the chip answers badly",
+     "a": "Some ST-Link copies can't supply enough power for the board. Use short wires and a port on the PC itself. Then measure between VCC and GND on the board, with the dryer unplugged from the wall. Below 3.0 V, the ST-Link can't power the board: use a different one."
+    },
+    {
+     "q": "Is GND the same as neutral?",
+     "a": "No. GND is the low-voltage ground on J25 and J26. N is wall-power neutral, on the green screw blocks. Nothing you connect ever goes to L or N."
+    },
+    {
+     "q": "Some ST-Link copies don't work with some software",
+     "a": "True, and hard to tell apart from a loose wire. If yours has old software on it, ST's free ST-LINK upgrade tool can help. Otherwise try another ST-Link."
+    },
+    {
+     "q": "The backup says my dryer isn't supported",
+     "a": "Creality has newer factory firmware on some dryers, seen on a US 120 V unit. Faux Pi doesn't support it yet and won't write to it. Your dryer keeps working as it is. You can send the developer the mismatch report from the backup folder."
+    },
+    {
+     "q": "Flashing stopped partway",
+     "a": "Leave the dryer unplugged, push the wires back on, and flash again. The dryer may not start until a flash finishes. Your factory backup is safe on this PC."
+    },
+    {
+     "q": "The screen stays dark while it's wired up",
+     "a": "That's normal. The ST-Link only powers the chip."
+    }
+   ]
+  },
+  {
+   "group": "Using the dryer afterwards",
+   "items": [
+    {
+     "q": "What do E1 to E5 mean?",
+     "a": "A fault in one chamber. L E1 is the left one, r E1 the right one. Only that chamber stops. For E1, E2 and E3, unplug the dryer and find the cause before you use that chamber again. E4 and E5 clear when the sensor reads again."
+    },
+    {
+     "q": "What do no FAn, no Air and SEnSor mean?",
+     "a": "The dryer stopped a chamber to be safe. A lid left open can cause no Air. Close it, press a key, and start again. If it comes back with the lid closed, stop using that chamber."
+    },
+    {
+     "q": "My dryer won't reach 100 °C",
+     "a": "Some heaters switch themselves off for about a minute at high heat. The dryer learns this and stays just under it. The heater test shows how much yours can hold."
+    },
+    {
+     "q": "How do I run the heater test?",
+     "a": "With the chamber empty, cool and the lid closed, hold UP and DOWN for 2 seconds, press DOWN until tESt blinks, then press SET twice. It takes about an hour. Stay home. PASS means it holds your limit. HoLd 94 means 94 °C is the most it holds."
+    },
+    {
+     "q": "Can it run without a timer?",
+     "a": "Yes, up to 90 °C. In the time setting, press UP past 48 h. The time shows On and blinks. The chamber heats until you stop it."
+    },
+    {
+     "q": "Is the clicking normal?",
+     "a": "Yes, near the heater. A burning smell, a warping case or an error code isn't. Unplug the dryer."
+    },
+    {
+     "q": "How do I go back to factory?",
+     "a": "Open and wire the dryer the same way, then use Restore on the My dryers page."
+    }
+   ]
+  },
+  {
+   "group": "Files and privacy",
+   "items": [
+    {
+     "q": "Where are my backups?",
+     "a": "In a folder called Faux Pi in your user folder. Uninstalling the app leaves it there. Keep a copy somewhere safe."
+    },
+    {
+     "q": "What can I share?",
+     "a": "The test report, the saved logs and the mismatch report. Never share .bin files or the mismatch .zip publicly. They contain Creality's firmware."
+    },
+    {
+     "q": "Does the app send anything?",
+     "a": "No. It works offline. Links open in your browser only when you click them."
+    }
+   ]
+  }
+ ],
+ "docs": [
+  {
+   "title": "Full guide",
+   "file": "GUIDE.pdf"
+  },
+  {
+   "title": "Known issues",
+   "file": "KNOWN ISSUES.pdf"
+  },
+  {
+   "title": "What this kit changes",
+   "file": "WHAT THIS KIT CHANGES.pdf"
+  },
+  {
+   "title": "On-screen calibration",
+   "file": "ON-SCREEN CALIBRATION.pdf"
+  },
+  {
+   "title": "Calibration with a multimeter",
+   "file": "CALIBRATION - DMM and K-type method.pdf"
+  },
+  {
+   "title": "Heater test",
+   "file": "HEATER TEST.pdf"
+  },
+  {
+   "title": "Always On timer",
+   "file": "ALWAYS ON TIMER.pdf"
+  },
+  {
+   "title": "Annealing mode",
+   "file": "ANNEALING MODE.pdf"
+  },
+  {
+   "title": "J26 guide",
+   "file": "J26 GUIDE.pdf"
+  }
+ ],
+ "filaments": [
+  {
+   "id": "PLA",
+   "factory": 50,
+   "kit": 50,
+   "hours": 6,
+   "rh": "30 %",
+   "makers": "Polymaker 55 °C, 6 h. Bambu 50 to 60 °C, 8 h. Prusa 45 °C, 6 h. Overture 50 °C, 7 h.",
+   "tip": ""
+  },
+  {
+   "id": "PETG",
+   "factory": 65,
+   "kit": 60,
+   "hours": 6,
+   "rh": "20 %",
+   "makers": "Polymaker 65 °C, 6 h. Bambu 60 to 70 °C, 8 h. Prusa 55 °C, 6 h. Overture 65 °C, 7 h.",
+   "tip": ""
+  },
+  {
+   "id": "TPU",
+   "factory": 60,
+   "kit": 65,
+   "hours": 8,
+   "rh": "20 %",
+   "makers": "Polymaker 70 °C, 8 h. Bambu 65 to 75 °C, 8 h. Prusa 60 °C, 4 to 6 h. Overture 70 °C, 7 h.",
+   "tip": "Bambu calls for desiccant while printing."
+  },
+  {
+   "id": "ABS",
+   "factory": 75,
+   "kit": 70,
+   "hours": 7,
+   "rh": "20 %",
+   "makers": "Polymaker 70 °C, 6 h. Bambu 75 to 85 °C, 8 h. Overture 75 °C, 7 h.",
+   "tip": ""
+  },
+  {
+   "id": "ASA",
+   "factory": 75,
+   "kit": 75,
+   "hours": 7,
+   "rh": "20 %",
+   "makers": "Polymaker 70 °C, 7 h. Bambu 75 to 85 °C, 8 h. Prusa 80 °C, 4 h. Overture 75 °C, 7 h.",
+   "tip": ""
+  },
+  {
+   "id": "PET",
+   "factory": 75,
+   "kit": 75,
+   "hours": 8,
+   "rh": "20 %",
+   "makers": "Bambu PET-CF 75 to 85 °C, 8 to 12 h. Siraya Tech PET-CF and PET-GF 100 to 120 °C, 4 to 6 h, only if it shows moisture.",
+   "tip": "PET-CF and PET-GF dry on this preset too."
+  },
+  {
+   "id": "PC",
+   "factory": 75,
+   "kit": 75,
+   "hours": 6,
+   "rh": "20 %",
+   "makers": "Polymaker 75 °C, 6 h. Bambu 75 to 85 °C, 8 h. Prusa PC Blend 85 °C, 5 h. Overture 75 °C, 7 h.",
+   "tip": "Repeated drying can make PC brittle. Use desiccant while printing."
+  },
+  {
+   "id": "PA (nylon)",
+   "factory": 75,
+   "kit": 75,
+   "hours": 10,
+   "rh": "20 %",
+   "makers": "Polymaker CoPA 80 °C, 6 h. Bambu 75 to 85 °C, 8 to 12 h. Overture 95 °C, 7 h.",
+   "tip": "Use desiccant while printing."
+  },
+  {
+   "id": "PA-CF",
+   "factory": 75,
+   "kit": 85,
+   "hours": 10,
+   "rh": "20 %",
+   "makers": "Polymaker 100 °C, 8 h. Bambu 75 to 85 °C, 8 to 12 h. Prusa PA11-CF 90 °C, 6 h.",
+   "tip": "Check that your spool can take 85 °C. Use desiccant while printing."
+  }
+ ],
+ "anneal": [
+  {
+   "name": "PLA, PLA+",
+   "hold": "55 °C",
+   "time": "6 h"
+  },
+  {
+   "name": "PLA made for annealing",
+   "hold": "90 °C",
+   "time": "1 h"
+  },
+  {
+   "name": "ABS",
+   "hold": "85 °C",
+   "time": "4 h"
+  },
+  {
+   "name": "ASA",
+   "hold": "90 °C",
+   "time": "4 h"
+  },
+  {
+   "name": "PC",
+   "hold": "90 °C",
+   "time": "2 h"
+  },
+  {
+   "name": "Nylon (PA6, PA12)",
+   "hold": "90 °C",
+   "time": "8 h"
+  },
+  {
+   "name": "PA-CF, PA-GF",
+   "hold": "100 °C",
+   "time": "8 h"
+  },
+  {
+   "name": "PAHT-CF, PPA-CF",
+   "hold": "100 °C",
+   "time": "10 h"
+  },
+  {
+   "name": "PET-CF, PET-GF",
+   "hold": "80, then 100 °C",
+   "time": "1 h, then 14 h"
+  }
+ ]
+}

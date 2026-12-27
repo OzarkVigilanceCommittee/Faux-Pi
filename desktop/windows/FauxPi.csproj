@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishTrimmed>false</PublishTrimmed>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en-US</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Faux Pi</AssemblyName>
+    <RootNamespace>FauxPi</RootNamespace>
+    <Product>Faux Pi</Product>
+    <AssemblyTitle>Faux Pi</AssemblyTitle>
+    <Description>A Windows fork of Faux Pi by OzarkVigilanceCommittee</Description>
+    <Copyright>Faux Pi by OzarkVigilanceCommittee, used with permission. Not affiliated with Creality.</Copyright>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DefineConstants Condition="'$(Simulator)'=='1'">$(DefineConstants);SIMULATOR</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Only the window parts of the Windows App SDK. The full package adds AI, search and widgets, which this app doesn't use. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
+    <PackageReference Include="System.Management" Version="10.0.16" />
+    <PackageReference Include="System.Drawing.Common" Version="10.0.16" />
+    <Content Include="app.ico" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="content.json" LogicalName="content.json" />
+  </ItemGroup>
+</Project>
