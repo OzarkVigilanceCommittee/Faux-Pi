@@ -32,7 +32,7 @@ THE COMMANDS
   bash fauxpi.sh update   puts this kit's build on the dryer over the cable
   bash fauxpi.sh undo     puts back the build from before the last update
   bash fauxpi.sh map      heater limit map; needs the log window open in a
-                          second terminal
+                          second terminal, and /allow heat typed there
   bash fauxpi.sh graphs   graph pages from one day's log
   bash fauxpi.sh ports    lists the USB serial ports
 

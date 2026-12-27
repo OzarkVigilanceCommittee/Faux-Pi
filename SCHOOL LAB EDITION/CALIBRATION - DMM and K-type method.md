@@ -1,6 +1,6 @@
 # Per-chamber calibration with a multimeter and a K-type thermocouple
 
-Faux Pi V8.15(b), Creality Space Pi X4 Lite. You don't need AI or programming. You need a multimeter that can read a K-type thermocouple, about 2–4 hours (mostly waiting) and a calculator or spreadsheet.
+Faux Pi V8.15.1(b), Creality Space Pi X4 Lite. You don't need AI or programming. You need a multimeter that can read a K-type thermocouple, about 2–4 hours (mostly waiting) and a calculator or spreadsheet.
 
 > [!TIP]
 > **Easier Option in This Beta Kit**
@@ -32,7 +32,7 @@ The kit ships with the test unit's values, which may be wrong for your dryer. Th
 > [!WARNING]
 > **Don't Change the Values File While You Measure**
 >
-> The display already includes the per-chamber correction on the dryer. Step 7 takes that correction back out using the numbers in `tools\per_chamber_calibration.txt`, so leave that file alone until step 7 has run. Doing the math by hand? Each chamber's uncorrected reading is **S = (display + offset) ÷ scale − 50**, with that chamber's two numbers from the file.
+> The display already includes the per-chamber correction on the dryer. Step 7 takes that correction back out using the numbers in `tools\per_chamber_calibration.txt`, so leave that file alone until step 7 has run. Steps 3 and 4 note at the end of the file which values are on the dryer. Doing the math by hand? Each chamber's uncorrected reading is **S = (display + offset) ÷ scale − 50**, with that chamber's two numbers from the file.
 
 ## 3. Check the probe (5 minutes)
 
@@ -186,7 +186,7 @@ a = 1509.99 ÷ 1520.84 = **0.9929**, b = 57.40 − 0.9929 × 60.17 = **−2.34**
    R,40,PC,39.2
    ```
 
-3. Save and close Notepad. Step 7 prints the fit for each chamber and its worst error, then saves `tools\per_chamber_calibration.txt`. The previous file is kept as `.previous.txt`.
+3. Save and close Notepad. Step 7 prints the fit for each chamber and its worst error, then saves `tools\per_chamber_calibration.txt`. The previous file is kept as `.previous.txt`. Found a typo? Fix it in the list and run step 7 again: your readings are still converted with the values that were on the dryer when you took them.
 
 4. Unplug the dryer, connect the ST-Link and run step **4** (Flash the mod) from the menu. Your values become the starting values; step 4 clears any on-screen points, because they were corrections to the old values.
 
@@ -277,4 +277,4 @@ Python 3:            python3 -c "import struct; print(struct.pack('<f', 59.36770
 
 After flashing, read the chip back and compare it with your edited file; the kit's step 4 does this automatically. If anything misbehaves, flash your untouched dump back.
 
-Faux Pi V8.15(b) (2026-12-24), by OzarkVigilanceCommittee. © 2026 OzarkVigilanceCommittee, CC BY 4.0 (LICENSE-DOCS.txt); the kit's code is MIT. Method developed on one test unit. Your results help: include your points in TEST REPORT.txt (step 6). Inspired by the original 90 °C mod by Alexey Verhogladov, https://github.com/verhogladov/creality-dryer-flasher
+Faux Pi V8.15.1(b) (2026-12-27), by OzarkVigilanceCommittee. © 2026 OzarkVigilanceCommittee, CC BY 4.0 (LICENSE-DOCS.txt); the kit's code is MIT. Method developed on one test unit. Your results help: include your points in TEST REPORT.txt (step 6). Inspired by the original 90 °C mod by Alexey Verhogladov, https://github.com/verhogladov/creality-dryer-flasher

@@ -11,11 +11,11 @@ A free firmware kit that takes the **Creality Space Pi X4 Lite** filament dryer 
 75 °C to **90 °C**, with optional 95 and 100 °C levels.
 
 <p align="center">
-  <a href="https://github.com/OzarkVigilanceCommittee/Faux-Pi/releases/download/v8.15-beta/FauxPi-V8.15b.zip"><img src="docs/images/download-button.svg" alt="Download the kit" width="420"></a>
+  <a href="https://github.com/OzarkVigilanceCommittee/Faux-Pi/releases/download/v8.15.1-beta/FauxPi-V8.15.1b.zip"><img src="docs/images/download-button.svg" alt="Download the kit" width="420"></a>
   <br>
-  <b>FauxPi-V8.15b.zip</b> · public beta, 2026-12-24 · 16 MB · Windows, Linux and macOS
+  <b>FauxPi-V8.15.1b.zip</b> · public beta, 2026-12-27 · 16 MB · Windows, Linux and macOS
   <br>
-  <a href="https://github.com/OzarkVigilanceCommittee/Faux-Pi/releases/tag/v8.15-beta">What's new in this version</a>
+  <a href="https://github.com/OzarkVigilanceCommittee/Faux-Pi/releases/tag/v8.15.1-beta">What's new in this version</a>
 </p>
 
 > [!CAUTION]
@@ -52,7 +52,7 @@ choices, why the kit exists, how it works, how it's tested and what keeps it saf
 **Same Pi, Hotter Oven.** Faux Pi is made and tested by OzarkVigilanceCommittee. The factory firmware
 stops at 75 °C; Faux Pi goes hotter and lets you calibrate each chamber.
 
-> **Status: public beta (V8.15(b)).** Tested mostly on one dryer, the developer's. Yours may behave
+> **Status: public beta (V8.15.1(b)).** Tested mostly on one dryer, the developer's. Yours may behave
 > differently, so please [send a test report](https://github.com/OzarkVigilanceCommittee/Faux-Pi/issues/new/choose).
 
 ## How it's tested

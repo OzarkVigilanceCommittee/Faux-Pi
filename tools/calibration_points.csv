@@ -1,10 +1,10 @@
 # Thermocouple calibration points - one line per reading.
 # chamber   : L or R
 # display   : temperature the dryer's display showed once settled (= the setting)
-# flashed   : what was on the dryer when you measured: PC = the kit's step 4 build
-#             with the values currently in per_chamber_calibration.txt and NO
-#             on-screen points saved (measure BEFORE you run step 7 or change that
-#             file); 0 = factory firmware; another number = an old single offset.
+# flashed   : what was on the dryer when you measured: PC = what's on it now, with NO
+#             on-screen points saved (steps 3 and 4 remember its values, so you can fix
+#             a typo and run step 7 again); 0 = factory firmware; another number = an
+#             old single offset.
 # measured  : your thermocouple reading of the chamber air, corrected with the
 #             ice-bath probe check
 # Full method: "CALIBRATION - DMM and K-type method.pdf" in the kit folder.

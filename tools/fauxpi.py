@@ -279,6 +279,7 @@ def keep_onscreen_points(buf):
 
     def plain(b):
         return uartstat.without(j26cmd.without(safetystops.without(b)))
+    import dryercal  # noqa: E402
     onscreen = oscal.is_patched(plain(buf))
     if not onscreen and not safetystops.is_new(buf):
         return buf
@@ -296,6 +297,8 @@ def keep_onscreen_points(buf):
         say("  Keeping the heater limits this dryer found: " + heaterlimits.text(heaterlimits.read(heaterlimits.area(current))), GREEN)
     if not onscreen:
         return buf
+    for ln in dryercal.warn_if_lost(current, buf):
+        say(ln, YEL)
     page = current[oscal.REC_OFF:heaterlimits.OFF]                  # the points' half of the page
     pts = oscal.read_points(page) if oscal.is_patched(plain(current)) else None
     new_base = oscal.base_values(buf)
@@ -317,7 +320,19 @@ def keep_onscreen_points(buf):
     return buf
 
 
+def check_factory(path):
+    """Restore writes this file as factory firmware: refuse a copy that was damaged or changed on disk."""
+    import check_backup  # noqa: E402
+    r = check_backup.build_mod_from(bytes(load_image(path)))
+    if r is None or r[0]:
+        fail(f"  [X] {os.path.basename(path)} is damaged: it isn't factory firmware any more.\n"
+             "      Nothing was written. Rename that file, then run step 3 (back up + check): it makes\n"
+             "      a new factory copy from the dryer. Then run this step again.")
+
+
 def cmd_write(args):
+    if os.path.basename(args.image).upper() == "MY_FACTORY_BACKUP.BIN":
+        check_factory(args.image)
     image = bytes(keep_onscreen_points(with_calibration(load_image(args.image), args.calibrate)))
     say("")
     say("  =====================================================================", RED)
@@ -365,6 +380,8 @@ def cmd_write(args):
             fail("  [X] Writing failed. Re-seat the wires and run this step again.\n"
                  "      (A half-written dryer is fine: it can always be flashed again.)")
         say("  [OK] Verified: all 131072 bytes match.", GREEN)
+        import dryercal  # noqa: E402
+        dryercal.remember(image)
         return 0
     finally:
         fresh(tmp, back)

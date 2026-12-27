@@ -27,6 +27,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kitlog  # noqa: E402
 from ui import GREEN, YEL, RED, RST  # noqa: E402
 
 LEGACY_FILES = ("MY_FACTORY_BACKUP.bin", "MY_MOD_90C.bin", "MY_MOD_90C_PERCHAMBER.bin",
@@ -53,11 +54,15 @@ def board_id(id_path):
     return "B-" + uid.hex().upper()
 
 
-def ask(prompt):
+def ask(prompt, private=False):
     try:
+        if private:
+            kitlog.private = True
         return input(prompt)
     except EOFError:
         return ""
+    finally:
+        kitlog.private = False
 
 
 def fallback_id():
@@ -72,9 +77,11 @@ def fallback_id():
 
 def label_of(folder):
     try:
-        return clean(open(os.path.join(folder, "label.txt"), encoding="utf-8").read())
+        label = clean(open(os.path.join(folder, "label.txt"), encoding="utf-8").read())
     except OSError:
         return ""
+    kitlog.hide(label)          # it can be somebody's name, and people send the logs on
+    return label
 
 
 def legacy_present(root):
@@ -154,7 +161,7 @@ def cmd_select(id_path, root, out_bat, new):
         os.makedirs(folder)
         print()
         print(f"  New board: {bid}")
-        label = clean(ask("  Label for it, e.g. customer name or order number (Enter to skip): "))
+        label = clean(ask("  Label for it, e.g. customer name or order number (Enter to skip): ", private=True))
         if label:
             with open(os.path.join(folder, "label.txt"), "w", encoding="utf-8") as f:
                 f.write(label + "\n")
@@ -207,6 +214,5 @@ def main():
 
 
 if __name__ == "__main__":
-    import kitlog
     kitlog.start()            # copies this run's output to the board's session_log.txt
     sys.exit(main())

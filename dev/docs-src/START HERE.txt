@@ -1,4 +1,4 @@
-FAUX PI V8.15(b) (2026-12-24)
+FAUX PI V8.15.1(b) (2026-12-27)
 Creality Space Pi X4 Lite, 90 C mod (95 and 100 C heat levels too)
 =================================================
 PUBLIC BETA by OzarkVigilanceCommittee.
@@ -25,6 +25,8 @@ calibration built in, then a choice of heat level:
   Crispy           95 C   tested
   Extra Crispy    100 C   tested (both chambers at once; 120+ hours of long-term runs at 100 C)
 It also adds the ALWAYS ON drying timer (see "ALWAYS ON TIMER.pdf").
+New in V8.15.1(b): safety fixes in the computer tools. The dryer's program is the same as
+in V8.15(b). See docs\VERSION.txt.
 New in V8.15(b): the dryer notices a heater that switches itself off at high
 heat and stays under that temperature, a heater test on the screen (see "HEATER
 TEST.pdf"), and a fault stops only its own chamber.

@@ -15,12 +15,15 @@ Each chamber gets three runs up to a setting of 100 C, EMPTY, lid closed:
 In the first two, the power then goes up and down in small steps so the heater stays at about 128 C while the
 chamber gets warmer. The power that does it is the limit at that chamber temperature.
 
-This tool only writes commands into send-to-dryer.txt and reads the J26 FULL log. The dryer itself ends the
+This tool only writes commands into send-to-dryer.txt and reads the J26 FULL log. The log window takes them after you
+typed  /allow heat  there. The dryer itself ends the
 fixed power at a 135 C heater, near the setting, and 60 s after the last command, and every safety stop
-stays on. If the log stops, a fault shows, the heater switches itself off or anything looks wrong, the tool
+stays on. The dryer only gets 10 minutes of run time at once, renewed every minute: if this tool, the log or the
+laptop goes away, the dryer's own timer switches the heat off within 10 minutes. Closing this window stops the
+chamber too. If the log stops, a fault shows, the heater switches itself off or anything looks wrong, the tool
 stops the chamber and ends. A heater that switched itself off is written into HEATER CUTOUTS.csv.
 128 C: on the developer's dryer the left heater switched itself off at 130.7 C at full power."""
-import csv, datetime, os, sys, time
+import csv, datetime, os, sys, threading, time
 
 GOAL, TOPT = 127.0, 128.0       # heater: where the steps aim, and the forecast that lowers the power
 SETTING = 100
@@ -30,6 +33,7 @@ LOOK, LOOK_FULL = 90.0, 35.0    # s, how far ahead the forecast looks (at full p
 STEPS, STEP_S = (25, 30, 35, 40, 45), 300      # the steps run: % power, s each
 COOL, SOAK, SOAK_S = 35.0, 75, 40 * 60
 MAX_RIDE = 100 * 60             # s
+KEEP, RENEW = 10, 60            # minutes of run time given at once; s between renewals
 
 class Stopped(Exception): pass
 
@@ -57,11 +61,18 @@ class Cutout:
 class Ride:
     """One chamber's steps. step(row) is called for every log row and returns the commands to send.
     row: t (s), air (reading C), heater C, target C (0 = off), power %, fan, faults"""
-    def __init__(self, side, kind, minutes=150):
+    def __init__(self, side, kind, minutes=KEEP):
         self.side, self.kind, self.minutes = side, kind, minutes
         self.phase, self.p, self.sent, self.since, self.t0 = 'check', 0, -1e9, 0.0, None
         self.hist, self.rows, self.done, self.words, self.wait_said = [], [], False, '', False
-        self.watch, self.cutout = Cutout(), None
+        self.watch, self.cutout, self.started = Cutout(), None, None
+    def step(self, r):
+        """One log row -> the commands to send. Keeps the dryer's own timer a few minutes ahead, never more."""
+        t, cmds = r['t'], self.run(r)
+        if any(c.startswith('/start') for c in cmds): self.started = self.renewed = t
+        elif self.started is not None and not self.done and t - self.renewed >= RENEW:
+            self.renewed = t; cmds = cmds + ['/time %s %d' % (self.side, self.minutes)]
+        return cmds
     def trend(self):
         """Heater now and its change per second, from the last 40 s."""
         h = [x for x in self.hist if x[0] > self.hist[-1][0] - 40]; n = len(h)
@@ -72,7 +83,7 @@ class Ride:
     def set(self, t, p):
         self.p, self.sent, self.since = p, t, t
         return ['/power %s %d' % (self.side, p)]
-    def step(self, r):
+    def run(self, r):
         t, air, heat = r['t'], r['air'], r['heater']
         if r['faults']: raise Stopped('the dryer reports fault %d' % r['faults'])
         if self.t0 is None: self.t0 = t
@@ -175,14 +186,87 @@ class Tail:
 
 def say(text): print('%s  %s' % (datetime.datetime.now().strftime('%H:%M:%S'), text), flush=True)
 
-def send(folder, lines, wait=20):
-    """Into send-to-dryer.txt; the J26 log window takes it within a second or two. False = nobody took it."""
+CLOSING = threading.Event()     # this window is being closed: from here on only its stop goes out
+BUSY = threading.RLock()
+
+def refused(folder): return os.path.exists(os.path.join(folder, 'send-to-dryer.refused.txt'))
+
+def send(folder, lines, wait=20, last=False):
+    """Into send-to-dryer.txt; the J26 log window takes it within a second or two. True = it took all of it.
+    False = nobody took it (then it is removed again, so it can't start heat later), or it was refused: refused()."""
     p = os.path.join(folder, 'send-to-dryer.txt'); t = time.time()
-    while os.path.exists(p):
-        if time.time() - t > wait: return False
-        time.sleep(.3)
-    with open(p + '.new', 'w', encoding='utf-8') as f: f.write('\n'.join(lines) + '\n')
-    os.replace(p + '.new', p); return True
+    def taken(end):
+        while os.path.exists(p) or os.path.exists(p + '.taken'):
+            if time.time() > end or (CLOSING.is_set() and not last): return False
+            time.sleep(.1)
+        return True
+    free = taken(t + (1.5 if last else wait))
+    with BUSY:
+        if CLOSING.is_set() and not last: return False
+        if not free and not last: return False              # (the last stop goes first, whatever is waiting there)
+        for i in range(10):         # Windows: a virus scanner or a sync program can hold a file for a moment
+            try:
+                with open(p + '.new', 'w', encoding='utf-8') as f: f.write('\n'.join(lines) + '\n')
+                os.replace(p + '.new', p); break
+            except OSError:
+                if i == 9: return False
+                time.sleep(.1)
+    if taken(time.time() + (2.5 if last else wait)): return not refused(folder)
+    if not any(l.startswith('/stop') for l in lines) and not CLOSING.is_set():
+        try: os.remove(p)
+        except OSError: pass
+    return False
+
+def off_words(ok):
+    return ('The dryer says this chamber is off.' if ok else
+            "THE STOP IS NOT CONFIRMED. Turn this chamber off on the dryer itself. If you can't, its own timer switches the heat off within %d minutes." % KEEP)
+
+def stop(folder, side, tail, sleep=time.sleep, sent=False):
+    """Heat off, and True only when the dryer's own status shows it."""
+    try:
+        if not sent: send(folder, ['/power %s normal' % side, '/stop %s' % side])
+    except OSError: pass
+    for i in range(20):
+        sleep(1)
+        try: rows = list(tail.rows())
+        except OSError: rows = []
+        if rows and not rows[-1]['target']: return True
+        if i == 9:
+            try: send(folder, ['/stop %s' % side], 5)       # once more
+            except OSError: pass
+    return False
+
+ACTIVE = []                     # (log folder, chamber) while a run of this tool may be heating
+
+def closing():
+    """Windows is closing this window: the stop has to go out now, there are only a few seconds."""
+    CLOSING.set()
+    with BUSY: runs = list(ACTIVE)
+    for folder, side in runs:
+        try: send(folder, ['/power %s normal' % side, '/stop %s' % side, 'heater limit map: its window was closed'], last=True)
+        except OSError: pass
+
+def catch_close():
+    """Closing the window stops the chamber too. macOS and Linux: like Ctrl+C. Windows: a handler of its own."""
+    if os.name != 'nt':
+        import j26host
+        j26host.close_is_ctrl_c(); return
+    import ctypes
+    def on_event(ev):
+        if ev in (1, 2, 5, 6): closing()                    # Ctrl+Break, window closed, log off, shut down
+        return 0
+    catch_close.keep = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_uint)(on_event)
+    ctypes.windll.kernel32.SetConsoleCtrlHandler(catch_close.keep, 1)
+
+def ask_allowed(folder, wait=300):
+    """The log window only takes heat commands from a file after /allow heat. Waits for that. False = no."""
+    end = time.time() + wait; told = False
+    while True:
+        if send(folder, ['/allow ask heat']): return True
+        if not refused(folder): print('The J26 log window does not answer. Open it first ("Start the J26 log"), then start this again.'); return False
+        if not told: told = True; say('Waiting for your OK: in the J26 LOG WINDOW type  /allow heat  and press Enter.')
+        if time.time() > end: print('No OK after %d minutes. Nothing was sent.' % (wait // 60)); return False
+        time.sleep(3)
 
 def out_file(folder): return os.path.join(folder, 'HEATER LIMIT MAP %s.csv' % datetime.date.today().isoformat())
 
@@ -221,7 +305,7 @@ def result(folder):
         if kind != 'steps' and not edge: print('  the heater never got to its limit, so there is no lower limit to show')
 
 def one(folder, side, kind, tail=None, sleep=time.sleep):
-    r = Ride(side, kind); tail = tail or Tail(folder, side); last = time.time(); said = ''; why = ''
+    r = Ride(side, kind); row = None; tail = tail or Tail(folder, side); last = time.time(); said = ''; why = ''
     say('%s chamber, %s run' % (side, kind))
     try:
         while not r.done:
@@ -230,15 +314,22 @@ def one(folder, side, kind, tail=None, sleep=time.sleep):
                 last = time.time()
                 if r.phase == 'check' and row['other']: raise Stopped('the other chamber is running')
                 cmds = r.step(row)
-                if cmds and not send(folder, cmds): raise Stopped('the J26 log window does not take commands')
+                if r.started is not None and not ACTIVE: ACTIVE.append((folder, side))
+                if cmds and not send(folder, cmds):
+                    raise Stopped('the J26 log window refused a command (type /allow heat there)' if refused(folder) else 'the J26 log window does not take commands')
                 if r.words != said: said = r.words; say('%s (chamber %.1f C, heater %.1f C)' % (said, row['air'], row['heater']))
                 if r.done: break
             if time.time() - last > 15: raise Stopped('no new lines in the J26 log for 15 s')
-    except (Stopped, KeyboardInterrupt, OSError) as e:
-        why = str(e) or 'closed by you'
-        try: send(folder, ['/power %s normal' % side, '/stop %s' % side])
-        except OSError: pass
+    except (KeyboardInterrupt, Exception) as e:             # whatever went wrong: the heat goes off
+        why = str(e) or ('closed by you' if isinstance(e, KeyboardInterrupt) else repr(e))
         say('STOPPED: %s' % why)
+        if r.started is None: say('This tool had not started the chamber, so it sent no stop.')
+        elif isinstance(e, Stopped) and row and not row['target'] and time.time() - last < 5 and row['t'] - r.started > 15:
+            say('The chamber is off already. Its message stays on the screen: read it there.')       # /stop would clear it
+        else: say(off_words(stop(folder, side, tail, sleep)))
+    else:
+        if not stop(folder, side, tail, sleep, sent=True): why = 'the last stop was not confirmed'; say(off_words(False))
+    if r.started is None or not CLOSING.is_set(): ACTIVE.clear()
     if r.rows: save(folder, r)
     if r.cutout: save_cutout(folder, r)
     return why
@@ -246,14 +337,15 @@ def one(folder, side, kind, tail=None, sleep=time.sleep):
 def main(argv):
     here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
     import fauxpi_bridge as fb
-    if os.name != 'nt': fb.j26host.close_is_ctrl_c()      # closing the terminal window stops the chamber too, like Ctrl+C
+    catch_close()                                         # closing this window stops the chamber too
     folder = fb.default_logs() if not os.environ.get('FAUXPI_LOGS') else os.environ['FAUXPI_LOGS']
     a = [x.lower() for x in argv] or ['both']
     if a[0] == 'result': result(folder); return 0
     if a[0] not in ('left', 'right', 'both') or (len(a) > 1 and a[1] not in ('cold', 'warm', 'steps')): print(__doc__); return 2
+    if not ask_allowed(folder): return 1
     for side in (('left', 'right') if a[0] == 'both' else (a[0],)):
         for kind in ((a[1],) if len(a) > 1 else ('cold', 'warm', 'steps')):
-            if one(folder, side, kind): print('Nothing more is sent. The chamber was told to stop: check its screen.'); return 1
+            if one(folder, side, kind): print('Nothing more is sent. Look at the dryer\'s screen.'); return 1
     result(folder); return 0
 
 if __name__ == '__main__': sys.exit(main(sys.argv[1:]))

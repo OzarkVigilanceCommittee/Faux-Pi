@@ -130,16 +130,22 @@ class Handler(BaseHTTPRequestHandler):
         if isinstance(body, str): body = body.encode()
         self.send_response(code); self.send_header('Content-Type', ctype)
         self.send_header('Cache-Control', 'no-store'); self.send_header('Content-Length', str(len(body)))
+        self.send_header('X-Frame-Options', 'DENY')      # no other page may show the buttons inside itself
         self.end_headers(); self.wfile.write(body)
     def ok_host(self):
         return (self.headers.get('Host') or '').split(':')[0] in ('127.0.0.1', 'localhost')
+    def ok_origin(self):
+        """Browsers name the page a request comes from. Only this panel's own page may use it."""
+        o = self.headers.get('Origin')
+        return o is None or o in ('http://%s:%d' % (h, self.pp.port) for h in ('127.0.0.1', 'localhost'))
     def do_GET(self):
-        if not self.ok_host(): return self.send(403, 'local only', 'text/plain')
+        if not self.ok_host() or not self.ok_origin(): return self.send(403, 'local only', 'text/plain')
         path, _, q = self.path.partition('?')
         if path in ('/', '/index.html'):
             try: return self.send(200, open(self.pp.page, 'rb').read(), 'text/html; charset=utf-8')
             except OSError: return self.send(404, 'panel.html is missing next to j26panel.py', 'text/plain')
         if path == '/api/state':
+            if self.headers.get('Sec-Fetch-Site', 'none') not in ('none', 'same-origin'): return self.send(403, 'refused', 'text/plain')
             since = -1
             for kv in q.split('&'):
                 if kv.startswith('since='):
@@ -148,7 +154,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, json.dumps(self.pp.state(since)))
         self.send(404, 'not found', 'text/plain')
     def do_POST(self):
-        if not self.ok_host() or 'application/json' not in (self.headers.get('Content-Type') or ''):
+        # The exact type: a page elsewhere may send "text/plain; application/json" without the browser asking us first.
+        if not self.ok_host() or not self.ok_origin() or \
+                (self.headers.get('Content-Type') or '').split(';')[0].strip().lower() != 'application/json':
             return self.send(403, 'refused', 'text/plain')
         n = min(int(self.headers.get('Content-Length') or 0), 2048)
         try: r = json.loads(self.rfile.read(n) or b'{}')

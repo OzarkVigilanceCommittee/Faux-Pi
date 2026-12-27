@@ -264,6 +264,13 @@ MACOS
     Before V8.5.1, setup's USB-rule question crashed on the Mac's older bash,
     and the menu showed "FAUX PI unknown". Both fixed.
 
+J26 LOG WINDOW ON V8.14(b) AND V8.15(b) (fixed in V8.15.1(b))
+  - While the log window was open, a page from another website could press the
+    dryer's buttons through the remote panel. Current versions of Chrome ask
+    before a website may do that. Any program could also start heat by leaving a
+    file in the logs folder. Use V8.15.1(b) or later. The dryer's
+    program is the same, so there's no need to flash again.
+
 J26 CABLE ON MACOS AND LINUX (new in V8.15(b))
   - Log, commands, phone page, remote panel, updates, undo and the heater map
     run from bash fauxpi.sh. Tested on Linux with simulated dryers and adapters,
