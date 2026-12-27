@@ -66,7 +66,7 @@ HEATERS THAT SWITCH THEMSELVES OFF (new in V8.15(b))
   - On one tester's dryer the heaters switch themselves off for about a minute at
     high heat, without an E code, and come back by themselves. At 100 C this can happen dozens of
     times an hour on kits up to V8.14(b). The dryer stays safe, but it heats
-    unevenly. The developer's own dryer has done it once, in a test that forced
+    unevenly. The developer's own dryer has done it twice, in tests that forced
     full power (see below), and never in normal drying.
   - This build notices it and stays under that temperature. In simulation that takes 1 to 3
     cutouts, then one now and then. A dryer like that may hold less than 100 C:
@@ -122,7 +122,7 @@ SERIAL PORT J26
     firmware updates. Nothing can reach it without wires on that header. The
     laptop tools for it are optional. Read J26 GUIDE.pdf first.
   - The macOS and Linux versions of those tools have only been tried with a
-    pretend adapter, not with a real one.
+    simulated adapter, not with a real one.
   - Updates over J26: five updates and one undo passed on the developer's
     dryer, one of them right after a hot run. With the adapter pulled out, or
     the dryer unplugged, while an update was arriving, the old version came
@@ -266,7 +266,7 @@ MACOS
 
 J26 CABLE ON MACOS AND LINUX (new in V8.15(b))
   - Log, commands, phone page, remote panel, updates, undo and the heater map
-    run from bash fauxpi.sh. Tested on Linux with pretend dryers and adapters,
+    run from bash fauxpi.sh. Tested on Linux with simulated dryers and adapters,
     also with bash 3.2 (the version on a Mac) and Python 3.8. Not tested yet:
     a real adapter or dryer on Linux, and any Mac.
   - A closed laptop lid still puts the computer to sleep. The log then stops,

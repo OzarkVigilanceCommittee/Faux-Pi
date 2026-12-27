@@ -10,9 +10,9 @@ run, stop the chamber right away. It applies to Faux Pi V8.8(b) and older too. V
 
 ## How it was found
 
-I was adding a longer fan run after a heating job. While the AI tool checked that change in an
-emulator, it found that a quick restart could turn the fan off. The factory firmware behaved
-the same way in the emulator.
+I was adding a longer fan run after a heating job. A check of that change in an emulator
+showed that a quick restart could turn the fan off. The factory firmware behaved the same way in
+the emulator.
 
 An emulator isn't a dryer, so I tried it on mine.
 

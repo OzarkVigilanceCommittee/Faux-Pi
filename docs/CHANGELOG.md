@@ -4,6 +4,8 @@ The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
 
 ## Beta series
 
+- **Unreleased (documents only):** new FAQ, on GitHub and as a PDF: the choices from mild to wild and how to
+  turn back, why the kit exists, how it works, how it's tested and what keeps it safe. Nothing changes on the dryer.
 - **V8.15(b), 2026-12-24 (current, public beta):** a dryer whose heater switches itself off at high heat notices
   it and stays under that temperature. A heater test on the dryer's screen finds that limit in about an
   hour per chamber. E1 to E5 stop only their own chamber. The J26 tools also run on macOS and Linux, and a new one
