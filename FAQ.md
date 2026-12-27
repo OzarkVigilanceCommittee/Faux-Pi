@@ -85,7 +85,7 @@ Wireless flashing, with no cable from the dryer to the computer, is in progress.
 
 ### Will I lose my calibration?
 
-Not when you only change the heat level. Your points stay as long as the kit's starting values are the same, and the kit tells you if it has to clear them. Restoring the factory program removes them.
+Not when you only change the heat level. Your points stay as long as the kit's starting values are the same, and the kit tells you if it has to clear them. Restoring the factory program removes them. If you calibrated with readings on the computer, copy `tools/per_chamber_calibration.txt` into a new kit along with your `backups` folder. The kit warns you before it replaces your own values with its starting values.
 
 ### Can I go all the way back to the factory program?
 

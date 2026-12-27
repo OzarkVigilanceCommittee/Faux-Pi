@@ -27,6 +27,8 @@ _WIN_USERS = re.compile(r"(?i)\b[A-Z]:[\\/]+Users[\\/]+(?:[^\\/\r\n\"'<>|]+(?=[\
 _NIX_USERS = re.compile(r"(?<![\w.])/(?:home|Users)/[^/\s\"']+")
 _USER = (os.environ.get("USERNAME") or os.environ.get("USER") or "").strip()
 _state = {"on": False, "partial": ""}
+_hidden = []                                   # words for the screen only, e.g. a dryer's label
+private = False                                # True while an answer that stays out of the log is typed
 
 
 def enabled():
@@ -50,6 +52,11 @@ def _pending(name):
     return os.path.join(tempfile.gettempdir(), name)
 
 
+def hide(word):
+    if len(word) > 2 and word not in _hidden:
+        _hidden.append(word)
+
+
 def _clean(text):
     """No color codes, and no user name: every user-folder path becomes %USERPROFILE%,
     and the account name itself becomes <user> wherever else it shows up."""
@@ -60,6 +67,8 @@ def _clean(text):
     text = _NIX_USERS.sub("%USERPROFILE%", text)
     if len(_USER) > 2:
         text = re.sub(r"(?i)(?<![\w])" + re.escape(_USER) + r"(?![\w])", "<user>", text)
+    for word in _hidden:
+        text = text.replace(word, "<label>")
     return text
 
 
@@ -149,7 +158,8 @@ def start():
 
     def logged_input(prompt=""):
         answer = real_input(prompt)
-        _feed(f"  [typed: {answer}]\n")        # the prompt itself is already on the line
+        shown = "<label>" if private and answer.strip() else answer
+        _feed(f"  [typed: {shown}]\n")         # the prompt itself is already on the line
         return answer
     builtins.input = logged_input
 

@@ -389,8 +389,20 @@ def points_tests():
         RESULTS.append(("On-screen points tests ran", False, [p.stdout[-800:] + p.stderr[-800:]]))
 
 
+def calibration_tests():
+    """Step 7 converts readings with the values on the dryer; restore checks its file; labels stay out of logs."""
+    r = subprocess.run([sys.executable, "-u", os.path.join(KIT, "dev", "ci", "test_calibration.py")],
+                       capture_output=True, text=True, errors="replace")
+    print(r.stdout + r.stderr, flush=True)
+    for line in r.stdout.splitlines():
+        if line.startswith(("PASS  ", "FAIL  ")):
+            RESULTS.append(("Calibration: " + line[6:], line.startswith("PASS"), [] if line.startswith("PASS") else ["see above"]))
+    if r.returncode != 0 and not any(n.startswith("Calibration") and not ok for n, ok, _ in RESULTS):
+        RESULTS.append(("Calibration tests ran", False, [(r.stdout + r.stderr)[-1500:]]))
+
+
 def j26_posix_tests():
-    """macOS and Linux: the J26 log window, map, graphs and ports, against a pretend adapter."""
+    """macOS and Linux: the J26 log window, map, graphs and ports, against a simulated adapter."""
     r = subprocess.run([sys.executable, "-u", os.path.join(KIT, "dev", "ci", "test_j26_posix.py")],
                        capture_output=True, text=True, errors="replace", timeout=600)
     print(r.stdout + r.stderr, flush=True)
@@ -409,6 +421,7 @@ def main():
     static_tests()
     core_tests(setup="--no-setup" not in args)
     points_tests()
+    calibration_tests()
     j26_test()
     if not WIN:
         j26_posix_tests()

@@ -2,7 +2,7 @@
 
 What I tested, what failed and what I changed because of it. Updated 24 December 2026.
 
-**Read this first.** Almost everything here is from **one dryer, mine**. Public release: V8.15(b).
+**Read this first.** Almost everything here is from **one dryer, mine**. Public release: V8.15.1(b).
 Builds marked *dev* are development builds that only my dryer has run. V8.14.dev is the build that
 became V8.14(b), and V8.15.dev became V8.15(b). "Simulated" means a computer
 model or an emulator, not a dryer.

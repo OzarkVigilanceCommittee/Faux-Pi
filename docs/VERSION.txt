@@ -10,6 +10,27 @@ moves to release-candidate (RC) status once testing is done.
 
 BETA SERIES
 
+V8.15.1(b) (2026-12-27)  - PUBLIC BETA (FauxPi-V8.15.1b.zip)
+  SAFETY FIXES IN THE COMPUTER TOOLS. The dryer's program is the one from V8.15(b);
+  only the version name stored with it differs, so there's no need to flash again.
+  Tested with simulated dryers only.
+  - Remote panel: only its own page can use it. In V8.14(b) and V8.15(b) a page from
+    another website could press the dryer's buttons while the J26 log window was
+    open. Current versions of Chrome ask before a website may do that.
+  - Command file (send-to-dryer.txt): until you type /allow heat or /allow all in the
+    log window, a file can only stop a chamber, ask questions and add notes.
+  - Heater limit map: it asks for /allow heat first, and closing its window stops
+    the chamber.
+  - Step 7 converts PC readings with the values on the dryer, not the ones it saved
+    last. Running it twice, or fixing a typo, no longer adds the correction again.
+  - Step 4 says so before it replaces your own starting values with the kit's, for
+    example on another computer. The J26 update stops instead.
+  - Step 5 checks the factory backup again and refuses a damaged one.
+  - A dryer's label is no longer written to session_log.txt.
+  - Setup (step 1): when a website doesn't answer, it gets only the dryer chip's
+    files, or uses the copy already on the computer, and says so if nothing answers.
+  - The FAQ is in the kit as a PDF.
+
 V8.15(b) (2026-12-24)  - PUBLIC BETA (FauxPi-V8.15b.zip)
   EACH DRYER FINDS ITS OWN HEATER LIMITS. Built from V8.15.dev: the dryer program is
   the one tested on the developer's dryer on 2026-12-23 and 12-24 (empty chambers);

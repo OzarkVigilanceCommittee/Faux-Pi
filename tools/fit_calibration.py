@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kitlog  # noqa: E402
 kitlog.start()                # copies this tool's output to the board's session_log.txt
+import dryercal  # noqa: E402
 import percal  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,7 +22,7 @@ try:
 except ValueError:
     current = dict(percal.DEFAULTS)
 
-pts = {"L": [], "R": []}
+rows, pts, readings = [], {"L": [], "R": []}, set()
 for n, line in enumerate(open(csv_path, encoding="utf-8", errors="replace"), 1):
     line = line.split("#", 1)[0].strip()
     if not line or line.lower().startswith("chamber"):
@@ -36,12 +37,30 @@ for n, line in enumerate(open(csv_path, encoding="utf-8", errors="replace"), 1):
         print(f"  [X] line {n}: chamber must be L or R")
         sys.exit(1)
     disp, meas = float(disp), float(meas)
-    side = "left" if ch == "L" else "right"
     if flashed.upper() == "PC":
-        k, c = current[side + "_scale"], current[side + "_offset"]
-        S = (disp + c) / k - 50.0
+        readings.add(f"{ch}:{disp:g}:{meas:g}")
+        rows.append((ch, disp, None, meas))
     else:
-        S = disp - float(flashed)
+        rows.append((ch, disp, float(flashed), meas))
+
+# PC readings were taken with the values ON THE DRYER. Those are not the ones in the file once
+# step 7 has saved new ones, or the correction would be added twice (see dryercal.py).
+on_dryer = dryercal.on_dryer() or current
+used, before = dryercal.used()
+again = bool(used and readings and 2 * len(readings & before) >= len(readings))
+base = used if again else on_dryer              # the same readings again, for example with a typo fixed
+if readings:
+    print("  Your PC readings are converted with the values " +
+          ("used for them last time:" if again else "on the dryer:"))
+    print(f"    {dryercal.say(base)}")
+for ch, disp, flashed, meas in rows:
+    side = "left" if ch == "L" else "right"
+    if flashed is not None:
+        S = disp - flashed
+    elif base == "factory":
+        S = disp
+    else:
+        S = (disp + base[side + "_offset"]) / base[side + "_scale"] - 50.0
     pts[ch].append((S, meas))
 
 vals, report = {}, []
@@ -81,4 +100,5 @@ with open(percal.CAL_FILE, "w", encoding="utf-8", newline="\r\n") as f:
     f.write("# Previous values saved as per_chamber_calibration.previous.txt\n\n")
     for key in ("left_scale", "left_offset", "right_scale", "right_offset"):
         f.write(f"{key:12s} = {vals[key]:.5f}\n")
+    f.write("\n".join(dryercal.footer(on_dryer, base if readings else None, readings)) + "\n")
 print("  Saved tools\\per_chamber_calibration.txt")

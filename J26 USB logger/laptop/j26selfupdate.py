@@ -4,7 +4,7 @@
 The log window has the cable, so it does the handover itself: it checks that both chambers are off, lets go of the
 cable, runs the kit's own "Update over the J26 cable" step (macOS and Linux: bash fauxpi.sh update; all of its checks stay, only the typed answers are
 filled in), and goes on logging. Every line of the update goes into the J26 LOG as [UPDATE], and the end is always
-one line "[LOGGER] J26 UPDATE RESULT: ...". Typed in the window or sent through send-to-dryer.txt; the phone page
+one line "[LOGGER] J26 UPDATE RESULT: ...". Typed in the window, or sent through send-to-dryer.txt after /allow all; the phone page
 and the remote panel can't start one. If the new build doesn't run steadily, the old one is put back by itself.
 """
 import hashlib, os, re, signal, subprocess, sys, tempfile, threading, time, queue

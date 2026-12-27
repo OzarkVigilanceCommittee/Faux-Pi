@@ -30,6 +30,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.append(os.path.join(HERE, "..", "J26 USB logger", "laptop", "third_party"))
+import dryercal  # noqa: E402
 import j26cmd  # noqa: E402
 import j26updater as upd  # noqa: E402
 import kitlog  # noqa: E402
@@ -452,6 +453,9 @@ def update(link, args, builds, inf):
     if args.job == "undo":
         say(f"  Going back to {name}, from {os.path.basename(source)}.")
     points = check_against(img, now)
+    if args.job == "write" and dryercal.warn_if_lost(now, img):
+        raise Stop("\n".join(dryercal.warn_if_lost(now, img)).replace("Flashing now replaces them", "This update would replace them")
+                   .replace("cancel and put", "put") + "\n      If you do want the kit's own values, use step 4 with the ST-Link.")
     if now[upd.APP:upd.APP_END] == img[upd.APP:upd.APP_END] and inf["ok"]:
         say("  [OK] This build is already on the dryer. Nothing to do.", GREEN)
         go(link)
@@ -470,6 +474,7 @@ def update(link, args, builds, inf):
         raise Stop(f"  [X] VERIFY FAILED: {', '.join(wrong) or 'record'} not as expected. Run this again;\n"
                    f"      your backup is {os.path.basename(path)}.")
     say("  [OK] Verified: every byte of the program matches. Points and settings unchanged.", GREEN)
+    dryercal.remember(back)
     say("  Starting the new build...")
     go(link)
     trouble = unsteady(link)
@@ -603,7 +608,7 @@ def stay_awake(on):
 
 
 def find_port(args):
-    if args.port or os.environ.get("FAUXPI_J26_PORT"):      # the second is for tests: a pretend dryer
+    if args.port or os.environ.get("FAUXPI_J26_PORT"):      # the second is for tests: a simulated dryer
         return args.port or os.environ["FAUXPI_J26_PORT"]
     sys.path.insert(0, os.path.join(HERE, "..", "J26 USB logger", "laptop"))
     import fauxpi_bridge as fb
