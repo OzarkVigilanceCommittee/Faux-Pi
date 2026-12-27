@@ -184,6 +184,7 @@ dryer's own firmware.
 | `tools/` | The patch builders, checks and helpers the steps call |
 | [`GUIDE.md`](GUIDE.md), [`CALIBRATION - DMM and K-type method.md`](CALIBRATION%20-%20DMM%20and%20K-type%20method.md) | The illustrated guide and the thermocouple calibration method, to read here; the PDFs next to them are the kit's copies |
 | [`FAQ.md`](FAQ.md) | Why, how, testing, safety, and how far to go or turn back; the PDF next to it is the kit's copy |
+| [`ROADMAP.md`](ROADMAP.md) | What's planned for the X4 Lite, and in what order |
 | `docs/` | [Tester cover note](docs/TESTER%20COVER%20NOTE.md), test summary, case studies, version history, release notes, credits and technical details |
 | `dev/` | Patch sources and the emulator test suite (needs your own factory dump; none is included) |
 | `branding/` | Logo pack: SVG and PNG, text converted to shapes |
