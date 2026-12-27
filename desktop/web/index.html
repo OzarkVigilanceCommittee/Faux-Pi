@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Faux Pi 3D guide</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<style>
+:root{--bg1:#fffaf1;--bg2:#efe3cf;--ink:#2b1f17;--soft:#6d5b4c;--card:rgba(255,255,255,.86);--line:rgba(43,31,23,.13);--accent:#d9350f;--ok:#2f7d4f;--chip:#fff}
+@media (prefers-color-scheme:dark){:root{--bg1:#2a211b;--bg2:#15100d;--ink:#fff5e6;--soft:#c9b7a4;--card:rgba(40,31,25,.88);--line:rgba(255,245,230,.16);--accent:#ff7a52;--ok:#6fce97;--chip:#3a2d24}}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font:15px/1.5 -apple-system,system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 60% 35%,var(--bg1),var(--bg2));-webkit-user-select:none;user-select:none}
+canvas{position:absolute;inset:0;display:block;outline:none;cursor:grab}canvas:active{cursor:grabbing}
+#card{position:absolute;left:20px;bottom:20px;width:min(390px,calc(100% - 40px));max-height:calc(100% - 40px);overflow:auto;background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:18px;padding:18px 20px 16px;box-shadow:0 12px 34px rgba(0,0,0,.16)}
+#count{font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+h1{font-size:20px;line-height:1.25;margin:2px 0 8px;letter-spacing:-.01em;text-wrap:balance}
+#body p{margin:0 0 8px}#body ul{margin:0 0 8px;padding-left:19px}#body li{margin:3px 0}
+.warn{border-radius:11px;padding:9px 12px;margin:8px 0;background:rgba(217,53,15,.12);color:var(--ink)}.warn b{color:var(--accent)}
+.wire{display:flex;align-items:center;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}.wire:last-child{border:0}.wire i{width:22px;height:7px;border-radius:4px;border:1px solid var(--line);flex:none}.wire b{min-width:104px}
+.way{display:flex;gap:3px;padding:3px;border-radius:11px;background:var(--line);margin:0 0 10px}.way button{flex:1;padding:6px 8px;font-size:13.5px;border:0;background:transparent}.way button[aria-pressed=true]{background:var(--chip);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+#bar{height:4px;border-radius:2px;background:var(--line);margin:10px 0 14px;overflow:hidden}#bar i{display:block;height:100%;background:var(--accent);transition:width .35s}
+nav{display:flex;gap:9px}button{font:600 15px -apple-system,system-ui,sans-serif;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:9px 16px;border-radius:11px;cursor:pointer}button:disabled{opacity:.4;cursor:default}
+#next{flex:1;background:var(--accent);border-color:transparent;color:#fff}@media (prefers-color-scheme:dark){#next{color:#25130c}}
+button:focus-visible{outline:3px solid #f2a541;outline-offset:2px}
+.tag{position:absolute;left:0;top:0;pointer-events:none;padding:3px 9px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:13px;white-space:nowrap;will-change:transform}
+.tag.hot{background:var(--accent);color:#fff;border-color:transparent}.tag.go{background:var(--ok);color:#fff;border-color:transparent}@media (prefers-color-scheme:dark){.tag.hot,.tag.go{color:#20120b}}
+#lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#lead g{filter:drop-shadow(0 0 1px rgba(255,255,255,.9))}#lead line{stroke:var(--ink);stroke-width:1.6}#lead circle{fill:var(--ink);stroke:#fff;stroke-width:1.5}#lead .go line{stroke:var(--ok)}#lead .go circle{fill:var(--ok)}#lead .hot line{stroke:var(--accent)}#lead .hot circle{fill:var(--accent)}
+#info{position:absolute;right:20px;top:20px;max-width:280px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:14px;display:none}#info b{display:block}
+#hint{position:absolute;right:20px;bottom:20px;color:var(--soft);font-size:12.5px;text-align:right;max-width:240px}
+@media (max-width:760px){#hint{display:none}#card{max-height:52%}}
+</style></head><body>
+<canvas id="c" aria-label="3D model of the dryer, its board and the ST-Link" tabindex="0"></canvas>
+<svg id="lead" aria-hidden="true"></svg><div id="tags"></div><div id="info" role="status"></div>
+<div id="hint">Drag to turn, scroll to zoom, click a part to see what it is. The case is simplified.</div>
+<section id="card" aria-live="polite"><div id="count"></div><h1 id="title"></h1><div id="body"></div><div id="bar"><i></i></div>
+<nav><button id="back">Back</button><button id="next">Next</button></nav></section>
+<script type="module" src="guide.js"></script></body></html>
