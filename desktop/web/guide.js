@@ -5,10 +5,15 @@ import { board, stlink, jumper, headerStrip, meter, probe, dryer, pinPos, J25, W
 
 const $ = id => document.getElementById(id), V = (x, y, z) => new T.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const canvas = $('c'), r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+const canvas = $('c'); let r, no3d = false;
+try { r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+catch (e) {                                                                  // no working graphics (a virtual machine, a broken driver): the written steps still have to work
+  console.error(e); no3d = true; r = { setPixelRatio() {}, setSize() {}, render() {}, shadowMap: {}, info: { render: {} } };
+  const n = document.createElement('p'); n.id = 'flat'; n.textContent = 'This computer can’t show the 3D picture. The written steps still work.'; document.body.append(n); $('tags').style.display = $('lead').style.display = 'none';
+}
 r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = .86;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(36, 1, 1, 6000), ctl = new OrbitControls(cam, canvas);
-const pm = new T.PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .42;
+if (!no3d) scene.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .42;
 const sun = new T.DirectionalLight(0xfff1dc, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .5; scene.add(sun, sun.target);
 ctl.enableDamping = !calm; ctl.dampingFactor = .12; ctl.minDistance = 35; ctl.maxDistance = 1500; ctl.maxPolarAngle = 1.5;
 
