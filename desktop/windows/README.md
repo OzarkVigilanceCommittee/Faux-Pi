@@ -34,9 +34,10 @@ clicks through the real window, so leave the mouse alone while it runs. `--simul
 pip install uiautomation==2.0.29 pillow==12.0.0
 set "APP_RES=%CD%\build\win\Faux Pi\Resources"
 python -X utf8 tests/test_steps.py
-python -X utf8 tests/test_link.py
+python -X utf8 tests/test_safety.py
 python -X utf8 scripts/build_windows.py --simulator
 python -X utf8 tests/win_app.py "build/win-sim/Faux Pi/Faux Pi.exe" shots ok
 ```
 
-Use `nochip` or `noprobe` in place of `ok` to see the two common failures.
+Use `nochip` or `noprobe` in place of `ok` to see the two common failures. `whole` does a full flash on a made-up image and
+closes the app in the middle of a write. Run it last, because it changes the test build.

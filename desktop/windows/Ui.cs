@@ -32,13 +32,20 @@ static class Ui {
         try { await f(); } catch (Exception e) { await Ask(at, "That didn't work", [e.Message], null, "OK", null); }
     }
     static bool asking;
-    public static async Task<bool> Ask(FrameworkElement at, string title, IEnumerable<string> body, IEnumerable<string> items, string yes, string no = "Cancel", bool numbered = false) {
+    static readonly string[] Typed33 = ["3.3", "3,3", "3v3", "3.3v", "3.3 v"];
+    /// box: the kit makes people type 3.3 before every connection, and so does the app. Yes stays off until then. Enter means no.
+    public static async Task<bool> Ask(FrameworkElement at, string title, IEnumerable<string> body, IEnumerable<string> items, string yes, string no = "Cancel", bool numbered = false, TextBox box = null) {
         if (asking || at.XamlRoot == null) return false;
         asking = true;
         try {
             var c = Stack(10, body.Select(t => (UIElement)Text(t)).ToArray()); if (items != null) c.Children.Add(List(items, numbered));
+            if (box != null) {
+                c.Children.Add(Note($"New or different ST-Link? Choose {no} and measure that one first. Each one can put out a different voltage."));
+                c.Children.Add(Text("Type 3.3 when red is on 3.3V and nothing is on 5V:")); box.Width = 90; box.HorizontalAlignment = HorizontalAlignment.Left; Id(box, "typed33", "Type 3.3"); c.Children.Add(box);
+            }
             var d = new ContentDialog { XamlRoot = at.XamlRoot, Title = title, Content = new ScrollViewer { Content = c }, DefaultButton = no == null ? ContentDialogButton.Primary : ContentDialogButton.Close };
             d.PrimaryButtonText = yes; if (no != null) d.CloseButtonText = no;
+            if (box != null) { d.IsPrimaryButtonEnabled = false; box.TextChanged += (_, _) => d.IsPrimaryButtonEnabled = Typed33.Contains(box.Text.Trim().ToLowerInvariant()); }
             return await d.ShowAsync() == ContentDialogResult.Primary;
         } finally { asking = false; }
     }
@@ -66,15 +73,23 @@ abstract class Screen(Model model, Action<string> go) {
 
     // ---- shared pieces
     /// The kit asks for the 5V check before every step that connects to the dryer. So does the app.
-    protected Button Connect(Func<string> text, string job, Func<System.Text.Json.Nodes.JsonObject> pars, Func<string> write = null, Func<bool> on = null, Action<Result> after = null, bool main = true) {
+    protected StackPanel Connect(Func<string> text, string job, Func<System.Text.Json.Nodes.JsonObject> pars, Func<string> write = null, Func<bool> on = null, Action<Result> after = null, bool main = true, string id = null) {
         var b = Ui.Button(Root, "", async () => {
-            var writes = write != null;
-            if (!await Ui.Ask(Root, writes ? write() : "Before the ST-Link connects", ["Check with your own eyes:"], ["The red wire is on 3.3V and goes to the square VCC hole.", "Nothing is on 5V. 5V destroys the dryer's chip for good.", "The dryer is unplugged from the wall."], writes ? "It's all correct. Write it" : "It's all correct. Connect", "Not yet")) return;
-            var p = pars(); p["confirm33"] = true; if (writes) p["confirm_write"] = true;
+            var writes = write != null; var typed = new TextBox { MaxLength = 6, IsSpellCheckEnabled = false };
+            if (!await Ui.Ask(Root, writes ? write() : "Before the ST-Link connects", ["Check with your own eyes:"], ["The red wire is on 3.3V and goes to the square VCC hole.", "Nothing is on 5V. 5V destroys the dryer's chip for good.", "The dryer is unplugged from the wall."], writes ? "Write it" : "Connect", "Not yet", box: typed)) return;
+            var p = pars(); p["confirm33"] = typed.Text; p["volts"] = m.Volts.Trim(); if (writes) p["confirm_write"] = true;
             var r = await m.Start(job, p); after?.Invoke(r); m.Tell();
-        }, main, "do " + job);
+        }, main, id ?? "do " + job);
         b.HorizontalAlignment = HorizontalAlignment.Left; Live(b, x => x.Content = text());
-        return On(() => !m.Busy && (on == null || on()), b);
+        On(() => !m.Busy && !m.Log.On && (on == null || on()), b);
+        return Ui.Stack(6, b, If(() => m.Log.On, Ui.Soft("The J26 log is running, so the dryer has wall power. Stop the log, then unplug the dryer and the J26 cable.")));
+    }
+    /// This dryer's calibration differs from the one about to go on. The person decides, and the same step runs again.
+    protected StackPanel Choice(Action<Result> after) {
+        bool on(bool other) => !m.Busy && m.Results.GetValueOrDefault("flash") is { Code: "other_values" } && (!other || m.VoltsOK);
+        System.Text.Json.Nodes.JsonObject pars(string c) => new() { ["max"] = m.Max, ["calibration"] = c };
+        return If(() => on(false), Ui.Row(Connect(() => "Keep the dryer's calibration", "flash", () => pars("dryer"), () => "Flash, and keep the dryer's calibration?", () => m.VoltsOK, after, true, "keep calibration"),
+            Connect(() => m.Results.GetValueOrDefault("flash")?.Raw["kits"]?.GetValue<bool>() == true ? "Use the kit's starting values" : "Use this PC's calibration", "flash", () => pars("computer"), () => "Flash, and replace the dryer's calibration?", () => m.VoltsOK, after, false, "replace calibration")));
     }
     /// What a step is doing now, or how it ended.
     protected StackPanel Status(params string[] jobs) {
@@ -102,7 +117,7 @@ abstract class Screen(Model model, Action<string> go) {
             log.Visibility = open ? Visibility.Visible : Visibility.Collapsed; show.Content = open ? "Hide technical log" : "Show technical log";
         }, false, "show log"); row.Children.Add(show);
         if (r.Log != null) row.Children.Add(Ui.Button(Root, "Save log\u2026", () => Save(r.Log)));
-        if (r.Code is "different" or "backup_ok" && r.Path != null) row.Children.Add(Ui.Button(Root, "Open backup folder", () => Model.Open(Place.Mine(r.Path))));
+        if (r.Code is "different" or "backup_ok" or "backup_damaged" && r.Path != null) row.Children.Add(Ui.Button(Root, "Open backup folder", () => Model.Open(Place.Mine(r.Path))));
         c.Children.Add(row); c.Children.Add(log);
         var b = Ui.Note(s.What ?? "", s.Tone switch { "good" => InfoBarSeverity.Success, "info" => InfoBarSeverity.Informational, "stop" => InfoBarSeverity.Error, _ => InfoBarSeverity.Warning }, c); b.Title = s.Title;
         return Ui.Id(b, "result", s.Title);

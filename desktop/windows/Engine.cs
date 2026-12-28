@@ -40,7 +40,7 @@ static class Place {
     }
 }
 
-/// Everything the app starts ends with the app, also after a crash.
+/// What the app starts ends with the app, also after a crash. Not the steps that write to the dryer: a write that has begun must finish.
 static class Jobs {
     [StructLayout(LayoutKind.Sequential)] struct Basic { public long a, b; public uint Flags; public UIntPtr c, d; public uint e; public UIntPtr f; public uint g, h; }
     [StructLayout(LayoutKind.Sequential)] struct Io { public ulong a, b, c, d, e, f; }
@@ -56,7 +56,7 @@ static class Jobs {
 record Say(string Title, string What, string Dryer, string[] Steps, string Tone);
 record Fit(string Side, int Points, double Worst);
 record Level(int C, string Name);
-record Board(string Id, string Label, string Path, bool Backup, bool Current);
+record Board(string Id, string Label, string Path, bool Backup, bool Current, bool Own) { public string Title => string.IsNullOrEmpty(Label) ? "Dryer " + Id : Label; }
 record Port(string Device, string Name, bool Ttl);
 class Result { public bool Ok; public string Code = "", Log, Path, Text = ""; public Say Say; public JsonObject Raw = []; }
 
@@ -66,11 +66,12 @@ class Model {
     public event Action Changed; public event Action<Result> Finished;
     public string Job, Stage = "", Note = "", Version = "", Volts = "", Stick = ""; public double? Progress;
     public readonly Dictionary<string, Result> Results = []; public List<Level> Levels = []; public List<Board> Boards = []; public List<Port> Ports = [];
-    public bool Own, VoltsOK, Tested, BackedUp, Isolated; public int Max = 90; public string Label = "", CablePort = "";
+    public readonly Cable Log; public bool VoltsOK, Tested, BackedUp, Isolated; public int Max = 90; public string Label = "", CablePort = "";
     readonly StringBuilder lines = new();
     static readonly string settings = Path.Combine(Place.Support, "window.json");
 
     public Model() {
+        Log = new Cable(Tell);
         try { if (File.Exists(settings)) { var j = JsonNode.Parse(File.ReadAllText(settings)); Label = (string)j["label"] ?? ""; } }
         catch (Exception e) { Trace.WriteLine("settings: " + e.Message); }      // an unreadable file only means starting with the defaults
     }
@@ -90,7 +91,7 @@ class Model {
         Result last = null; var err = new StringBuilder(); var began = false;
         try {
             Directory.CreateDirectory(Place.Support);
-            using var p = Process.Start(Place.Python(Path.Combine(Place.Res, "engine", "engine.py"), job)); began = true; Jobs.Add(p);
+            using var p = Process.Start(Place.Python(Path.Combine(Place.Res, "engine", "engine.py"), job)); began = true; if (!Writing.Contains(job)) Jobs.Add(p);
             p.ErrorDataReceived += (_, e) => { if (e.Data != null) lock (err) err.AppendLine(e.Data); }; p.BeginErrorReadLine();
             await p.StandardInput.WriteAsync(pars.ToJsonString()); p.StandardInput.Close();
             while (await p.StandardOutput.ReadLineAsync() is { } line) {
@@ -129,9 +130,9 @@ class Model {
     }
     public async Task Refresh() {
         var r = await Call("info", [], false);
-        Version = S(r.Raw, "version") ?? Version; Own = B(r.Raw, "own_calibration");
+        Version = S(r.Raw, "version") ?? Version;
         if (r.Raw["levels"] != null) Levels = Of(r.Raw["levels"], x => new Level(I(x, "c"), S(x, "name")));
-        if (r.Raw["boards"] != null) Boards = Of(r.Raw["boards"], x => new Board(S(x, "id"), S(x, "label"), S(x, "path"), B(x, "backup"), B(x, "current")));
+        if (r.Raw["boards"] != null) Boards = Of(r.Raw["boards"], x => new Board(S(x, "id"), S(x, "label"), S(x, "path"), B(x, "backup"), B(x, "current"), B(x, "own")));
         if (Levels.Count > 0 && !Levels.Any(l => l.C == Max)) Max = Levels[0].C;
         if (r.Ok) Results.Remove("info"); else Results["info"] = r;
         Tell();
@@ -158,7 +159,11 @@ class Model {
         return found;
     }
     /// The kit's own copy of Zadig, unmodified. Windows asks for permission; the person does the rest in Zadig.
+    /// It gets administrator rights, so it's checked right before it starts, and held open so nothing can swap it in between.
+    const string Zadig = "4ecaa95df3da3621486a043aef8b3050b8bafe7c901402871e816229ef82039b";
     public static void Driver() {
+        using var held = new FileStream(Path.Combine(Place.Res, "zadig", "zadig-2.9.exe"), FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (!Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(held)).Equals(Zadig, StringComparison.OrdinalIgnoreCase)) throw new Exception("The driver tool in this app was changed, so it wasn't started. Install the app again from a fresh download.");
         try { Process.Start(new ProcessStartInfo(Path.Combine(Place.Res, "zadig", "zadig-2.9.exe")) { UseShellExecute = true }); }
         catch (System.ComponentModel.Win32Exception e) when (e.NativeErrorCode == 1223) { throw new Exception("You chose No when Windows asked, so nothing was changed."); }
     }
@@ -184,7 +189,8 @@ class Cable(Action changed) {
         n.OutputDataReceived += line; n.ErrorDataReceived += line; n.Exited += (_, _) => ui.Post(_ => { p = null; Panel = false; changed(); }, null);
         n.Start(); Jobs.Add(n); n.BeginOutputReadLine(); n.BeginErrorReadLine(); p = n; changed();
     }
-    public void Send(string t) { if (p == null) return; p.StandardInput.Write(t + "\n"); p.StandardInput.Flush(); }
+    /// One line only. cable_log.py lets notes and allowed commands through, and says why it stopped the rest.
+    public void Send(string t) { if (p == null) return; p.StandardInput.Write(t.Split('\r', '\n')[0] + "\n"); p.StandardInput.Flush(); }
     public void Stop() { try { Send("\x03"); } catch (IOException) { /* it already ended; Exited reports that */ } }
     /// It closes its files and makes its graphs before it ends.
     public void Close() { var q = p; if (q == null) return; Stop(); q.WaitForExit(8000); }

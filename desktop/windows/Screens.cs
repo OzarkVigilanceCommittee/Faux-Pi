@@ -28,7 +28,7 @@ class FlashScreen : Screen {
         Step("wire", () => m.Tested, () => "Open the dryer and wire it", Ui.Text("The 3D guide shows every part, from the rubber feet to the last wire. Unplug the dryer from the wall first."), Ui.Button(null, "Open the 3D guide", () => Go("3D guide")));
         Step("test", () => m.Tested, () => "Test the connection", Ui.Text("This only looks. It changes nothing on the dryer."),
             Live(Ui.Note("Windows sees the ST-Link, but it has no working driver for it yet.", InfoBarSeverity.Informational, new Border { Padding = new Thickness(0, 4, 0, 14), Child = Ui.Button(null, "Set up the USB driver", Driver, false, "driver early") }), x => x.IsOpen = m.Stick == "driver" && m.Results.GetValueOrDefault("test")?.Code != "no_probe"),
-            Connect(() => "Test connection", "test", () => new() { ["volts"] = m.Volts }, on: () => m.VoltsOK, after: r => { if (r.Ok) { m.Tested = true; OpenStep("backup"); } }), If(() => !m.VoltsOK, Ui.Soft("Enter the measured voltage first.")), Status("test"));
+            Connect(() => "Test connection", "test", () => [], on: () => m.VoltsOK, after: r => { if (r.Ok) { m.Tested = true; OpenStep("backup"); } }), If(() => !m.VoltsOK, Ui.Soft("Enter the measured voltage first.")), Status("test"));
         Step("backup", () => m.BackedUp, () => "Back up your dryer", Ui.Text("Saves your factory firmware on this PC and checks it's a version Faux Pi knows. You can go back to it any time."),
             Box("label", "Name for this dryer", () => m.Label, t => { m.Label = t; m.Keep(); }, "Name for this dryer (optional)", 320).Left(),
             Connect(() => "Back up and check", "backup", () => new() { ["label"] = m.Label }, on: () => m.VoltsOK, after: r => { m.BackedUp = r.Ok; if (r.Ok) OpenStep("flash"); }), If(() => !m.VoltsOK, Ui.Soft("Enter the measured voltage first.")), Status("backup"));
@@ -36,7 +36,7 @@ class FlashScreen : Screen {
             Live(Ui.Soft(""), t => t.Text = m.Max == 90 ? "The normal choice. It covers every drying preset." : "Tested mainly on the developer's own dryer. Stay nearby for the first runs, with a thermocouple in the chamber. Some heaters can't hold this much."),
             Live(Ui.Note("Many clear plastic spools soften between 90 and 100 \u00B0C. The air right at the heater is hotter than the setting."), x => x.IsOpen = m.Max > 90),
             Connect(() => $"Flash {m.Max} \u00B0C", "flash", () => new() { ["max"] = m.Max }, () => $"Replace the dryer's firmware with the {m.Max} \u00B0C version?", () => m.VoltsOK && m.BackedUp && m.Levels.Count > 0, r => { if (r.Ok) OpenStep("close", false); }),
-            If(() => !m.BackedUp, Ui.Soft("Back up this dryer first.")), Status("flash"));
+            If(() => !m.BackedUp, Ui.Soft("Back up this dryer first.")), Status("flash"), Choice(r => { if (r.Ok) OpenStep("close", false); }));
         Step("close", () => false, () => "Close it up and calibrate", Closing("Unplug the ST-Link from the PC, then take off the wires and the pin strip."),
             Ui.Text("Until you calibrate, the display can be a few degrees off."), Ui.Button(null, "Show me how to calibrate", () => Go("Calibrate")));
 
@@ -59,7 +59,7 @@ class FlashScreen : Screen {
     void OpenStep(string id, bool only = true) { foreach (var (k, e) in steps) if (k == id) e.IsExpanded = true; else if (only) e.IsExpanded = false; }
     async Task CheckVolts() {
         var v = Model.Number(m.Volts); if (v == null || m.Busy) return;
-        m.VoltsOK = v is >= 3 and <= 3.6; var r = await m.Start("measure", new() { ["volts"] = m.Volts.Trim().Replace(',', '.'), ["confirm33"] = true }); m.VoltsOK &= r.Ok; if (m.VoltsOK) OpenStep("wire"); m.Tell();
+        m.VoltsOK = v is >= 3 and <= 3.6; var r = await m.Start("measure", new() { ["volts"] = m.Volts.Trim().Replace(',', '.') }); m.VoltsOK &= r.Ok; if (m.VoltsOK) OpenStep("wire"); m.Tell();
     }
     public override void Shown() => Ui.Do(Root, m.Look);
 }
@@ -100,7 +100,7 @@ class DryersScreen : Screen {
             if (have.Count == 0) s.Children.Add(Ui.Card(Ui.Head("No dryers yet"), Ui.Soft("Back up a dryer on the Flash page and it shows up here.")));
             foreach (var b in have) {
                 var g = new Grid { ColumnDefinitions = { new(), new() { Width = GridLength.Auto } } }; var open = Ui.Button(Root, "Open folder", () => Model.Open(Place.Mine(b.Path))); Grid.SetColumn(open, 1); open.VerticalAlignment = VerticalAlignment.Top;
-                g.Children.Add(Ui.Stack(2, Ui.Head(string.IsNullOrEmpty(b.Label) ? "Dryer " + b.Id : b.Label), Ui.Text(b.Id + (b.Current && have.Count > 1 ? "   Last used" : ""), "Small"))); g.Children.Add(open);
+                g.Children.Add(Ui.Stack(2, Ui.Head(b.Title), Ui.Text(b.Id + (b.Current && have.Count > 1 ? "   Last used" : ""), "Small"))); g.Children.Add(open);
                 s.Children.Add(Ui.Card(g, Ui.Note(b.Backup ? "Factory backup saved" : "No usable factory backup", b.Backup ? InfoBarSeverity.Success : InfoBarSeverity.Warning)));
             }
         });
@@ -116,19 +116,25 @@ class DryersScreen : Screen {
 
 class CalibrateScreen : Screen {
     class Reading { public string Side = "L", Display = "", Probe = ""; }
-    readonly List<Reading> rows = new[] { "L", "R" }.SelectMany(s => new[] { "40", "55", "70", "85" }.Select(d => new Reading { Side = s, Display = d })).ToList(); readonly StackPanel table = Ui.Stack(6); int made;
+    readonly List<Reading> rows = new[] { "L", "R" }.SelectMany(s => new[] { "40", "55", "70", "85" }.Select(d => new Reading { Side = s, Display = d })).ToList(); readonly StackPanel table = Ui.Stack(6); int made; string dryer;
+    /// A calibration belongs to one dryer: the one picked here, else the last one used.
+    Board Mine => m.Boards.FirstOrDefault(b => b.Id == dryer) ?? m.Boards.FirstOrDefault(b => b.Current);
     public CalibrateScreen(Model m, Action<string> go) : base(m, go) {
         foreach (var r in rows) Add(r);
+        var which = new ComboBox { Header = "Dryer", MinWidth = 240 }.Left(); Ui.Id(which, "dryer", "Dryer"); List<Board> have = null;
+        which.SelectionChanged += (_, _) => { if (Refreshing || which.SelectedIndex < 0) return; dryer = m.Boards[which.SelectedIndex].Id; m.Results.Remove("calibrate"); m.Tell(); };
+        Live(which, x => { if (have == null || !have.SequenceEqual(m.Boards)) { have = m.Boards; x.ItemsSource = have.Select(b => b.Title).ToList(); } x.SelectedIndex = m.Boards.FindIndex(b => b.Id == Mine?.Id); x.IsEnabled = !m.Busy; x.Visibility = m.Boards.Count > 1 ? Visibility.Visible : Visibility.Collapsed; });
         FrameworkElement photo(string f, string t) => Ui.Stack(6, new Border { CornerRadius = new CornerRadius(6), Height = 220, Child = Ui.Id(new Image { Source = new BitmapImage(new Uri(Path.Combine(Place.Res, "photos", f))), Stretch = Microsoft.UI.Xaml.Media.Stretch.UniformToFill, VerticalAlignment = VerticalAlignment.Center }, f, t) }, Ui.Soft(t));
         var photos = new Grid { ColumnSpacing = 14, ColumnDefinitions = { new(), new() } }; photos.Children.Add(photo("11-probe-feed-hole.jpg", "In through the filament hole")); var second = photo("12-probe-at-spool.jpg", "Tip at the spool, in open air"); Grid.SetColumn(second, 1); photos.Children.Add(second);
         Page("Calibrate", "Makes the display match the real air temperature. You need a thermometer with a thin probe.",
             Ui.Card(Ui.Head("Where the probe goes"), Ui.Text("Feed it through a filament hole. The tip belongs in open air where the filament sits: above the hub, halfway to the spool's outer edge, touching nothing. Keep the lid closed."), photos),
             Ui.Card(Ui.Head("On the dryer (easiest)"), Ui.List(["Set a temperature and wait until the probe is steady, about 12 to 20 minutes.", "Hold UP and DOWN together for 2 seconds, until CAL blinks.", "Press SET twice within 5 seconds. The screen shows CAL L or CAL r.", "Press UP or DOWN until the display matches your probe.", "Press SET to save.", "Repeat at other temperatures, for example 45, 60, 75 and 90 \u00B0C, then do the other chamber."], true), Ui.Soft("Each chamber holds 12 points. They stay through power cuts, and through a new flash with the same starting values.")),
-            Ui.Card(Ui.Head("From readings"), Ui.Text("Note the display and your probe at several temperatures, then enter them here. You need at least 3 per chamber, spread over 20 \u00B0C or more. Take them with no saved points on the dryer."),
+            Ui.Card(Ui.Head("From readings"), Ui.Text("Note the display and your probe at several temperatures, then enter them here. You need at least 3 per chamber, spread over 20 \u00B0C or more. Take them with no saved points on the dryer."), which,
+                If(() => m.Boards.Count == 0, Ui.Soft("Back up your dryer on the Flash page first. A calibration belongs to one dryer.")),
                 Line(Ui.Soft("Chamber"), Ui.Soft("Display \u00B0C"), Ui.Soft("Probe \u00B0C"), null), table,
-                Ui.Row(Ui.Button(null, "Add a reading", () => { var r = new Reading(); rows.Add(r); Add(r); Refresh(); }), On(() => !m.Busy && Points().Count >= 3, Ui.Button(null, "Save calibration", () => m.Start("calibrate", new() { ["points"] = Points() }), true)),
-                    If(() => m.Own, On(() => !m.Busy, Ui.Button(null, "Back to the kit's values", async () => { m.Results.Remove("calibrate"); await m.Start("calibration_reset"); })))),
-                Live(Ui.Note("Your own values are in use for the next flash.", InfoBarSeverity.Success), x => x.IsOpen = m.Own), Status("calibrate"),
+                Ui.Row(Ui.Button(null, "Add a reading", () => { var r = new Reading(); rows.Add(r); Add(r); Refresh(); }), On(() => !m.Busy && Mine != null && Points().Count >= 3, Ui.Button(null, "Save calibration", () => m.Start("calibrate", new() { ["points"] = Points(), ["board"] = Mine?.Id }), true)),
+                    If(() => Mine?.Own == true, On(() => !m.Busy, Ui.Button(null, "Back to the kit's values", async () => { m.Results.Remove("calibrate"); var r = await m.Start("calibration_reset", new() { ["board"] = Mine?.Id }); if (r.Ok) m.Results.Remove("calibration_reset"); m.Tell(); })))),
+                Live(Ui.Note("Your own values are in use for this dryer's next flash.", InfoBarSeverity.Success), x => x.IsOpen = Mine?.Own == true), Status("calibrate", "calibration_reset"),
                 Live(Ui.Soft(""), t => { t.Text = m.Results.GetValueOrDefault("calibrate") is { Ok: true } r ? string.Join("\n", Model.Fits(r).Select(f => $"{(f.Side == "left" ? "Left" : "Right")}: {f.Points} readings, largest leftover error {f.Worst:0.0} \u00B0C")) : ""; t.Visibility = t.Text == "" ? Visibility.Collapsed : Visibility.Visible; })));
     }
     static Grid Line(params UIElement[] c) {
@@ -144,9 +150,8 @@ class CalibrateScreen : Screen {
 }
 
 class CableScreen : Screen {
-    public readonly Cable Log; string command = "";
+    Cable Log => m.Log; string command = "";
     public CableScreen(Model m, Action<string> go) : base(m, go) {
-        Log = new Cable(m.Tell);
         bool ready() => m.CablePort != "" && m.Isolated; bool can() => ready() && !Log.On && !m.Busy && m.Boards.Count > 0;
         var port = new ComboBox { Header = "Adapter", MinWidth = 300, PlaceholderText = "Choose\u2026" }; Ui.Id(port, "port", "Adapter"); List<Port> have = null; port.SelectionChanged += (_, _) => { if (!Refreshing) { m.CablePort = port.SelectedIndex < 0 ? "" : m.Ports[port.SelectedIndex].Device; m.Tell(); } };
         Live(port, x => { if (have == null || !have.SequenceEqual(m.Ports)) { have = m.Ports; x.ItemsSource = have.Select(p => string.IsNullOrEmpty(p.Name) ? p.Device : p.Name).ToList(); } x.SelectedIndex = m.Ports.FindIndex(p => p.Device == m.CablePort); x.IsEnabled = !Log.On && !m.Busy; });
@@ -156,13 +161,13 @@ class CableScreen : Screen {
         var typed = Box("command", "Command", () => command, t => command = t, "Type a note, or /help for commands", 380).Left(); If(() => Log.On, typed);
         typed.KeyDown += (_, e) => {
             if (e.Key != Windows.System.VirtualKey.Enter) return; var t = command.Trim(); if (t == "") return; command = "";
-            if (t.StartsWith("/elemlimit")) Log.Add("\nThe heater limit can't be changed from this app.\n"); else if (t.StartsWith("/update") || t.StartsWith("/undoupdate")) Log.Add("\nUse the Update card below. Stop the log first.\n"); else Ui.Do(typed, () => { Log.Send(t); return Task.CompletedTask; });
+            Ui.Do(typed, () => { Log.Send(t); return Task.CompletedTask; });
             m.Tell();
         };
-        async Task write(string job) {
+        async Task write(string job, string calibration = null) {
             var undo = job == "j26undo";
             if (!await Ui.Ask(Root, undo ? "Put the previous version back?" : $"Update to the {m.Max} \u00B0C version?", ["Leave the dryer plugged in and the cable connected until it finishes. Don't let the PC go to sleep, and keep a laptop's lid open."], null, undo ? "Put it back" : "Update")) return;
-            m.Results.Remove("j26update"); m.Results.Remove("j26undo"); await m.Start(job, new() { ["confirm_write"] = true, ["port"] = m.CablePort, ["max"] = m.Max });
+            m.Results.Remove("j26update"); m.Results.Remove("j26undo"); await m.Start(job, new() { ["confirm_write"] = true, ["port"] = m.CablePort, ["max"] = m.Max, ["calibration"] = calibration });
         }
         Page("J26 cable", "Optional. A USB serial adapter on J26 shows a live log and updates the dryer without opening it again.",
             Ui.Note("The dryer has wall power while you use this cable, and its board may not be isolated from the wall. Always put a USB isolator between the PC and the adapter. Unplug this cable before you use the ST-Link.", InfoBarSeverity.Error),
@@ -171,7 +176,8 @@ class CableScreen : Screen {
             Ui.Card(Ui.Head("Live log"), Ui.Row(If(() => !Log.On, On(() => ready() && !m.Busy, Ui.Button(null, "Start", () => Log.Start(m.CablePort), true, "start log"))), If(() => Log.On, Ui.Button(null, "Stop", Log.Stop, false, "stop log")), If(() => Log.Panel, Ui.Link("Open the dryer's buttons", "http://127.0.0.1:8768")),
                 Ui.Button(null, "Open log folder", () => { var p = Path.Combine(Place.Home, "J26 Logs"); Directory.CreateDirectory(p); Model.Open(p); })), text, typed),
             Ui.Card(Ui.Head("Update over the cable"), Ui.Text("Works if this dryer was flashed with Faux Pi V8.14(b) or later and backed up on this PC. Turn both chambers off first."), Limit("limit j26").Left(), Ui.Row(On(can, Ui.Button(null, "Update", () => write("j26update"), true)), On(can, Ui.Button(null, "Undo the last update", () => write("j26undo")))),
-                If(() => Log.On, Ui.Soft("Stop the live log first. Only one of them can use the cable.")), Status("j26update", "j26undo")));
+                If(() => Log.On, Ui.Soft("Stop the live log first. Only one of them can use the cable.")), Status("j26update", "j26undo"),
+                If(() => m.Results.GetValueOrDefault("j26update") is { Code: "other_values" }, On(can, Ui.Button(null, "Keep the dryer's calibration", () => write("j26update", "dryer"), true, "keep calibration j26")))));
     }
     public override void Shown() => Ui.Do(Root, m.FindPorts);
 }

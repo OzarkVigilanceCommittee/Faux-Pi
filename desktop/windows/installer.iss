@@ -20,7 +20,7 @@ UninstallDisplayIcon={app}\Faux Pi.exe
 WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
-AppMutex=Local\FauxPiApp
+AppMutex=Local\FauxPiApp,Local\FauxPiStep
 CloseApplications=no
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\*"

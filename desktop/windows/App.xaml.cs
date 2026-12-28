@@ -14,7 +14,7 @@ public partial class App : Application {
     public App() {
         InitializeComponent();
         // The app still stops on an unexpected error. This only leaves a note about it for the person to send.
-        UnhandledException += (_, e) => { try { Directory.CreateDirectory(Place.Support); File.AppendAllText(Path.Combine(Place.Support, "app-errors.txt"), $"{DateTime.Now:s} {e.Exception}\n\n"); } catch (IOException x) { Trace.WriteLine(x); } };
+        UnhandledException += (_, e) => { try { Directory.CreateDirectory(Place.Support); File.AppendAllText(Path.Combine(Place.Support, "app-errors.txt"), $"{DateTime.Now:s} {e.Exception}\n\n".Replace(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "~", StringComparison.OrdinalIgnoreCase)); } catch (IOException x) { Trace.WriteLine(x); } };
     }
     protected override void OnLaunched(LaunchActivatedEventArgs args) {
         one = new Mutex(true, @"Local\FauxPiApp", out var first);
@@ -54,7 +54,7 @@ class MainWindow : Window {
         Activated += (_, e) => { active = e.WindowActivationState != WindowActivationState.Deactivated; if (active && unseen > 0) Native.Badge(hwnd, unseen = 0); };
         AppWindow.Closing += async (_, e) => {
             if (m.IsWriting) { e.Cancel = true; await Ui.Ask(root, "Your dryer is being written right now", ["Closing now would leave your dryer half-written. Wait for this step to finish, then close the app."], null, "OK", null); return; }
-            if (screens.TryGetValue("J26 cable", out var c)) ((CableScreen)c).Log.Close();
+            m.Log.Close();
         };
         Native.GuardShutdown(hwnd, () => m.IsWriting);
 
