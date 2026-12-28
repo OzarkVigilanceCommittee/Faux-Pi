@@ -20,7 +20,7 @@ defaults:
 jobs:
   mac:
     name: Mac app
-    runs-on: macos-26
+    runs-on: macos-26-intel       # GitHub often has no Apple-chip Mac free, and then marks the check as failed
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
