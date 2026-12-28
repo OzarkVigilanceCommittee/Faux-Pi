@@ -19,8 +19,8 @@ FLASH IT
   on-screen calibration; at the end, step 4 asks how you'll calibrate (choose 1,
   on the dryer).
   Each chamber starts from the per-chamber values in
-  tools\per_chamber_calibration.txt. With no points saved, the dryer reads
-  exactly like the plain per-chamber build. Fine-tune on the dryer.
+  tools\per_chamber_calibration.txt. With no points saved, the dryer uses
+  those values as they are. Fine-tune on the dryer.
 
 CALIBRATE A CHAMBER
   1. Put the thermocouple tip at the spool (see the calibration guide), set the

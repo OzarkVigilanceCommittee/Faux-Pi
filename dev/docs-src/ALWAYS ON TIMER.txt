@@ -1,7 +1,8 @@
 FAUX PI - ALWAYS ON DRYING TIMER
 ===================================================================
 Comes with every step 4 flash (the on-screen calibration build), and with the
-plain per-chamber fallback (FAUXPI_PLAIN_PERCHAMBER=1).
+fallback build, a troubleshooting version of step 4 without the Faux Pi menu
+(FAUXPI_PLAIN_PERCHAMBER=1).
 
 WHAT IT DOES
   The drying time normally runs 0, 0.5, 1 ... 48 h in 30-minute steps.

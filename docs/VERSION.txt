@@ -197,14 +197,14 @@ V8.5.1(b) (2026-11-30)  - PUBLIC BETA; superseded by V8.5.2(b) (FauxPi-V8.5.1b.z
     square VCC pad (VCC, DIO, CLK, GND, RST, then 5V last) in GUIDE.html, START HERE and
     the AI prompt. Same wires, easier to match against the board.
   - AUTOMATED TESTS on GitHub on every change, on Windows, Linux and macOS:
-    real setup, then every step with a fake ST-Link and chip (dev/ci): no
+    real setup, then every step with a simulated ST-Link and chip (dev/ci): no
     ST-Link, chip not answering, chip answering with made-up firmware (step 3
     must refuse it, step 4 must refuse to flash), the test report has no
     personal paths, the menu's status, retry and Guided, and on Windows the
     network-drive stop. The firmware emulator tests still run privately (they
     need Creality's firmware, which can't be public).
   - For those tests: tools\pause.bat (skips "Press any key" only when
-    FAUXPI_UNATTENDED=1), and tools\pyocd_run.py can hand over to the fake
+    FAUXPI_UNATTENDED=1), and tools\pyocd_run.py can hand over to the simulated
     pyOCD when FAUXPI_MOCK_PYOCD is set. Neither is set on a real computer, so
     nothing changes for users. The ST-Link check now also goes through
     tools\pyocd_run.py.

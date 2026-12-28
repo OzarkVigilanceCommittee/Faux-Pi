@@ -86,7 +86,7 @@ Use `fauxpi.sh` instead of the .bat files. Open a terminal in the kit folder and
 1. **Unplug the dryer from the wall** and take out any filament.
 2. Turn it over. Warm each rubber foot strip with a hair dryer for about 30 seconds, then peel it off slowly. Stick the feet onto a piece of tape so they stay clean.
 3. Remove the 4 screws that were under the feet. Lift the bottom until you can see the circuit board (it says `Dryer_Pro_V14`). Don't unplug any of its cables.
-4. Find **J25**: a row of 5 holes near the label FAN1. With the **square** VCC hole on the right, the labels read, left to right, **RST · GND · CLK · DIO · VCC**. (The 3-hole row labeled TX RX GND, called J26, is not used.)
+4. Find **J25**: a row of 5 holes near the label FAN1. With the **square** VCC hole on the right, the labels read, left to right, **RST · GND · CLK · DIO · VCC**. (The 3-hole row labeled TX RX GND, called J26, is not for the ST-Link: leave it empty. It's an optional port for logs and updates, see [J26 GUIDE.pdf](../J26%20GUIDE.pdf).)
 
 | <img src="../photos/02-rubber-feet.jpg" alt="Bottom of the dryer with its two rubber feet strips" width="380"> | <img src="../photos/03-case-screws.jpg" alt="Bottom of the dryer with the feet removed, showing 4 screws" width="380"> |
 | --- | --- |
@@ -97,9 +97,6 @@ Use `fauxpi.sh` instead of the .bat files. Open a terminal in the kit folder and
 <img src="../photos/06-j25-header.jpg" alt="J25 header: five holes, left to right RST GND CLK DIO VCC (square pad)" width="520">
 
 **J25**, left to right: RST · GND · CLK · DIO · VCC. The **square** hole on the right is VCC.
-
-5. Push the 5-pin header strip into J25. Tilt it slightly so the pins press against the sides of the holes and stay put. (No soldering needed. If a pin slips later, nothing breaks: push it back and run that step again.)
-6. Connect 4 jumper wires as in the table. The ST-Link has a small pin chart printed on it: go by the **names** on that chart, not by wire color.
 
 <a id="measure"></a>
 
@@ -112,7 +109,10 @@ Use `fauxpi.sh` instead of the .bat files. Open a terminal in the kit folder and
 > 2. Multimeter on **DC volts** (V with a straight line, 20 V range).
 > 3. Black probe on the ST-Link's **GND** pin, red probe on its **3.3V** pin.
 > 4. It should read about 3.3 V; anything from 3.0 to 3.6 V is fine. **Above 3.6 V: don't use that ST-Link.** It's faulty and would destroy the dryer's chip. Use a different one and measure that one too.
-> 5. Then wire it as in the table below. **The 5V pin stays empty.**
+> 5. Unplug the ST-Link from the computer, then wire it as in the table below. **The 5V pin stays empty.**
+
+5. Push the 5-pin header strip into J25. Tilt it slightly so the pins press against the sides of the holes and stay put. (No soldering needed. If a pin slips later, nothing breaks: push it back and run that step again.)
+6. Connect 4 jumper wires as in the table below. The ST-Link has a small pin chart printed on it: go by the **names** on that chart, not by wire color.
 
 | ST-Link pin name (on its chart) | Usual pin number on blue sticks | Connect to J25 |
 | --- | --- | --- |
@@ -137,7 +137,9 @@ Use `fauxpi.sh` instead of the .bat files. Open a terminal in the kit folder and
 > [!CAUTION]
 > # NO 5V
 >
-> Every step that connects (2, 3, 4, 5) shows a red warning first and waits for you to type **3.3**. Step 2 also asks for your multimeter reading of the ST-Link's 3.3V pin and stops if it's above 3.6 V.
+> Every step that connects (2, 3, 4, 5) shows the red **NO 5V** warning first and waits for you to type **3.3**. Step 2 also asks for your multimeter reading of the ST-Link's 3.3V pin and stops if it's above 3.6 V.
+
+Steps 4 and 5 show a second red warning just before they write: **ABOUT TO OVERWRITE THE DRYER'S FIRMWARE**. Type <kbd>1</kbd> at that one.
 
 ### Step 2: Test the connection
 
@@ -161,7 +163,7 @@ The backup is saved in the kit folder as `backups\<board id>\MY_FACTORY_BACKUP.b
 
 ### Step 4: Flash the mod
 
-In the menu, press <kbd>4</kbd> (Flash the mod). Each chamber gets its own temperature correction, starting from `tools\per_chamber_calibration.txt` (values measured on the developer's dryer, or your own from step 7). On-screen calibration is built in too, so you can fine-tune each chamber with the dryer's buttons later. It asks for the *heat level*. Press <kbd>Enter</kbd> for **Original Recipe (90 °C)**. (Crispy 95 °C and Extra Crispy 100 °C run hotter and aren't for a school lab.) Then a red warning appears. Type <kbd>1</kbd> and press <kbd>Enter</kbd>. Hold the wires still for 10–20 seconds. You want **[OK] SUCCESS – Original Recipe (90 C) IS ON THE DRYER AND VERIFIED**. ("Verified" means the kit read everything back and checked every byte.) Then it asks how you'll calibrate this dryer: <kbd>1</kbd> with the dryer's own buttons, <kbd>2</kbd> with thermocouple readings and step 7, or <kbd>3</kbd> later. If you're not sure, press <kbd>3</kbd> and ask your teacher; the dryer works either way, but its display may be a few degrees off until it's calibrated.
+In the menu, press <kbd>4</kbd> (Flash the mod). Each chamber gets its own temperature correction, starting from `tools\per_chamber_calibration.txt` (values measured on the developer's dryer, or your own from step 7). On-screen calibration is built in too, so you can fine-tune each chamber with the dryer's buttons later. It asks for the *heat level*. Press <kbd>Enter</kbd> for **Original Recipe (90 °C)**. (Crispy 95 °C and Extra Crispy 100 °C run hotter and aren't for a school lab.) Then the red overwrite warning appears (**ABOUT TO OVERWRITE THE DRYER'S FIRMWARE**). Type <kbd>1</kbd> and press <kbd>Enter</kbd>. Hold the wires still for 10–20 seconds. You want **[OK] SUCCESS – Original Recipe (90 C) IS ON THE DRYER AND VERIFIED**. ("Verified" means the kit read everything back and checked every byte.) Then it asks how you'll calibrate this dryer: <kbd>1</kbd> with the dryer's own buttons, <kbd>2</kbd> with thermocouple readings and step 7, or <kbd>3</kbd> later. If you're not sure, press <kbd>3</kbd> and ask your teacher; the dryer works either way, but its display may be a few degrees off until it's calibrated.
 
 ### Close up
 
@@ -172,7 +174,7 @@ In the menu, press <kbd>4</kbd> (Flash the mod). Each chamber gets its own tempe
 
 ## Doing several dryers
 
-The kit keeps every board's files apart by itself. Each chip has a unique ID number built in at the factory, and steps 2–5 use it to pick the folder `backups\<board id>`. Step 3 lets you type a label, like a name or order number. `backups\BOARDS.csv` lists every board. Steps 4 and 5 refuse a board that hasn't been backed up on this computer, so one dryer's backup can never end up on another. Finish steps 3 and 4 on one dryer before connecting the next.
+The kit keeps every board's files apart by itself. Each chip has a unique ID number built in at the factory, and steps 2–5 use it to pick the folder `backups\<board id>`. Step 3 lets you type a label, such as "left bench" or "dryer 2". `backups\BOARDS.csv` lists every board. Steps 4 and 5 refuse a board that hasn't been backed up on this computer, so one dryer's backup can never end up on another. Finish steps 3 and 4 on one dryer before connecting the next.
 
 ## Filament presets
 
@@ -190,7 +192,7 @@ The kit sets the 9 presets from the filament makers' own drying advice (Polymake
 | PA-CF | 75 °C | **85 °C** | 10 h | 20 % RH + desiccant |
 | TPU | 60 °C | **65 °C** | 8 h | 20 % RH |
 
-Check the spool can take 85 °C before using PA-CF (many plastic spools soften around there; cardboard is fine). If the filament's own label says something different, follow the label.
+Check the spool can take 85 °C before using PA-CF (some plastic spools soften from about 80 °C; cardboard holds up better). If the filament's own label says something different, follow the label.
 
 ## Test runs
 
@@ -273,7 +275,7 @@ a = 1509.99 ÷ 1520.84 = **0.9929**, b = 57.40 − 0.9929 × 60.17 = **−2.34**
 
 **Check your answer:** put one of your S values back into a × S + b. You should get close to the T you measured for it, usually within about a degree. If one row is far off, look for a typo or a reading taken before the chamber was steady. Scale should come out between about 0.9 and 1.2. If it doesn't, something went wrong.
 
-**Putting the numbers on the dryer:** run step 7 (Calibration helper) from the menu. Notepad opens a list; write one line per reading: L or R, the display, `PC`, and your corrected reading T (for example `L,50,PC,48.9`). Save and close Notepad. Step 7 does the same math, shows scale and offset for each chamber to compare with yours, and saves them. Then flash with **step 4, type 1**. That makes two flashes in all: one with the starting values to measure, and one with your own values.
+**Putting the numbers on the dryer:** run step 7 (Calibration helper) from the menu. Notepad opens a list; write one line per reading: L or R, the display, `PC`, and your corrected reading T (for example `L,50,PC,48.9`). Save and close Notepad. Step 7 does the same math, shows scale and offset for each chamber to compare with yours, and saves them. Then run **step 4** again: press <kbd>Enter</kbd> at the heat level for Original Recipe, and type <kbd>1</kbd> at the overwrite warning. That makes two flashes in all: one with the starting values to measure, and one with your own values.
 
 ## Step 6: report back
 

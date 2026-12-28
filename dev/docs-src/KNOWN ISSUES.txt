@@ -143,8 +143,8 @@ SERIAL PORT J26
     real dryer. The heater limit map ("Heater limit map.bat") has run on the
     developer's dryer, and the left heater switched itself off twice. Both are for the
     developer. Leave them alone.
-  - None of this is in the plain per-chamber fallback build
-    (FAUXPI_PLAIN_PERCHAMBER).
+  - None of this is in the fallback build, a troubleshooting version of step 4
+    without the Faux Pi menu (FAUXPI_PLAIN_PERCHAMBER).
 
 TESTING SO FAR
   - Tested mostly on one dryer (Windows, board Dryer_Pro_V14). Other boards or

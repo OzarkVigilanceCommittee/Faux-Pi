@@ -69,7 +69,8 @@ PUBLISHED DRYING SETTINGS (temperature / time)
 
 CAUTIONS
   - Your filament's own label or TDS wins if it says something different.
-  - Many plastic and cardboard spools soften above about 80 C. Check the spool
+  - Some plastic spools soften from about 80 C, and many clear ones
+    (polystyrene) around 90-100 C. Cardboard holds up better. Check the spool
     before using the PA-CF preset (85 C); respool onto a heat-safe spool if
     unsure.
   - Bambu Lab notes PC can turn brittle after repeated drying cycles; if it was
@@ -77,7 +78,8 @@ CAUTIONS
   - Several makers (Overture, Siraya Tech, Prusa) warn against over-drying:
     longer is not always better. Siraya Tech says not to dry its filament
     straight out of a sealed bag.
-  - Using Auto mode? Set its humidity threshold to the "keep below" value for
+  - Using Auto mode (the dryer starts by itself when the air inside gets
+    humid)? Set its humidity threshold to the "keep below" value for
     the filament in that chamber.
 
 Sources (checked 2026-11-20):

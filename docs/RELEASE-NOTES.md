@@ -125,7 +125,7 @@ To update from V8.14(b): use **Update over the J26 cable.bat**, or run steps 3 a
 ## New in V8.5.1(b)
 
 - **Automated tests on every change**, on Windows, Linux and macOS (thanks to SK360 for the
-  idea): real setup, then every step with a fake ST-Link and chip, including the menu's retry and
+  idea): real setup, then every step with a simulated ST-Link and chip, including the menu's retry and
   Guided mode and the network-drive stop. Real flashing still needs a dryer.
 - **Setup repairs a half-made environment.** If a first setup stopped partway (for example Ubuntu
   without `python3.12-venv`), trying again used to fail with `No module named pip`. Setup now checks
