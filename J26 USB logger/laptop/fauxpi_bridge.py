@@ -37,6 +37,9 @@ into its window and ended with Enter goes into the J26 LOG as a [NOTE] line with
 Phone page (j26phone.py next to this file): watch the live log and add notes from a phone on the same home Wi-Fi.
 The window shows the address and a 6-digit access code. Home network only, notes only (never dryer commands).
 Turn it off with --no-phone; another port with --phone-port 8767.
+Command file: another program (the heater limit map, for example) can leave commands in send-to-dryer.txt in the log
+folder. Until you type /allow in the window, only stops and questions are taken from it: nothing in a file, a synced
+folder or a script can start heat, change a setting or start an update without that.
 Remote panel (j26panel.py + panel.html next to this file): the dryer's screen and buttons in a browser window on
 this laptop, over the same cable. Type /panel to open it. This laptop only (127.0.0.1:8768). Needs dryer firmware
 with J26 command set 3. Turn it off with --no-panel.
@@ -448,6 +451,12 @@ USB_HELP = """Commands (type them here and press Enter; the dryer checks every o
                                  /restart confirm (or unplugging) clears it
  Remote panel (dryer firmware with command set 3 or later):
   /panel                   open the dryer's screen and buttons in a browser window on this laptop
+ Commands from other programs (the file send-to-dryer.txt in the logs folder; the heater limit map uses it):
+  /allow                   what that file may do now. At first: only stop a chamber and ask questions
+  /allow heat              also start chambers and change a run, until this window closes
+  /allow all               also updates, restarts and calibration, until this window closes
+  /allow heat always       the same, remembered on this computer (also: /allow all always)
+  /allow off               back to only stops and questions, also after "always"
 Anything typed without a / at the front is a note in the log."""
 if not WIN: USB_HELP = USB_HELP.replace('the tool "Heater limit map.bat"', '"bash fauxpi.sh map" in a second terminal')
 GRAPHS_AGAIN = '"Make graphs from a day\'s log.bat"' if WIN else '"bash fauxpi.sh graphs"'
@@ -456,6 +465,9 @@ USB_OPS = {'ping': 'P', 'start': 'S', 'stop': 'X', 'temp': 'T', 'time': 'M',
 NO_RESEND = 'CZBH'         # writes flash, restarts or starts a test: never sent twice blindly
 HEAT_DO = ('', 'start', 'stop', 'practice', 'forget', 'fault')
 OLD_CMD, OLD_FILE = 30, 120  # seconds: a typed command / a send-to-dryer.txt older than this is not sent
+MAY = {'off': 0, 'heat': 1, 'all': 2}      # what send-to-dryer.txt may do: stops and questions, heat, everything
+MAY_WORDS = ('only stop a chamber and ask questions', 'start chambers and change a run, but not update, restart or calibrate',
+             'send every command, updates too')
 CONFIRM = 4321             # the dryer wants this number with /clearcal and /restart
 CAL_LOW, CAL_HIGH = 20.0, 110.0
 USB_MEANING = ("OK", "bad line or checksum", "bad chamber", "temperature out of range", "minutes out of range",
@@ -556,6 +568,19 @@ def parse_usb_cmd(text):
              'W': 'power %s %s' % (side, '%d %%' % temp if temp else 'normal'),
              'H': ('heatertest %s %s' % (side, HEAT_DO[temp] if temp < len(HEAT_DO) else '')).strip()}[op]
     return (op, ch, temp, minutes, words)
+
+def file_needs(text):
+    """What a line of send-to-dryer.txt needs: 0 = always taken (stops, questions, notes), 1 = /allow heat, 2 = /allow all."""
+    if not text.startswith('/'): return 0
+    w = text[1:].lower().split()
+    if w[:1] in (['update'], ['undoupdate']): return 2
+    if w[:1] == ['panel']: return 1
+    c = parse_usb_cmd(text)
+    if isinstance(c, str): return 0                 # /help, or a line that sends nothing
+    op, _, temp = c[:3]
+    if op in 'XPQK' or (op in 'EW' and not temp) or (op == 'H' and HEAT_DO[temp] in ('', 'stop')): return 0
+    if op in 'STMEW' or (op == 'H' and HEAT_DO[temp] in ('start', 'practice')): return 1
+    return 2
 
 PAGES = {6: 'normal screen'}
 
@@ -679,10 +704,64 @@ class SerialLogger(Logger):
         Logger.note(self, text); self.say(text)
 
     # ----- commands over the same cable -----
-    INBOX = 'send-to-dryer.txt'
+    INBOX, REFUSED = 'send-to-dryer.txt', 'send-to-dryer.refused.txt'
+    may, cfg = 0, None         # may: see MAY. Only the keyboard of this window and the settings file can raise it
+
+    def may_start(self, cfg):
+        """The permission for the command file: the remembered one, or the one from before an update restarted the logger."""
+        self.cfg = cfg
+        if cfg is None: return
+        b = cfg['bridge']; self.may = MAY.get(b.get('command_file', ''), 0)
+        once = b.pop('command_file_once', '').split()
+        if once:
+            try:
+                if 0 <= time.time() - float(once[1]) < 60: self.may = max(self.may, MAY[once[0]])
+            except (IndexError, KeyError, ValueError): pass
+            self.may_save()
+
+    def may_save(self):
+        try: save_settings(self.cfg); return True
+        except OSError as e: self.note('could not save the settings (%s)' % e); return False
+
+    def may_restart(self):
+        """The logger is about to start again by itself (new files): keep what was allowed for this window."""
+        if self.cfg is None or not self.may: return
+        self.cfg['bridge']['command_file_once'] = '%s %.0f' % ([k for k in MAY if MAY[k] == self.may][0], time.time())
+        self.may_save()
+
+    def allow_typed(self, words):
+        if words and (words[0] not in MAY or words[1:] not in ([], ['always'])):
+            self.say('that needs: /allow heat, /allow all or /allow off (add "always" to remember it on this computer)'); return
+        if words:
+            self.may = MAY[words[0]]; how = ', until this window closes'
+            if self.cfg is not None and (words[1:] or not self.may):
+                if self.may: self.cfg['bridge']['command_file'] = words[0]
+                else: self.cfg['bridge'].pop('command_file', None)
+                if self.may_save(): how = ', remembered on this computer until you type /allow off'
+            if not self.may: how = ''
+            self.note('%s may now %s%s' % (self.INBOX, MAY_WORDS[self.may], how))
+        else: self.say('%s may %s. Change it with /allow heat, /allow all or /allow off.' % (self.INBOX, MAY_WORDS[self.may]))
+
+    def from_file(self, l):
+        """One line of the command file. False = refused."""
+        w = l[1:].lower().split() if l.startswith('/') else []
+        if w[:1] == ['allow']:                      # a file can only ask ("/allow ask heat"), never allow
+            need = MAY.get(w[2], 2) if w[1:2] == ['ask'] and len(w) == 3 else 9
+            if need == 9: self.note('%s tried to change what it may do: refused. Only you can, in this window' % self.INBOX); return False
+            if self.may < need and time.time() - getattr(self, 'asked_at', 0) > 60:
+                self.asked_at = time.time()
+                self.note('a program on this computer asks to send the dryer commands. If you started it, type  /allow %s  here and press Enter' % w[2])
+            return self.may >= need
+        need = file_needs(l)
+        if self.may < need:
+            self.note('NOT ALLOWED, not sent: "%s" from %s. If you want this, type  /allow %s  here first' % (l[:80], self.INBOX, 'heat' if need == 1 else 'all'))
+            if l[1:].lower().split()[:1] in (['update'], ['undoupdate']): self.note('J26 UPDATE RESULT: NOT STARTED, %s may not start updates' % self.INBOX)
+            return False
+        self.say('from %s: %s' % (self.INBOX, l)); self.typed_line(l, '[FROM FILE] '); return True
 
     def inbox_tick(self):
-        """Lines saved into <logs>\\send-to-dryer.txt act as if typed here (so a script can run a heat run)."""
+        """Lines saved into <logs>\\send-to-dryer.txt act as if typed here (so a script can run a heat run), as far as
+        /allow lets them. What was refused goes into send-to-dryer.refused.txt before the .taken file goes away."""
         t = self.clock()
         if t - getattr(self, 'inbox_at', 0) < 1: return
         self.inbox_at = t
@@ -690,19 +769,26 @@ class SerialLogger(Logger):
         if not os.path.exists(p): return
         took = p + '.taken'
         try:
-            if time.time() - os.path.getmtime(p) > OLD_FILE:      # left over: never start a heat run from it
+            if abs(time.time() - os.path.getmtime(p)) > OLD_FILE:      # left over: never start a heat run from it
                 os.replace(p, os.path.join(self.out, 'send-to-dryer.old.txt'))
-                self.note('%s was more than %d minutes old: NOT sent (kept as send-to-dryer.old.txt)' % (self.INBOX, OLD_FILE // 60)); return
+                self.note('%s was more than %d minutes old (or dated in the future): NOT sent (kept as send-to-dryer.old.txt)' % (self.INBOX, OLD_FILE // 60)); return
             os.replace(p, took)
             with open(took, encoding='utf-8', errors='replace') as f: lines = [l.strip() for l in f]
-            os.remove(took)
         except OSError: return
-        for l in lines:
-            if l: self.say('from %s: %s' % (self.INBOX, l)); self.typed_line(l, '[FROM FILE] ')
+        no = [l for l in lines if l and not self.from_file(l)]; r = os.path.join(self.out, self.REFUSED)
+        try:
+            if no:
+                with open(r, 'w', encoding='utf-8') as f: f.write('\n'.join(no) + '\n')
+            elif os.path.exists(r): os.remove(r)
+        except OSError: pass
+        for i in range(10):                         # Windows: a virus scanner can hold it for a moment
+            try: os.remove(took); break
+            except OSError: time.sleep(.05)
 
     def typed_line(self, text, tag='[TYPED] '):
         if not text.startswith('/'): self.note_typed(text); return
         if text[1:].strip().lower() == 'panel': self.panel_open(); return
+        if text[1:].lower().split()[:1] == ['allow']: self.allow_typed(text[1:].lower().split()[1:]); return
         if self.update_asked(text, tag): return
         Logger._write(self, datetime.datetime.now(), tag + text)
         c = parse_usb_cmd(text)
@@ -1008,7 +1094,8 @@ class SerialLogger(Logger):
         if not WIN: self.say(j26host.awake_words(awake))
         self.say('To add a note (a probe reading, a part of the test plan): type it here and press Enter.')
         self.say('To send the dryer a command over this cable, type /help for the list.')
-        self.say('Commands saved in %s (in the logs folder) are sent too, one per line.' % self.INBOX)
+        self.may_start(cfg)
+        self.say('Other programs can leave commands in %s (in the logs folder). It may %s. Change that with /allow.' % (self.INBOX, MAY_WORDS[self.may]))
         self.say('Graphs: a live page every %d min, and one page per heat run when you close this window '
                  '(folder: %s).' % (self.live_every // 60, self.graph_dir))
         self.graphs_start(); self.catch_close()
@@ -1064,7 +1151,7 @@ class SerialLogger(Logger):
                     ser.close(); ser, buf, waiting, self.ser = None, b'', False, None
                     code = self.update_run(typed)
                     if code is not None:
-                        self.note('The logger has new files too: starting it again.')
+                        self.note('The logger has new files too: starting it again.'); self.may_restart()
                         self.open_pages = False; self.graphs_finish(); return code
         except KeyboardInterrupt:
             self.note('USB log stopped. Totals: %(status)d status lines, %(detail)d detail lines, %(other)d other, %(garbled)d garbled, '

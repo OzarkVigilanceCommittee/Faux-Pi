@@ -1,6 +1,6 @@
-# Faux Pi V8.15(b): public beta
+# Faux Pi V8.15.1(b): public beta
 
-## [⬇ Download the kit: FauxPi-V8.15b.zip](https://github.com/OzarkVigilanceCommittee/Faux-Pi/releases/download/v8.15-beta/FauxPi-V8.15b.zip)
+## [⬇ Download the kit: FauxPi-V8.15.1b.zip](https://github.com/OzarkVigilanceCommittee/Faux-Pi/releases/download/v8.15.1-beta/FauxPi-V8.15.1b.zip)
 
 > [!CAUTION]
 > **NEVER connect the ST-Link's 5V pin.** 5 V on the dryer's 3.3 V pin **destroys the dryer's chip**,
@@ -9,8 +9,29 @@
 > a multimeter before it touches the dryer: 3.0–3.6 V only.** Step 2 asks for the reading and stops above 3.6 V.
 
 **Same Pi, Hotter Oven.** A free firmware kit for the Creality Space Pi X4 Lite filament
-dryer (model DB-06). Download **FauxPi-V8.15b.zip** with the link above (not "Source code"), unzip it to a folder on your PC, then
+dryer (model DB-06). Download **FauxPi-V8.15.1b.zip** with the link above (not "Source code"), unzip it to a folder on your PC, then
 double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.pdf and GUIDE.pdf explain each step.
+
+## New in V8.15.1(b): safety fixes in the computer tools
+
+**If you use the J26 log on V8.14(b) or V8.15(b), please switch to this kit.** The dryer's program is the same as in
+V8.15(b), so you don't have to flash again. Unzip the new kit, copy your `backups` folder and
+`tools\per_chamber_calibration.txt` into it, and run step 1.
+
+- **Remote panel.** While the J26 log window was open, a page from another website could press the dryer's buttons. Now
+  only the panel's own page can. Current versions of Chrome already ask before a website may do that.
+- **Command file.** Other programs can leave commands for the dryer in `send-to-dryer.txt`. Now they can only stop a
+  chamber or ask questions until you type `/allow heat` or `/allow all` in the log window.
+- **Heater limit map.** Closing its window now stops the chamber.
+- **Calibration helper (step 7).** Running it twice, or fixing a typo and running it again, no longer adds the correction
+  twice.
+- **Your own starting values.** Step 4 tells you before it replaces them with the kit's, for example on a new computer.
+- **Restore (step 5).** It checks your factory backup again and refuses a damaged one.
+- **Logs.** The label you give a dryer stays out of `session_log.txt`.
+- **Setup (step 1).** When a website it needs doesn't answer, it gets the files for the dryer's chip another way.
+- **FAQ.pdf** is new.
+
+Tested with simulated dryers only.
 
 ## New in V8.15(b): your dryer finds its own heater limits
 
@@ -22,7 +43,7 @@ double-click **Faux Pi.bat** (Linux and macOS: `bash fauxpi.sh`). START HERE.pdf
 - **A fault stops only its own chamber.** With E1 to E5 the other chamber keeps running. Before, both stopped. The screen
   says which side it is: **L E1** or **r E1**.
 - **J26 tools on macOS and Linux.** Logging, commands and updates without the ST-Link now work from a terminal there
-  too. They passed automated tests with a pretend adapter; nobody has used them with a real one yet, so reports help.
+  too. They passed automated tests with a simulated adapter; nobody has used them with a real one yet, so reports help.
 - **Heater limit map.** An optional J26 tool that measures how much power each heater can take.
 - The heater watch and heater test come from findings by [SK360](https://github.com/SK360) in [X4L: Dry Harder](https://github.com/SK360/x4l-dry-harder).
 

@@ -32,7 +32,7 @@ THE COMMANDS
   bash fauxpi.sh update   puts this kit's build on the dryer over the cable
   bash fauxpi.sh undo     puts back the build from before the last update
   bash fauxpi.sh map      heater limit map; needs the log window open in a
-                          second terminal
+                          second terminal, and /allow heat typed there
   bash fauxpi.sh graphs   graph pages from one day's log
   bash fauxpi.sh ports    lists the USB serial ports
 
@@ -75,7 +75,7 @@ WHAT HAS BEEN TESTED
 --------------------
   - On Linux, with an emulated dryer: updates, undo, a cable pulled during an
     undo, and a build that hangs (the old one came back by itself).
-  - On Linux, with a pretend adapter: the log, phone page, panel, notes,
+  - On Linux, with a simulated adapter: the log, phone page, panel, notes,
     commands, heater map, and an adapter pulled and put back. Also with bash 3.2,
     the version on a Mac.
   - Not tested: any Mac, and a real adapter or dryer on Linux.

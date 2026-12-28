@@ -166,14 +166,17 @@ cmd_setup() {
   say " [3/5] Downloading support for the dryer's chip (GD32F303). Can take 1-3 minutes..."
   if ! "$VPY" -m pyocd list --targets 2>/dev/null | grep -qi gd32f303cb; then
     "$VPY" -m pyocd pack install gd32f303cb
-    # One failed download leaves this chip out of pyOCD's list, and pyOCD keeps that list.
+    # pyOCD keeps a list without this chip when a site doesn't answer, and exits with 0.
+    # chip_pack.py gets only this chip's pack. If that fails too: pyOCD's whole list again.
     for WAIT in 0 10 30; do
       "$VPY" -m pyocd list --targets 2>/dev/null | grep -qi gd32f303cb && break
-      warn "       The chip list is incomplete (a download failed). Downloading it again..."
+      warn "       The chip list is incomplete (a download failed). Trying another way..."
       sleep "$WAIT"
-      "$VPY" -m pyocd pack install --update gd32f303cb
+      "$VPY" -I "$ROOT/tools/chip_pack.py" || "$VPY" -m pyocd pack install --update gd32f303cb
     done
-    "$VPY" -m pyocd list --targets 2>/dev/null | grep -qi gd32f303cb || die " [X] Chip support didn't install."
+    "$VPY" -m pyocd list --targets 2>/dev/null | grep -qi gd32f303cb || die " [X] Couldn't download support for the dryer's chip. The websites it comes from
+     (keil.com, gd32mcu.com) aren't answering, or this computer is offline.
+     Nothing is wrong with the kit. Check the internet, wait a while, run setup again."
   fi
   ok "       Chip support installed."
   say " [4/5] USB permission for the ST-Link and the J26 adapter..."

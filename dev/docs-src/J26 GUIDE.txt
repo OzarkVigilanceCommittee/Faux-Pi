@@ -1,4 +1,4 @@
-FAUX PI V8.15(b) - J26 GUIDE (2026-12-24)
+FAUX PI V8.15.1(b) - J26 GUIDE (2026-12-27)
 
 J26 is a 3-hole port on the dryer's board. With a small adapter and a
 Windows laptop you can log a run, draw graphs and put later versions on the
@@ -71,10 +71,17 @@ COMMANDS IN THE LOG WINDOW
   /time left 10       change the minutes left
   /stop left          stop a chamber
   /panel              the dryer's screen and buttons in your browser
+  /allow heat         lets other programs on this computer start and change runs
   /help               the full list
 
   - Stay near the dryer when you start heat from the laptop. A long press on
     the chamber button always stops it.
+  - Other programs, such as the heater limit map, leave their commands in
+    send-to-dryer.txt in the logs folder. Until you type /allow heat, they can
+    only stop a chamber or ask questions. /allow all also lets them update,
+    restart and calibrate. Both end when you close the window. /allow off
+    ends them sooner. If you didn't start a program that asks for this, don't
+    allow it.
   - Don't use /elemlimit. It raises the heater's limit for one run, and it has
     never been run on a real dryer.
 

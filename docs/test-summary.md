@@ -2,7 +2,7 @@
 
 What I tested, what failed and what I changed because of it. Updated 24 December 2026.
 
-**Read this first.** Almost everything here is from **one dryer, mine**. Public release: V8.15(b).
+**Read this first.** Almost everything here is from **one dryer, mine**. Public release: V8.15.1(b).
 Builds marked *dev* are development builds that only my dryer has run. V8.14.dev is the build that
 became V8.14(b), and V8.15.dev became V8.15(b). "Simulated" means a computer
 model or an emulator, not a dryer.
@@ -27,7 +27,7 @@ model or an emulator, not a dryer.
 | **A tester's dryer** on V8.8(b), flashed from a Mac | 1 flash, first 100 °C run | The flash worked. **The left chamber's display swung between 92 and 98 °C** while the right stayed at 102 °C | One reason I built the new heat control. The cause on that dryer isn't confirmed, and it hasn't tried V8.14(b) |
 | **ST-Link voltage** | Reported by a tester | **4.7 V on a pin marked 3.3V** | A required meter reading that stops above 3.6 V. [4.7 V ST-Link](case-studies/st-link-4.7-volts.md) |
 | **Dangerous edge cases** (simulated) | 21 cases on each firmware | Factory firmware and V8.8(b) each **miss the same 7**: 5 are the quick-restart fan case, 2 are saved settings above the limit. V8.14(b) passes all 21 | Two of my own tests were wrong and were redone. These checks now run on every new build |
-| **Kit scripts** (automated, pretend ST-Link) | Every change, on Windows, Linux and macOS | Passing | Found macOS script faults before anyone flashed from a Mac |
+| **Kit scripts** (automated, simulated ST-Link) | Every change, on Windows, Linux and macOS | Passing | Found macOS script faults before anyone flashed from a Mac |
 
 ## Not proven yet
 
@@ -36,7 +36,7 @@ model or an emulator, not a dryer.
 - **Full chambers.** The new heat control has only run with the chambers empty.
 - **Dryers whose heaters cut out again and again.** The heater watch has seen two real cutouts, both on the same heater. The rest is simulated,
   copied from a tester's recordings.
-- **The J26 tools on macOS and Linux.** They pass with a pretend adapter. No real one has been tried there.
+- **The J26 tools on macOS and Linux.** They pass with a simulated adapter. No real one has been tried there.
 - **The safety stops.** They have only stopped simulated faults. I haven't broken a fan or a sensor
   on purpose to test them.
 - **Updates over the J26 cable.** A power cut in the 0.4 seconds while the program itself is being replaced

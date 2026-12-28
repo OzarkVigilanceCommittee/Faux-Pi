@@ -34,7 +34,7 @@ HISTORY = {'docs/CHANGELOG.md', 'docs/VERSION.txt', 'docs/RELEASE-NOTES.md'}
 LEGAL = {'LICENSE.txt', 'LICENSE-DOCS.txt', 'THIRD-PARTY NOTICES.txt'}
 GUIDES = ['GUIDE.md', 'SCHOOL LAB EDITION/GUIDE.md']
 CAL = 'CALIBRATION - DMM and K-type method.md'
-PAGES = GUIDES + [CAL, 'SCHOOL LAB EDITION/' + CAL, 'docs/TESTER COVER NOTE.md']  # read on GitHub, PDFs in the kit
+PAGES = GUIDES + ['FAQ.md', CAL, 'SCHOOL LAB EDITION/' + CAL, 'docs/TESTER COVER NOTE.md']  # read on GitHub, PDFs in the kit
 
 problems = []
 def bad(path, line, rule, text=''):

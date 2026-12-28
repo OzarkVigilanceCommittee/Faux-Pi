@@ -412,6 +412,9 @@ def main():
     if result is not None:
         with open(mymod_path, "wb") as f:
             f.write(result[2])
+        if not repair:
+            import dryercal
+            dryercal.remember(whole)           # step 7 needs the values that are on the dryer
 
     with open(status_path, "w") as f:
         f.write(status + "\n")

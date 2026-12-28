@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""The J26 log window on macOS and Linux: fauxpi.sh log, map, graphs and ports against a pretend serial port (a pty)
+"""The J26 log window on macOS and Linux: fauxpi.sh log, map, graphs and ports against a simulated serial port (a pty)
 with a small made-up dryer behind it. Needs no dryer, adapter, firmware file or setup; about a minute.
   python3 test_j26_posix.py
 Updates over the cable are in test_j26_bat.py and test_j26_loop.py, which need the emulator."""
@@ -116,6 +116,12 @@ w.type('probe says 61.5'); w.type('/ping'); check('typed note and command', wait
 w.type('/help'); check('help names the Mac and Linux command', wait(r'bash fauxpi\.sh map', 5, w.show) and 'limit map.bat' not in w.show(), w.show())
 w.type('/panel'); check('the remote panel opens in the browser', wait(r'http://127\.0\.0\.1:%d/' % PANEL, 5, lambda: read(TMP + '/opened')), read(TMP + '/opened') + w.show())
 check('the panel page answers', web(PANEL, '/')[0] == 200)
+KEY = b'{"key":"none","down":true}'; J = {'Content-Type': 'application/json'}; OWN = 'http://127.0.0.1:%d' % PANEL
+check("the panel's own page may press buttons", web(PANEL, '/api/key', KEY, dict(J, Origin=OWN))[0] == 200)
+for n, h in (('a type that only mentions JSON', {'Content-Type': 'text/plain; application/json'}), ('another page', dict(J, Origin='http://example.com')),
+             ('a page on another port', dict(J, Origin='http://127.0.0.1:1')), ('another host name', dict(J, Host='example.com'))):
+    check('the panel refuses ' + n, web(PANEL, '/api/key', KEY, h)[0] == 403)
+check('the panel state is not for other pages', web(PANEL, '/api/state', head={'Sec-Fetch-Site': 'cross-site'})[0] == 403)
 code = re.search(r'access code (\d{6})', w.show()); check('the phone page answers', bool(code) and web(PHONE, '/')[0] == 200, w.show())
 check('the access code is not in the log', not code or code.group(1) not in log(), log())
 # ---- one program at a time on the cable
@@ -131,7 +137,7 @@ check('an update started by hand asks to close the log window', asked and 'Close
 d.unplug(); check('adapter pulled: noticed', wait(r'lost the USB adapter', 10), log()); d.plug()
 n = len(log()); check('adapter back: the log goes on', wait(r'is back', 15) and wait(r'\$FP1,', 10, lambda: log()[n:]), log()[n:])
 # ---- the heater limit map in a second terminal
-m = Window('map', 'left', 'steps'); check('map: commands reach the dryer through the log window', wait(r'\$FPC,\d+,S,0,75,', 25, lambda: '\n'.join(d.got)), m.show() + '\n'.join(d.got))
+w.type('/allow heat'); m = Window('map', 'left', 'steps'); check('map: commands reach the dryer through the log window', wait(r'\$FPC,\d+,S,0,75,', 25, lambda: '\n'.join(d.got)), m.show() + '\n'.join(d.got))
 m.close(); check('map: closing its window stops the chamber', wait(r'\$FPC,\d+,X,0,', 15, lambda: '\n'.join(d.got)) and m.ended(10) is not None, '\n'.join(d.got))
 # ---- closing the window
 helper = [int(x) for x in read(TMP + '/awake.pid').split()]
