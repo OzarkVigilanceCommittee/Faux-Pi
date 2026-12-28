@@ -35,8 +35,8 @@ A free firmware kit that takes the **Creality Space Pi X4 Lite** filament dryer 
 3. **Run** `Faux Pi.bat` on Windows and follow its menu, or press **G** for Guided (Linux and macOS:
    `bash fauxpi.sh`). Only move on when a step ends with **[OK]**.
 
-**You need** an ST-Link V2 programmer, a few 0.1" jumper wires, **a multimeter** (any, with DC volts) and
-about an hour. A K-type thermocouple meter is optional, for calibration. First-timers and classrooms: see
+**You need** an ST-Link V2 programmer, 4 female-to-female 0.1" jumper wires, a strip of 5 male header pins
+(or male-to-female jumpers instead of both), **a multimeter** (any, with DC volts) and about an hour. A K-type thermocouple meter is optional, for calibration. First-timers and classrooms: see
 [SCHOOL LAB EDITION](SCHOOL%20LAB%20EDITION/GUIDE.md).
 
 ## As mild or as wild as you like
@@ -158,7 +158,7 @@ Full details: [KNOWN ISSUES.pdf](KNOWN%20ISSUES.pdf) and
   [dev/EMULATION RESULTS.txt](dev/EMULATION%20RESULTS.txt). These tests need Creality's
   firmware, so they run privately.
 - **Automated kit tests on every change.** GitHub runs the kit on fresh Windows, Linux and
-  macOS machines (the badge above): a real setup, then every step against a fake ST-Link
+  macOS machines (the badge above): a real setup, then every step against a simulated ST-Link
   and chip (`dev/ci/`). The tests cover a missing ST-Link, a chip that doesn't answer, made-up
   firmware that step 3 must refuse and step 4 must not flash, a test report free of personal
   paths, the menu's status, retry and Guided mode, and on Windows the network-drive stop.

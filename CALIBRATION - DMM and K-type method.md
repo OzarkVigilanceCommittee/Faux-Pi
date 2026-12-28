@@ -1,6 +1,6 @@
 # Per-chamber calibration with a multimeter and a K-type thermocouple
 
-Faux Pi V8.15.1(b), Creality Space Pi X4 Lite. You don't need AI or programming. You need a cheap multimeter with a K-type input, about 2–4 hours (mostly waiting) and a calculator or spreadsheet.
+Faux Pi V8.15.1(b), Creality Space Pi X4 Lite. You don't need AI or programming. You need a cheap digital multimeter (DMM) with a K-type input, about 2–4 hours (mostly waiting) and a calculator or spreadsheet.
 
 > [!TIP]
 > **Easier in This Beta**
@@ -218,12 +218,12 @@ At 90 the chamber now really has to reach about 88 °C. If a chamber can't get w
 
 ## Appendix: byte reference (doing it without the kit)
 
-This appendix is for people on Mac or Linux, or anyone using their own tools (pyOCD, OpenOCD, a hex editor). The kit does all of this automatically. Addresses are **offsets in a 128 KB dump starting at 0x08000000**. All values are hex.
+This appendix is for people who want to use their own tools (pyOCD, OpenOCD, a hex editor). You don't need it: the kit does all of this automatically on Windows, Linux and macOS. Addresses are **offsets in a 128 KB dump starting at 0x08000000**. All values are hex.
 
 > [!WARNING]
 > **Before Changing Anything**
 >
-> Dump your own firmware and keep the untouched copy. Every **factory** byte below must match your dump. If even one is different, your firmware version differs: **stop**, because these offsets may not be right for it. Don't copy firmware from another dryer, since it holds that dryer's settings. Unplug the dryer from the wall, and never connect the ST-Link's 5V pin.
+> Dump your own firmware and keep the untouched copy. Every **factory** byte below must match your dump. If even one is different, your firmware version differs: **stop**, because these offsets may not be right for it. Don't copy firmware from another dryer, since it holds that dryer's settings. Unplug the dryer from the wall, and never connect the ST-Link's 5V pin. **Measure the ST-Link's 3.3V pin with a multimeter before it touches the dryer: 3.0–3.6 V only** ([how](GUIDE.md#measure)). Your own tools won't ask for that reading.
 
 ```text
 # dump (pyOCD, target gd32f303cb)
@@ -253,7 +253,7 @@ pyocd flash -t gd32f303cb --base-address 0x08000000 modded.bin
 | 6A05 | 4B | 55 | preset PA-CF: 75 → 85 °C |
 | 6A0C | 3C | 41 | preset TPU: 60 → 65 °C |
 
-That's the complete list: 24 bytes. Bytes 0FA7, 14EC–14ED and 1512–1513 stay at factory (see [docs\WHAT THIS KIT CHANGES.pdf](docs/WHAT%20THIS%20KIT%20CHANGES.pdf), KEPT AT FACTORY).
+That's all of part A: 24 bytes. Parts A and B are only the higher limits, the presets and the per-chamber calibration. Step 4 of the kit also adds its heater control, safety stops, the fix for the fan edge case after a quick restart, on-screen calibration, the Always On timer, Annealing Mode, the heater test and J26 updates. **A dryer patched by hand has none of those**, so wait 10 seconds before you restart a chamber you just stopped. Bytes 0FA7, 14EC–14ED and 1512–1513 stay at factory (see [docs\WHAT THIS KIT CHANGES.pdf](docs/WHAT%20THIS%20KIT%20CHANGES.pdf), KEPT AT FACTORY).
 
 ### B. Calibration: per-chamber (leave 0A94 at its factory 50.0)
 

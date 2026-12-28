@@ -28,6 +28,7 @@ body:
       options:
         - Windows
         - Linux
+        - macOS
   - type: checkboxes
     id: backups
     attributes:

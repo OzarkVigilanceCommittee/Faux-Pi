@@ -7,7 +7,7 @@
 
 Kit version V8.15.1(b) beta · 2026-12-27 · **Beta series.** The kit flashes per-chamber calibration with on-screen fine-tuning built in, then asks how you'll calibrate your own dryer (see [ON-SCREEN CALIBRATION.pdf](ON-SCREEN%20CALIBRATION.pdf)). A step-by-step edition for students and first-timers is in the folder [SCHOOL LAB EDITION](SCHOOL%20LAB%20EDITION/GUIDE.md). Raises the max temperature from 75 °C to 90 °C on both chambers (the flash also offers Crispy 95 °C and Extra Crispy 100 °C) (minimum setting 40 °C instead of 45 °C), lowers the heater-fault (E2) threshold so low settings don't trip it, and gives each chamber its own temperature calibration. Also sets the filament presets from manufacturer drying data.
 
-[What you need](#what-you-need) · [Safety](#golden-rules) · [1 Setup](#step-1-setup-once-about-5-minutes-no-hardware) · [Wiring](#open-the-dryer-and-wire-it) · [2–4 Flash](#steps-24-test-back-up-flash) · [Test plan](#test-plan) · [Report](#step-6-report-back) · [Problems](#if-something-goes-wrong) · [Undo](#how-to-undo)
+[Words](#words-youll-see) · [What you need](#what-you-need) · [Safety](#golden-rules) · [1 Setup](#step-1-setup-once-about-5-minutes-no-hardware) · [Wiring](#open-the-dryer-and-wire-it) · [2–4 Flash](#steps-24-test-back-up-flash) · [Test plan](#test-plan) · [Report](#step-6-report-back) · [Problems](#if-something-goes-wrong) · [Undo](#how-to-undo)
 
 > [!CAUTION]
 > **Stop: Read This Before You Connect Anything**
@@ -34,6 +34,16 @@ Kit version V8.15.1(b) beta · 2026-12-27 · **Beta series.** The kit flashes pe
 > The wrong setting can ruin a spool or the filament on it. Use the filament maker's drying temperature, not the dryer's maximum. Hot settings can soften or warp plastic spools (many clear spools are polystyrene, which softens around 90–100 °C) and soften, fuse or discolor filament. The air coming off the heater is hotter than the setting: about 102 °C was measured in that airflow at a 90 °C setting on the developer's dryer. For hot or long runs, use cardboard or high-temperature spools, and check the spool after the first hour.
 
 Each script ends with a big **[OK]** or **[X]**. Only move on after an **[OK]**. The kit won't let you flash before a good backup exists, won't flash firmware that doesn't match your dryer, and tells you if your computer can't see the ST-Link instead of freezing.
+
+## Words you'll see
+
+- **Firmware, flashing:** the program inside the dryer's chip, and writing a new one into it.
+- **ST-Link:** a small USB programmer that talks to the chip through 4 wires.
+- **J25 and J26:** two rows of holes on the dryer's board. J25 (5 holes) is for the ST-Link. J26 (3 holes) is an optional port for logs and updates.
+- **Multimeter, or DMM (digital multimeter):** a meter that measures volts. Some also read a **K-type thermocouple**, a thin wire temperature probe.
+- **USB-TTL adapter, USB isolator:** only for J26. The adapter connects the port to a computer; the isolator goes between the two to protect the computer.
+- **Per-chamber calibration:** a separate temperature correction for the left and the right chamber.
+- **E1 to E5:** error codes on the dryer's screen. E2 means it thinks a heater isn't working.
 
 ## What you need
 
@@ -96,7 +106,7 @@ Use `fauxpi.sh` instead of the .bat files: open a terminal in the kit folder and
 > 2. Multimeter on **DC volts** (V with a straight line, 20 V range).
 > 3. Black probe on the ST-Link's **GND** pin, red probe on its **3.3V** pin.
 > 4. It should read about 3.3 V; anything from 3.0 to 3.6 V is fine. **Above 3.6 V: don't use that ST-Link.** It's faulty and would destroy the dryer's chip. Use a different one and measure that one too.
-> 5. Then wire it as in the table below. **The 5V pin stays empty.**
+> 5. Unplug the ST-Link from the computer, then wire it as in the table below. **The 5V pin stays empty.**
 
 | ST-Link pin (read the chart on your stick) | Usual pin # on blue clones | → Dryer J25 |
 | --- | --- | --- |
@@ -120,7 +130,9 @@ Use `fauxpi.sh` instead of the .bat files: open a terminal in the kit folder and
 > [!CAUTION]
 > # NO 5V
 >
-> Every step that connects (2, 3, 4, 5) shows a red warning first and waits for you to type **3.3**. Step 2 also asks for your multimeter reading of the ST-Link's 3.3V pin and stops if it's above 3.6 V.
+> Every step that connects (2, 3, 4, 5) shows the red **NO 5V** warning first and waits for you to type **3.3**. Step 2 also asks for your multimeter reading of the ST-Link's 3.3V pin and stops if it's above 3.6 V.
+
+Steps 4 and 5 show a second red warning just before they write: **ABOUT TO OVERWRITE THE DRYER'S FIRMWARE**. Type <kbd>1</kbd> at that one.
 
 ### Step 2: Test the connection
 
@@ -144,7 +156,7 @@ Your untouched original is saved as `backups\<board id>\MY_FACTORY_BACKUP.bin` a
 
 ### Step 4: Flash the mod
 
-Press <kbd>4</kbd> (Flash the mod). Each chamber gets its own temperature correction, starting from `tools\per_chamber_calibration.txt` (values measured on the developer's dryer, or your own from step 7), with on-screen calibration built in so you can fine-tune on the dryer later. At *Heat level*, press <kbd>Enter</kbd> for **Original Recipe (90 °C)**, the default. Crispy (95 °C) and Extra Crispy (100 °C) are tested on the developer's dryer; for your first runs at those levels, use a thermocouple and stay nearby (see [KNOWN ISSUES.pdf](KNOWN%20ISSUES.pdf)). At the red safety warning, type <kbd>1</kbd> and press <kbd>Enter</kbd>. Hold the wires steady for 10–20 seconds. You want **[OK] SUCCESS – Original Recipe (90 C) IS ON THE DRYER AND VERIFIED** (or the heat level you chose). Step 4 then asks how you'll **calibrate your own dryer**: <kbd>1</kbd> on the dryer itself with its buttons (no re-flash, see [ON-SCREEN CALIBRATION.pdf](ON-SCREEN%20CALIBRATION.pdf)), <kbd>2</kbd> thermocouple readings at 40, 55, 70, 85 and 100 °C entered in step 7, then step 4 again, or <kbd>3</kbd> later. Until you calibrate, the display can be a few degrees off, because the starting values come from another dryer.
+Press <kbd>4</kbd> (Flash the mod). Each chamber gets its own temperature correction, starting from `tools\per_chamber_calibration.txt` (values measured on the developer's dryer, or your own from step 7), with on-screen calibration built in so you can fine-tune on the dryer later. At *Heat level*, press <kbd>Enter</kbd> for **Original Recipe (90 °C)**, the default. Crispy (95 °C) and Extra Crispy (100 °C) are tested on the developer's dryer; for your first runs at those levels, use a thermocouple and stay nearby (see [KNOWN ISSUES.pdf](KNOWN%20ISSUES.pdf)). At the red overwrite warning (**ABOUT TO OVERWRITE THE DRYER'S FIRMWARE**), type <kbd>1</kbd> and press <kbd>Enter</kbd>. Hold the wires steady for 10–20 seconds. You want **[OK] SUCCESS – Original Recipe (90 C) IS ON THE DRYER AND VERIFIED** (or the heat level you chose). Step 4 then asks how you'll **calibrate your own dryer**: <kbd>1</kbd> on the dryer itself with its buttons (no re-flash, see [ON-SCREEN CALIBRATION.pdf](ON-SCREEN%20CALIBRATION.pdf)), <kbd>2</kbd> thermocouple readings at 40, 55, 70, 85 and 100 °C entered in step 7, then step 4 again, or <kbd>3</kbd> later. Until you calibrate, the display can be a few degrees off, because the starting values come from another dryer.
 
 Then unplug the ST-Link, remove the wires and header, **count your pins**, close the case, and put the feet back. Clean the old glue off with rubbing alcohol first; if the original tape is damaged, use **3M 300LSE** double-sided tape.
 
@@ -153,7 +165,7 @@ Then unplug the ST-Link, remove the wires and header, **count your pins**, close
 On some dryers a heater switches itself off for a minute at high heat. The dryer notices that by itself and stays under that temperature from then on. The heater test finds it in one go, before you dry anything:
 
 1. Chamber empty, lid closed, both chambers off, and cooled to under 50 °C.
-2. Select the chamber. Hold <kbd>UP</kbd> and <kbd>DOWN</kbd> for 2 seconds until **CAL** blinks, then press <kbd>DOWN</kbd>: **tESt** blinks. Press <kbd>SET</kbd> twice within 5 seconds each.
+2. Select the chamber. Hold <kbd>UP</kbd> and <kbd>DOWN</kbd> for 2 seconds until **CAL** blinks, then press <kbd>DOWN</kbd>: **tESt** blinks. Press <kbd>SET</kbd> twice, no more than 5 seconds apart.
 3. The chamber heats to the kit's heat level and stays there for 20 minutes. Any key stops the test. Stay nearby.
 4. It ends by itself and the chamber turns off. **PASS**: it holds the heat level. **HoLd** and two digits: the most it holds, in °C. **no End**: not finished in 2.5 hours. A key clears the message.
 
@@ -167,7 +179,7 @@ E1, E2 and E3 stay until you unplug the dryer. E4 and E5 go away when the sensor
 
 ## Flashing several boards
 
-Each board's files are kept apart automatically. Steps 2–5 read the chip's factory-programmed unique ID and use the folder `backups\<board id>`. Step 3 asks for an optional label, such as a customer name or order number. `backups\BOARDS.csv` lists every board. Steps 4 and 5 refuse a board that hasn't been backed up on this computer, so one board's backup can never be restored onto another. Finish steps 3 and 4 for one board before connecting the next.
+Each board's files are kept apart automatically. Steps 2–5 read the chip's factory-programmed unique ID and use the folder `backups\<board id>`. Step 3 asks for an optional label, such as "left bench" or "dryer 2". `backups\BOARDS.csv` lists every board. Steps 4 and 5 refuse a board that hasn't been backed up on this computer, so one board's backup can never be restored onto another. Finish steps 3 and 4 for one board before connecting the next.
 
 ## Filament presets
 
@@ -185,7 +197,7 @@ The kit sets the dryer's 9 presets from manufacturer drying data (Polymaker, Bam
 | PA-CF | 75 °C | **85 °C** | 10 h | 20 % RH + desiccant |
 | TPU | 60 °C | **65 °C** | 8 h | 20 % RH |
 
-Check the spool can take 85 °C before using PA-CF. The filament's own label or TDS wins if it differs.
+Check the spool can take 85 °C before using PA-CF: some plastic spools soften from about 80 °C, and cardboard holds up better. The filament's own label or TDS wins if it differs.
 
 ## Test plan
 

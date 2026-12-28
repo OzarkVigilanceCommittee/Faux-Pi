@@ -8,7 +8,7 @@ A mistake here can destroy a chip or overheat a chamber. Read this page before y
 
 1. **NO 5V.** Nothing connects to the ST-Link's 5V pin. Never remove, soften or move a NO 5V warning.
    Keep the check that stops above 3.6 V.
-2. **Don't flash or heat a real dryer** unless its owner asks for that exact step. Tests use a fake ST-Link
+2. **Don't flash or heat a real dryer** unless its owner asks for that exact step. Tests use a simulated ST-Link
    or the emulator.
 3. **Keep the protections:** the heater stop at 140 °C, the sensor and lid checks, and the safety stops.
 4. **Check before you write.** Every patch compares the bytes already there and stops if they differ. Step 3

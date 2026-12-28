@@ -42,7 +42,7 @@ The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
 - **V8.5.2(b), 2026-11-30:** code tidy-up (shared color codes, named
   constants, no SyntaxWarning on Python 3.12+). Nothing changes on the dryer.
 - **V8.5.1(b), 2026-11-30:** automated tests on Windows, Linux and
-  macOS on every push (real setup, fake ST-Link, menu, retry, Guided, network drive); setup
+  macOS on every push (real setup, simulated ST-Link, menu, retry, Guided, network drive); setup
   rebuilds a half-made environment (no pip); macOS
   fixes in `fauxpi.sh` (bash 3.2, BSD sed, no udev rule); wiring lists in board-header order, starting at VCC. Firmware unchanged.
 - **V8.5(b), 2026-11-30 (public beta):** one `Faux Pi.bat` menu replaces the seven

@@ -18,5 +18,5 @@ Thanks for helping test Faux Pi.
 - **Tests:** every push runs `dev/ci/run_tests.py` on Windows, Linux and macOS, with
   the oldest and newest Python that setup accepts on Windows and Linux (see
   `.github/workflows/kit-tests.yml`). Run it yourself with
-  `python dev/ci/run_tests.py --no-setup` once setup is done; it uses a fake ST-Link, so no
+  `python dev/ci/run_tests.py --no-setup` once setup is done; it uses a simulated ST-Link, so no
   hardware is needed.

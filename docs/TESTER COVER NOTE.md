@@ -5,7 +5,7 @@
 
 # Faux Pi - Tester Cover Note
 
-2026-12-03 · OzarkVigilanceCommittee
+2026-12-28 · OzarkVigilanceCommittee
 
 Thanks for testing. Faux Pi raises the Creality Space Pi X4 Lite (model DB-06) maximum setting to 90 °C (95 and 100 °C are optional heat levels), lowers the minimum to 40 °C, gives each chamber its own temperature calibration, and sets filament presets from the makers' drying data. It has been tested on one dryer, so your unit is the real test.
 
@@ -52,7 +52,7 @@ Start with [START HERE.pdf](../START%20HERE.pdf), then [GUIDE](../GUIDE.md). Onl
 The full list is in [KNOWN ISSUES.pdf](../KNOWN%20ISSUES.pdf) in the kit. In short:
 
 - Tested mostly on the developer's dryer, on Windows. A tester flashed V8.8(b) from a Mac. Linux is tested without a dryer only.
-- Last run on a real dryer: V8.8(b) on macOS (2026-12-09), and this version's firmware on Windows (2026-12-22, empty chambers).
+- Last run on a real dryer: V8.8(b) on macOS (2026-12-09), and this version's dryer program on Windows (2026-12-23 and 12-24, empty chambers).
 - A single offset of +11 caused error E2 on the test unit's right chamber (old alpha kits only; this kit has no single offset). Use the default per-chamber calibration.
 - While heating, the display leans toward the setting. That's stock behavior; use a thermocouple to judge the real temperature.
 - 40 °C settings and the presets haven't been tested on other units.

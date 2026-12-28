@@ -64,10 +64,9 @@ PRESETS (soak temperature, soak time, ramp, cooldown)
   PAHt    PAHT-CF, PPA-CF   100 C  10 h   1 C/min  0.5 C/min
   PEt-CF  PET-CF, PET-GF     80 C for 1 h, then 100 C  14 h  1 C/min  0.5 C/min
   Above your heat level (Original Recipe 90 C, Crispy 95 C) a preset soaks at
-  the heat level instead. Sources and reasoning: the Annealing Mode design
-  document (manufacturer data from Polymaker, Bambu Lab, Prusa, Siraya Tech,
-  UltiMaker). Regular PLA stays below its ~60 C softening point; use Ht-PLA
-  only for PLA sold for annealing.
+  the heat level instead. The values come from manufacturer data (Polymaker,
+  Bambu Lab, Prusa, Siraya Tech, UltiMaker). Regular PLA stays below its
+  ~60 C softening point; use Ht-PLA only for PLA sold for annealing.
   No PETG preset: PETG barely crystallizes, so annealing gains little below its
   ~80 C softening point (Bambu: not recommended; Prusa: no gain below 110 C).
 
@@ -81,7 +80,8 @@ LIMITS
   - Kept in RAM only. After a power cut the chamber stays off and the program
     is gone.
   - Starting annealing turns Always On off on that chamber.
-  - Not in the plain per-chamber fallback (FAUXPI_PLAIN_PERCHAMBER=1).
+  - Not in the fallback build, a troubleshooting version of step 4 without the
+    Faux Pi menu (FAUXPI_PLAIN_PERCHAMBER=1).
 
 TESTED SO FAR (emulation, dev\test_anneal.py, 16 tests)
   Menu: opens on CAL, scrolls to AnnEAL and back, chamber key and 5 s close

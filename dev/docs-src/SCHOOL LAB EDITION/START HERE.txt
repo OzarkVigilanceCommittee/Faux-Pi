@@ -58,7 +58,7 @@ WIRING  (on the dryer's board, the 5 holes labeled J25: VCC DIO CLK GND RST)
      3. Black probe on the ST-Link's GND pin, red probe on its 3.3V pin.
      4. About 3.3 V; 3.0 to 3.6 V is fine. ABOVE 3.6 V: DON'T USE THAT
         ST-LINK. It's faulty and would destroy the dryer's chip.
-   THEN wire it, in the same order as the header, starting at the square
+   THEN unplug the ST-Link from the computer and wire it, in the same order as the header, starting at the square
    VCC hole:
    ST-Link 3.3V  -> VCC (the SQUARE hole)
    ST-Link SWDIO -> DIO

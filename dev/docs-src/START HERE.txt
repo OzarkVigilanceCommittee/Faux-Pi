@@ -40,7 +40,8 @@ dryer: on the dryer itself (on-screen), or thermocouple readings at 40, 55,
 chambers at once, 120+ hours of long-term runs at 100 C, per-chamber calibration within 1.5 C from
 40 to 100 C, on-screen calibration, and the Always On timer.
 The display is Celsius only.
-Read GUIDE.pdf first, then "ON-SCREEN CALIBRATION.pdf".
+Read GUIDE.pdf first, then KNOWN ISSUES.pdf before you flash. For calibration:
+"ON-SCREEN CALIBRATION.pdf".
 Step-by-step version for students and first-timers: folder SCHOOL LAB EDITION.
 
 WINDOWS: unzip the kit to a folder on your PC (for example the Desktop), not
@@ -77,7 +78,7 @@ WIRING  (dryer board header J25: VCC DIO CLK GND RST)
      3. Black probe on the ST-Link's GND pin, red probe on its 3.3V pin.
      4. About 3.3 V; 3.0 to 3.6 V is fine. ABOVE 3.6 V: DON'T USE THAT
         ST-LINK. It's faulty and would destroy the dryer's chip.
-   THEN wire it, in the same order as the header, starting at the square
+   THEN unplug the ST-Link from the computer and wire it, in the same order as the header, starting at the square
    VCC hole:
    ST-Link 3.3V  -> VCC (the SQUARE hole)
    ST-Link SWDIO -> DIO
@@ -115,7 +116,7 @@ SEVERAL BOARDS
 OTHER FILES
   GUIDE.pdf                   illustrated guide and test plan
   FAQ.pdf                     why, how, testing, safety, and how far to go
-  KNOWN ISSUES.pdf            what's untested or known to misbehave; read first
+  KNOWN ISSUES.pdf            what's untested or known to misbehave; read before you flash
   branding\                   Faux Pi logo files (see branding\README.txt)
   SCHOOL LAB EDITION\          the same instructions, step by step, for students
   ON-SCREEN CALIBRATION.pdf   calibrate on the dryer itself (every step 4 flash)

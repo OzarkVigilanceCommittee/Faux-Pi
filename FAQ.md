@@ -1,6 +1,6 @@
 # Faux Pi FAQ: as Mild or as Wild as You Like
 
-Faux Pi is a free kit that changes the program inside a Creality Space Pi X4 Lite filament dryer (model DB-06), so it can run hotter and do more. It isn't one fixed setup. **You pick how far to go, you can stop at any point, and you can go further or turn back later.** This page describes V8.15(b).
+Faux Pi is a free kit that changes the program inside a Creality Space Pi X4 Lite filament dryer (model DB-06), so it can run hotter and do more. It isn't one fixed setup. **You pick how far to go, you can stop at any point, and you can go further or turn back later.** This page describes V8.15.1(b).
 
 > [!CAUTION]
 > **One Mistake Can't Be Undone**
@@ -37,7 +37,7 @@ These are choices, not a ladder. Take any of them, in any mix, or none.
 | **Medium** | Match each chamber's reading to a thermometer, with the dryer's own buttons | A display you can trust more | A thermocouple thermometer | Clear the saved points on the dryer |
 | **Hot** | Install at **Crispy** (95 °C) or **Extra Crispy** (100 °C) | A higher top setting | A thermocouple thermometer for the first runs | Install a lower heat level |
 | **Habanero** | Use Annealing Mode, which heats and slowly cools printed parts | A heat-treatment program for parts | None | Leave it in the menu, unused |
-| **Ghost Pepper** | Wire the J26 port, three small holes on the dryer's board, to a computer | Logs, graphs, commands, and updates without the ST-Link | A 3.3 V USB-TTL adapter, a USB isolator and three wires | Unplug the adapter and stop using it |
+| **Ghost Pepper** | Wire the J26 port, three small holes on the dryer's board, to a computer | Logs, graphs, commands, and updates without the ST-Link | A 3.3 V USB-TTL adapter (connects the port to USB), a USB isolator (protects the computer) and three wires | Unplug the adapter and stop using it |
 
 The basic list is an ST-Link V2, a few jumper wires and header pins, a multimeter and a screwdriver.
 
