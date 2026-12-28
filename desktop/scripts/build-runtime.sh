@@ -3,7 +3,7 @@
 # and build/pack: the GigaDevice chip support pack. Inputs are cached in vendor/dl.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; DL="$ROOT/vendor/dl"; OUT="$ROOT/build/runtime"
-PBS_TAG=20261215; PY=3.12.16; PYOCD=0.47.0
+PBS_TAG=20261215; PY=3.12.16
 mkdir -p "$DL"
 sum_of() { case "$1" in
   aarch64) echo 608715a9847420a9928bdf8d2fb8138b85fdd688880a5f957c25513160597255 ;;
@@ -14,12 +14,13 @@ for pair in arm64:aarch64 x86_64:x86_64; do
   tgz="$DL/cpython-$PY+$PBS_TAG-$pbs-apple-darwin-install_only_stripped.tar.gz"
   [ -f "$tgz" ] || curl -fL -o "$tgz" "https://github.com/astral-sh/python-build-standalone/releases/download/$PBS_TAG/$(basename "$tgz" | sed 's/+/%2B/')"
   echo "$(sum_of $pbs)  $tgz" | shasum -a 256 -c -
-  if [ ! -d "$DL/wheels-$arch" ]; then
-    if [ $arch = arm64 ]; then plats=(macosx_11_0_arm64 macosx_10_12_universal2 macosx_10_9_universal2)
-    else plats=(macosx_10_15_x86_64 macosx_10_13_x86_64 macosx_10_12_universal2 macosx_10_9_x86_64 macosx_10_9_universal2); fi
-    args=(); for p in "${plats[@]}"; do args+=(--platform "$p"); done
-    python3 -m pip download -q --only-binary=:all: --python-version 3.12 --implementation cp --abi cp312 --abi abi3 --abi none "${args[@]}" -d "$DL/wheels-$arch" "pyocd==$PYOCD"
-  fi
+  if [ $arch = arm64 ]; then plats=(macosx_11_0_arm64 macosx_10_12_universal2 macosx_10_9_universal2)
+  else plats=(macosx_10_15_x86_64 macosx_10_13_x86_64 macosx_10_12_universal2 macosx_10_9_x86_64 macosx_10_9_universal2); fi
+  args=(); for p in "${plats[@]}"; do args+=(--platform "$p"); done
+  # every time, also with a full cache: pip checks each package against its hash
+  W="$DL/wheels-$arch"; NEW="$W.new"; rm -rf "$NEW"; mkdir -p "$W"
+  python3 -m pip download -q --no-deps --require-hashes --only-binary=:all: --python-version 3.12 --implementation cp --abi cp312 --abi abi3 --abi none "${args[@]}" -d "$NEW" -r "$ROOT/scripts/requirements.txt"
+  rm -rf "$W"; mv "$NEW" "$W"
   mkdir -p "$OUT/$arch"; tar -xzf "$tgz" -C "$OUT/$arch" --strip-components 1
   lib="$OUT/$arch/lib/python3.12"; site="$lib/site-packages"
   rm -rf "$site"/*

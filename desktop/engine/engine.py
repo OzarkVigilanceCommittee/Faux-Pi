@@ -21,6 +21,7 @@ import queue
 import re
 import select
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -47,8 +48,11 @@ GOOD = ("STOCK_MATCH", "SETTINGS_ONLY", "ALREADY_MOD")
 
 
 def emit(ev, **kw):
-    sys.stdout.write(json.dumps(dict(ev=ev, **kw)) + "\n")
-    sys.stdout.flush()
+    try:
+        sys.stdout.write(json.dumps(dict(ev=ev, **kw)) + "\n")
+        sys.stdout.flush()
+    except OSError:                                 # the window is gone: a write that has begun still has to finish
+        sys.stdout = open(os.devnull, "w", encoding="utf-8")
 
 
 class Done(Exception):
@@ -67,6 +71,25 @@ def sha(path):
         for b in iter(lambda: f.read(1 << 16), b""):
             h.update(b)
     return h.hexdigest()
+
+
+def alone():
+    """One step at a time, also when the app was closed or crashed and its last step is still finishing."""
+    os.makedirs(SUPPORT, exist_ok=True)
+    f = open(os.path.join(SUPPORT, "busy.lock"), "a+")
+    try:
+        if WIN:
+            import msvcrt
+            import ctypes
+            ctypes.windll.kernel32.CreateMutexW(None, False, "Local\\FauxPiStep")      # the installer waits for this too
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        raise Done(False, "still_running") from None
+    return f
 
 
 # ------------------------------------------------------------------ the kit's tools
@@ -153,10 +176,12 @@ class Output:
 
 
 def run(tool, *args, answers=(), quiet=False, folder=None):
-    """Run one tool. answers: [(text the prompt must contain, reply)]. Returns (exit code, output)."""
+    """Run one tool. answers: [(text the prompt must contain, reply)]. A reply can be a function of
+    what the tool printed so far. Returns (exit code, output)."""
     path = os.path.join(folder or TOOLS, tool)
     p = subprocess.Popen([sys.executable, *PYTHON[1:], path, *args], cwd=SUPPORT, env=ENV,
-                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         start_new_session=not WIN)
     left = list(answers)
     out, shown, asked = "", 0, 0
     source = Output(p.stdout)
@@ -176,8 +201,14 @@ def run(tool, *args, answers=(), quiet=False, folder=None):
     while True:
         chunk = source.read()
         if chunk is None:
-            if WIN:               # pyOCD runs below the tool there and would keep hold of the ST-Link
+            # pyOCD runs below the tool and would keep hold of the ST-Link: end both
+            if WIN:
                 subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
+            else:
+                try:
+                    os.killpg(p.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
             p.kill()
             p.wait()
             TRANSCRIPT.append(f"[app] no output for {SILENCE:g} s: stopped\n")
@@ -197,6 +228,8 @@ def run(tool, *args, answers=(), quiet=False, folder=None):
         if left and left[0][0] in out[asked:]:
             asked = len(out)
             reply = left.pop(0)[1]
+            if callable(reply):
+                reply = reply(ANSI.sub("", out))
             try:
                 p.stdin.write((reply + "\n").encode())
                 p.stdin.flush()
@@ -240,13 +273,23 @@ def flashlog(board, text):
 
 # ------------------------------------------------------------------ steps shared by several jobs
 def warn5v(p, measure=False):
-    """The kit's own 5V gate, answered with what the person entered."""
-    if p.get("confirm33") is not True:
+    """The kit's own 5V gate, answered with what the person typed. The reading of the 3.3V pin
+    comes with every step, so an old OK can't be used for a new number."""
+    typed = p.get("confirm33")
+    if not isinstance(typed, str) or not typed.strip():
         raise Done(False, "not_confirmed")
+    if not measure:
+        sys.path.insert(0, TOOLS)
+        import warn5v as w
+        v = w.volts(str(p.get("volts", "")))
+        if v is None:
+            raise Done(False, "not_confirmed")
+        if not w.VMIN <= v <= w.VMAX:
+            raise Done(False, "volts_high" if v > w.VMAX else "volts_low")
     answers = []
     if measure:
         answers.append(("or Q to stop: ", str(p.get("volts", ""))))
-    answers.append(("NOTHING is on 5V (or Q to stop): ", "3.3"))
+    answers.append(("NOTHING is on 5V (or Q to stop): ", " ".join(typed.split())))
     rc, out = run("warn5v.py", *(["--measure"] if measure else []), answers=answers, quiet=True)
     if rc != 0:
         raise Done(False, "volts_high" if "TOO HIGH" in out else "volts_low" if "too low" in out else "not_confirmed")
@@ -257,42 +300,9 @@ def probe():
     rc, out = run("pyocd_run.py", "list", quiet=True)
     if "no available debug probes" in out.lower():
         raise Done(False, "no_probe")
+    if len(re.findall(r"(?m)^\s*\d+\s+\S", out)) > 1:
+        raise Done(False, "two_probes")
     emit("log", text="ST-Link found.")
-
-
-# pyOCD saw the ST-Link but not the chip: the other link may still get through (openocd_link.py).
-CANT_CONNECT = re.compile(r"No cores were discovered|DP fault|Get IDCODE error|Target not detected|No ACK|"
-                          r"unsupported, older firmware|Internal error|Debug power error|memory transfer", re.I)
-
-
-def other_link():
-    """Switch the rest of this job to OpenOCD, if the app has it. Returns True if switched."""
-    base = os.path.join(RES, "openocd", "windows" if WIN else os.uname().machine)
-    exe = os.environ.get("FAUXPI_OPENOCD") or os.path.join(base, "bin", "openocd.exe" if WIN else "openocd")
-    if ENV.get("FAUXPI_MOCK_PYOCD", "").endswith("openocd_link.py") or not os.access(exe, os.X_OK):
-        return False
-    ENV["FAUXPI_MOCK_PYOCD"] = os.path.join(os.path.dirname(os.path.abspath(__file__)), "openocd_link.py")
-    ENV["FAUXPI_OPENOCD"] = exe
-    scripts = os.path.join(base, "openocd", "scripts")
-    if os.path.isdir(scripts):
-        ENV["FAUXPI_OPENOCD_SCRIPTS"] = scripts
-    return True
-
-
-def reach(tool, *args):
-    """run() for steps that only READ the chip: if pyOCD can't connect, try once more with OpenOCD.
-    The switch stays on for the rest of the job, so a write uses the link that just worked."""
-    rc, out = run(tool, *args)
-    before = dict(ENV)
-    if rc not in (0, 4) and CANT_CONNECT.search(out) and other_link():
-        emit("note", text="The usual way didn't get through, so the app is trying a second one. Some ST-Link copies need it.")
-        rc2, out2 = run(tool, *args)
-        if rc2 == 4:      # pyOCD did see the stick, so "can't see the ST-Link" would be wrong: keep its answer
-            ENV.clear()
-            ENV.update(before)
-        else:
-            rc, out = rc2, out2
-    return rc, out
 
 
 def read_board(path):
@@ -318,7 +328,7 @@ def identify(p, new=False, have_id=False):
         stage("identify", "Reading this board's ID")
         if os.path.exists(idf):
             os.remove(idf)
-        rc, out = reach("fauxpi.py", "uid", idf)
+        rc, out = run("fauxpi.py", "uid", idf)
         if rc == 4:
             raise Done(False, "no_probe")
         if rc != 0:
@@ -332,13 +342,178 @@ def identify(p, new=False, have_id=False):
                   answers=[("(Enter to skip): ", str(p.get("label", "")))] if new else [])
     if rc != 0:
         raise Done(False, "no_backup")
-    return read_board(sh)
+    board = read_board(sh)
+    cal_load(board["BACKUPS"])
+    return board
 
 
 def last_board():
     sh = os.path.join(TMP, "board.sh")
     rc, _ = run("board.py", "last", BACKUPS, sh, quiet=True)
     return read_board(sh) if rc == 0 else None
+
+
+# ------------------------------------------------------------------ calibration, one per dryer
+# The kit keeps one set of starting values per computer. The app handles several dryers, so each
+# dryer's folder has its own copy. A step puts that dryer's copy where the kit's tools expect it, and
+# takes it back afterwards. The kit's dryercal.py notes in it which values are on the dryer itself.
+CAL_FILES = ((CAL, "calibration.txt"), (CAL.replace(".txt", ".previous.txt"), "calibration.previous.txt"))
+CAL_FOLDER = [None]
+OTHER = "HAS OTHER STARTING VALUES"
+
+
+def cal_tools():
+    sys.path.insert(0, TOOLS)
+    import dryercal
+    import oscal
+    import percal
+    return dryercal, oscal, percal
+
+
+def cal_load(folder):
+    for kit, mine in CAL_FILES:
+        src, dst = os.path.join(folder, mine), os.path.join(KIT, kit)
+        if os.path.isfile(src):
+            shutil.copyfile(src, dst)
+        elif kit == CAL:
+            shutil.copyfile(os.path.join(RES, "kit", kit), dst)
+        elif os.path.isfile(dst):
+            os.remove(dst)
+    CAL_FOLDER[0] = folder
+
+
+def cal_save():
+    try:
+        for kit, mine in CAL_FILES if CAL_FOLDER[0] else ():
+            src, dst = os.path.join(KIT, kit), os.path.join(CAL_FOLDER[0], mine)
+            if os.path.isfile(src):
+                shutil.copyfile(src, dst + ".tmp")
+                os.replace(dst + ".tmp", dst)
+    except OSError as e:                            # the step's own result still has to reach the person
+        t = f"[!] Couldn't save this dryer's calibration file: {e}"
+        emit("log", text=t)
+        TRANSCRIPT.append(t + "\n")
+
+
+def cal_state(folder, **new):
+    """known: this app knows what's on the dryer. chosen: values the person asked for, not flashed yet."""
+    path = os.path.join(folder, "calibration.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            s = json.load(f)
+    except (OSError, ValueError):
+        s = {}
+    if new:
+        s = {k: v for k, v in {**s, **new}.items() if v is not None}
+        with open(path + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(s, f)
+        os.replace(path + ".tmp", path)
+    return s
+
+
+def cal_values(folder):
+    """The starting values for this dryer's next flash."""
+    _, _, percal = cal_tools()
+    path = os.path.join(folder, "calibration.txt")
+    try:
+        return percal.read_values(path)
+    except ValueError:
+        return dict(percal.DEFAULTS)
+
+
+def cal_learn(folder):
+    """A dryer last used with an app or kit that didn't note its values: find them in the image it was
+    flashed with, or in its newest backup. False = not known."""
+    if cal_state(folder).get("known"):
+        return True
+    dryercal, _, _ = cal_tools()
+    try:
+        with open(os.path.join(folder, "flash_log.txt"), encoding="utf-8", errors="replace") as f:
+            last = [x for x in f if re.search(r"\| (step [345] |J26 (update|undo))", x)][-1]
+    except (OSError, IndexError):
+        return False
+    name = None
+    m = re.search(r"\| (?:step 4 flash mod|J26 update) \|.*? (\d+) C \|", last)
+    if "step 3 " in last:
+        name = max((n for n in os.listdir(folder) if re.fullmatch(r"backup_\d+-\d+\.bin", n)), default=None)
+    elif "RESULT OK, verified" in last and "step 5 " in last:
+        name = "MY_FACTORY_BACKUP.bin"
+    elif "RESULT OK, verified" in last and m:
+        name = "MY_MOD_90C_ONSCREEN.bin" if m.group(1) == "90" else f"MY_MOD_{m.group(1)}C.bin"
+    try:
+        with open(os.path.join(folder, name or ""), "rb") as f:
+            image = f.read()
+    except OSError:
+        return False
+    if len(image) != 128 * 1024 or dryercal.of(image) is None:
+        return False
+    dryercal.remember(image)
+    cal_state(folder, known=True)
+    return True
+
+
+def cal_ask(on, mine, only_dryer=False):
+    """Stop, and let the person choose. What the difference means, at a shown 70 C."""
+    _, oscal, percal = cal_tools()
+    shift = {}
+    for side in ("left", "right"):
+        s = (70 + on[side + "_offset"]) / on[side + "_scale"]
+        shift[side] = round(mine[side + "_scale"] * s - mine[side + "_offset"] - 70, 1)
+    raise Done(False, "other_values", shift=shift, kits=oscal.same_base(mine, percal.DEFAULTS), only_dryer=only_dryer)
+
+
+def cal_choose(p, board):
+    """Before a build: never swap the calibration on the dryer for another one without asking.
+    Returns True if the kit's own values may replace the dryer's."""
+    dryercal, oscal, percal = cal_tools()
+    folder = board["BACKUPS"]
+    cal_learn(folder)
+    state, on = cal_state(folder), dryercal.on_dryer()
+    try:
+        mine = percal.read_values()
+    except ValueError:
+        return False                                # make_oscal.py stops with the reason
+    if p.get("calibration") == "dryer" and isinstance(on, dict):
+        with open(os.path.join(KIT, CAL), "w", encoding="utf-8", newline="\r\n") as f:
+            f.write("# Per-chamber temperature calibration, read from the dryer itself\n\n")
+            f.write(oscal.base_text(on))
+            f.write("\n".join(dryercal.footer(on)) + "\n")
+        cal_state(folder, chosen=dryercal.text(on))
+        return False
+    if p.get("calibration") == "computer":
+        state = cal_state(folder, chosen=dryercal.text(mine))
+    if state.get("chosen") == dryercal.text(mine):
+        return True
+    if isinstance(on, dict) and not oscal.same_base(on, mine):
+        cal_ask(on, mine)
+    return False
+
+
+def cal_found(out, board, only_dryer=False):
+    """The kit's tool found other values on the dryer than we knew of, and nothing was written: ask."""
+    dryercal, _, percal = cal_tools()
+    found = dict(re.findall(r"(left_scale|left_offset|right_scale|right_offset) = ([\d.]+)", out[out.index(OTHER):]))
+    on = {k: float(found[k]) for k in dryercal.KEYS}
+    base, readings = dryercal.used()
+    with open(os.path.join(KIT, CAL), encoding="utf-8", errors="replace") as f:
+        keep = [x for x in f.read().split("\n") if not x.startswith((dryercal.ON, dryercal.USED, "# Kept by the kit"))]
+    with open(os.path.join(KIT, CAL), "w", encoding="utf-8", newline="\r\n") as f:
+        f.write("\n".join(keep).rstrip("\n") + "\n" + "\n".join(dryercal.footer(on, base, readings)) + "\n")
+    cal_state(board["BACKUPS"], known=True, chosen=None)
+    cal_ask(on, percal.read_values(), only_dryer)
+
+
+def cal_board(p):
+    """The folder of the dryer to calibrate: the one picked in the app, else the last one used."""
+    bid = p.get("board")
+    if not bid:
+        board = last_board()
+        bid = board["BOARD"] if board else ""
+    folder = os.path.join(BACKUPS, bid)
+    if not re.fullmatch(r"[BN]-[A-Za-z0-9_-]+", bid) or not os.path.isdir(folder):
+        raise Done(False, "cal_no_dryer")
+    cal_load(folder)
+    return folder
 
 
 def status_of(board):
@@ -408,17 +583,13 @@ def job_info(p):
                    if "RESULT" in x and ("step 4" in x or "step 5" in x or "J26" in x)]
         boards.append(dict(id=bid, label=read("label.txt").strip(), status=read("backup_status.txt").strip(),
                            backup=os.path.isfile(os.path.join(d, "MY_FACTORY_BACKUP.bin")),
-                           last=flashes[-1] if flashes else "", current=bid == last, path=d))
+                           last=flashes[-1] if flashes else "", current=bid == last, path=d,
+                           own=cal_values(d) != cal_tools()[2].DEFAULTS))
     sys.path.insert(0, TOOLS)
-    import percal
     import warn5v as w
-    try:
-        cal = percal.read_values()
-    except ValueError:
-        cal = dict(percal.DEFAULTS)
     raise Done(True, "info", version=ENV["KITVER"], boards=boards,
                levels=[dict(c=c, name=n, tested=t) for c, n, t in levels()],
-               calibration=cal, own_calibration=cal != percal.DEFAULTS, vmin=w.VMIN, vmax=w.VMAX)
+               own_calibration=any(b["own"] for b in boards if b["current"]), vmin=w.VMIN, vmax=w.VMAX)
 
 
 def job_selftest(p):
@@ -438,7 +609,7 @@ def job_test(p):
     probe()
     stage("connect", "Talking to the dryer's chip")
     idf = os.path.join(TMP, "board_id.bin")
-    rc, out = reach("fauxpi.py", "check", idf)
+    rc, out = run("fauxpi.py", "check", idf)
     if rc == 4:
         raise Done(False, "no_probe")
     if rc != 0:
@@ -453,7 +624,7 @@ def job_backup(p):
     if os.path.exists(raw):
         os.remove(raw)
     stage("read", "Reading the dryer's firmware")
-    rc, out = reach("fauxpi.py", "read", raw, "--uid", idf)
+    rc, out = run("fauxpi.py", "read", raw, "--uid", idf)
     if rc == 4:
         raise Done(False, "no_probe")
     if rc != 0 or not os.path.isfile(raw):
@@ -469,13 +640,15 @@ def job_backup(p):
         # can drop a few bytes, and that looks the same as different firmware.
         first = open(dst, "rb").read()
         stage("read", "Reading it a second time, to be sure")
-        rc2, _ = reach("fauxpi.py", "read", raw, "--uid", idf)
+        rc2, _ = run("fauxpi.py", "read", raw, "--uid", idf)
         again = open(raw, "rb").read() if rc2 == 0 and os.path.isfile(raw) else b""
         # the saved-settings and points pages may change between reads; the program can't
         if again[:0x1F000] != first[:0x1F000]:
             flashlog(board, "step 3 backup and check | two reads differ: not trusted")
             raise Done(False, "unsteady")
     flashlog(board, f"step 3 backup and check | status {st}")
+    if rc == 0:                                     # check_backup.py has noted the dryer's values
+        cal_state(board["BACKUPS"], known=True)
     newer = "NEWER factory build" in out
     raise Done(rc == 0, "backup_ok" if rc == 0 else "different" if st == "DIFFERENT" else "unreadable",
                status=st, newer=newer, board=board["BOARD"], label=board["BOARDLABEL"], path=board["BACKUPS"])
@@ -486,11 +659,17 @@ def job_flash(p):
         raise Done(False, "not_confirmed")
     warn5v(p)
     board = identify(p)
+    may = cal_choose(p, board)
     fw, level, maxc, st = build(p, board)
     stage("write", "Writing and checking every byte. Don't touch the wires.")
-    rc, out = run("fauxpi.py", "write", fw, answers=[("Type 1 and press Enter to flash", "1")])
+    rc, out = run("fauxpi.py", "write", fw,
+                  answers=[("Type 1 and press Enter to flash", lambda so_far: "1" if may or OTHER not in so_far else "no")])
+    if rc == 3 and OTHER in out:
+        flashlog(board, "step 4 flash mod | NOT DONE, the dryer has other starting values")
+        cal_found(out, board)
     head = f"step 4 flash mod | {level} {maxc} C | calibration on-screen calibration"
     if rc == 0:
+        cal_state(board["BACKUPS"], known=True, chosen=None)
         flashlog(board, f"{head} | board {board['BOARD']} | backup check {st} | RESULT OK, verified")
         raise Done(True, "flashed", level=level, max=maxc, board=board["BOARD"],
                    cleared="CLEARING" in out, kept="Keeping the dryer's" in out)
@@ -508,7 +687,10 @@ def job_restore(p):
     stage("write", "Putting the factory firmware back. Don't touch the wires.")
     rc, out = run("fauxpi.py", "write", board["MYBACKUP"], answers=[("Type 1 and press Enter to flash", "1")])
     flashlog(board, "step 5 restore factory | choice 1 | RESULT " + ("OK, verified" if rc == 0 else "FAILED"))
+    if "it isn't factory firmware any more" in out:
+        raise Done(False, "backup_damaged", path=board["BACKUPS"])
     if rc == 0:
+        cal_state(board["BACKUPS"], known=True)
         raise Done(True, "restored", board=board["BOARD"])
     raise Done(False, "no_probe" if rc == 4 else "write_failed", detail=reason(out))
 
@@ -522,6 +704,9 @@ def job_report(p):
 
 def job_calibrate(p):
     """points: [{"chamber":"L","display":40,"measured":41.2}]"""
+    folder = cal_board(p)
+    if not cal_learn(folder):
+        raise Done(False, "cal_unknown")
     csv = os.path.join(TMP, "calibration_points.csv")
     with open(csv, "w", encoding="utf-8") as f:
         f.write("chamber,display,flashed,measured\n")
@@ -529,17 +714,22 @@ def job_calibrate(p):
             f.write(f"{'L' if q['chamber'] == 'L' else 'R'},{float(q['display']):g},PC,{float(q['measured']):g}\n")
     rc, out = run("fit_calibration.py", csv)
     if rc == 0:
-        shutil.copyfile(csv, os.path.join(HOME, "calibration_points.csv"))
+        shutil.copyfile(csv, os.path.join(folder, "calibration_points.csv"))
+        dryercal, _, percal = cal_tools()
+        cal_state(folder, chosen=dryercal.text(percal.read_values()))
     fits = re.findall(r"(left|right)\s*: real = ([\d.]+) x factory reading ([+-][\d.]+)\s+\((\d+) points, worst fit error ([\d.]+) C\)", out)
     raise Done(rc == 0, "calibrated", detail=reason(out),
                fits=[dict(side=a, scale=float(b), offset=float(c), points=int(n), worst=float(w)) for a, b, c, n, w in fits])
 
 
 def job_calibration_reset(p):
+    folder = cal_board(p)
     dst = os.path.join(KIT, CAL)
     if os.path.isfile(dst):
         shutil.copyfile(dst, dst.replace(".txt", ".previous.txt"))
     shutil.copyfile(os.path.join(RES, "kit", CAL), dst)
+    dryercal, _, percal = cal_tools()
+    cal_state(folder, chosen=dryercal.text(percal.DEFAULTS))
     raise Done(True, "calibration_reset")
 
 
@@ -558,6 +748,10 @@ def j26(what, out_rc, board, label):
     rc, out = out_rc
     line = {0: "RESULT OK, verified", 4: "nothing to do, already on the dryer"}.get(rc)
     flashlog(board, f"{label} | board {board['BOARD']} | {line}" if line else f"{label} | NOT DONE")
+    if OTHER in out:
+        cal_found(out, board, only_dryer=True)      # over the cable the kit never puts its own values on
+    if rc in (0, 4):
+        cal_state(board["BACKUPS"], known=True, chosen=None)
     raise Done(rc in (0, 4), what if rc == 0 else "already" if rc == 4 else "j26_failed", detail=reason(out))
 
 
@@ -567,6 +761,8 @@ def job_j26update(p):
     board = last_board()
     if not board:
         raise Done(False, "no_backup")
+    cal_load(board["BACKUPS"])
+    cal_choose(p, board)
     fw, level, maxc, _ = build(p, board)
     stage("j26", "Updating over the cable. Leave the dryer plugged in and the cable connected.")
     j26("j26_updated", run("j26flash.py", "write", fw, "--board", board["BOARD"], "--backups", board["BACKUPS"],
@@ -580,6 +776,7 @@ def job_j26undo(p):
     board = last_board()
     if not board:
         raise Done(False, "no_backup")
+    cal_load(board["BACKUPS"])
     stage("j26", "Going back to the build from before the last update")
     j26("j26_undone", run("j26flash.py", "undo", "--board", board["BOARD"], "--backups", board["BACKUPS"],
                           "--port", p["port"], answers=[("Type UPDATE and press Enter", "UPDATE")]),
@@ -595,6 +792,7 @@ def job_graphs(p):
 JOBS = {n[4:]: f for n, f in globals().items() if n.startswith("job_")}
 
 
+FREE_JOBS = ("info", "ports", "graphs")            # these may run while another step is finishing
 QUIET_JOBS = ("info", "ports", "measure", "selftest", "graphs", "report", "calibration_reset")
 
 
@@ -605,6 +803,21 @@ def no_names(text):
         text = text.replace(h, "~")
     text = re.sub(r"(?i)\b[A-Z]:(\\{1,2}|/)Users(\\{1,2}|/)[^\\/\r\n\"'<>|:*?]+", "~", text)
     return re.sub(r"/Users/[^/\s\"']+", "~", text)
+
+
+def no_labels(text):
+    """A dryer's label can be somebody's name. It stays on the screen and out of the log."""
+    text = re.sub(r"((?:Board|board|label for|Report for board): [BN]-[\w-]+)  \(.*\)", r"\1  (<label>)", text)
+    words = set()
+    for bid in os.listdir(BACKUPS) if os.path.isdir(BACKUPS) else ():
+        try:
+            with open(os.path.join(BACKUPS, bid, "label.txt"), encoding="utf-8", errors="replace") as f:
+                words.add(f.read().strip())
+        except OSError:
+            pass
+    for w in sorted((w for w in words if len(w) > 2), key=len, reverse=True):
+        text = text.replace(w, "<label>")
+    return text
 
 
 def finish(job, data):
@@ -618,11 +831,15 @@ def finish(job, data):
         try:
             folder = os.path.join(HOME, "Logs")
             os.makedirs(folder, exist_ok=True)
-            path = os.path.join(folder, time.strftime("%Y-%m-%d %H.%M.%S ") + job + ".txt")
+            name = time.strftime("%Y-%m-%d %H.%M.%S ") + job
+            path, n = os.path.join(folder, name + ".txt"), 1
+            while os.path.exists(path):             # a second step within the same second
+                n += 1
+                path = os.path.join(folder, f"{name} {n}.txt")
             text = (f"Faux Pi for {'Windows' if WIN else 'Mac'}, kit {ENV.get('KITVER', '?')}\nStep: {job}   Result: {data['code']}\n"
                     f"{x['title']}\n{x['what']}\nDryer: {x['dryer']}\n\n--- everything the tools printed ---\n{out}")
             with open(path, "w", encoding="utf-8") as f:
-                f.write(no_names(text))
+                f.write(no_labels(no_names(text)))
             data["log"] = path
         except OSError as e:
             emit("log", text=f"(Couldn't save the log file: {e})")
@@ -636,11 +853,13 @@ def main():
     try:
         raw = sys.stdin.read()
         p = json.loads(raw) if raw.strip() else {}
+        lock = None if sys.argv[1] in FREE_JOBS else alone()  # noqa: F841   held until this program ends
         prepare()
         ENV["KITVER"] = kitver()
         JOBS[sys.argv[1]](p)
         raise Done(False, "internal", detail="no result")
     except Done as d:
+        cal_save()
         finish(sys.argv[1], d.data)
         return 0 if d.data["ok"] else 1
     except Exception as e:  # noqa: BLE001   reported to the app, never swallowed
@@ -648,6 +867,7 @@ def main():
         for t in traceback.format_exc().strip().split("\n"):
             emit("log", text=t)
             TRANSCRIPT.append(t + "\n")
+        cal_save()
         finish(sys.argv[1], dict(ok=False, code="internal", detail=f"{type(e).__name__}: {e}"))
         return 1
 

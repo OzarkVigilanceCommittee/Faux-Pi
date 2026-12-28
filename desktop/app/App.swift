@@ -111,7 +111,7 @@ struct StepStatus: View {
                 HStack {
                     Button(showLog ? "Hide technical log" : "Show technical log") { showLog.toggle() }
                     if let l = r.log { Button("Save log…") { saveCopy(URL(filePath: l)) } }
-                    if r.code == "different" || r.code == "backup_ok", let p = r.path { Button("Open backup folder") { NSWorkspace.shared.open(URL(filePath: p)) } }
+                    if ["different", "backup_ok", "backup_damaged"].contains(r.code), let p = r.path { Button("Open backup folder") { NSWorkspace.shared.open(URL(filePath: p)) } }
                 }.controlSize(.small)
                 if showLog { LogText(text: logText(r)) }
             }.padding(16).frame(maxWidth: .infinity, alignment: .leading).background(color.opacity(0.1), in: .rect(cornerRadius: 12)).textSelection(.enabled)

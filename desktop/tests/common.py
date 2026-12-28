@@ -15,9 +15,9 @@ def env(base, **kw):
     e = {k: v for k, v in os.environ.items() if not k.startswith("FAUXPI")}
     for d in ("s p/Support", "s p/Home", "tmp"):
         os.makedirs(os.path.join(base, d), exist_ok=True)
-    e.update(FAUXPI_RESOURCES=RES, FAUXPI_SUPPORT=os.path.join(base, "s p/Support"),
+    e.update(FAUXPI_RESOURCES=kw.pop("FAUXPI_RESOURCES", RES), FAUXPI_SUPPORT=os.path.join(base, "s p/Support"),
              FAUXPI_HOME=os.path.join(base, "s p/Home"), TMPDIR=os.path.join(base, "tmp"), HOME=base, **(dict(USERPROFILE=base, TEMP=os.path.join(base, "tmp"), TMP=os.path.join(base, "tmp")) if WIN else {}),
-             **{"FAUXPI_OPENOCD": "/nonexistent", **kw})   # the simulator must never start the real OpenOCD
+             **kw)
     return e
 
 def job(e, name, **params):

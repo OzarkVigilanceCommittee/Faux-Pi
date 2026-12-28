@@ -35,7 +35,7 @@ struct Say: Decodable, Equatable {
 }
 struct Level: Decodable, Hashable, Identifiable { var c: Int; var name: String; var tested: Bool; var id: Int { c } }
 struct Board: Decodable, Hashable, Identifiable {
-    var id: String; var label: String; var status: String; var backup: Bool; var last: String; var current: Bool; var path: String
+    var id: String; var label: String; var status: String; var backup: Bool; var last: String; var current: Bool; var path: String; var own: Bool
     var title: String { label.isEmpty ? "Dryer \(id)" : label }
 }
 struct Port: Decodable, Hashable, Identifiable { var device: String; var name: String; var ttl: Bool; var id: String { device } }
@@ -45,7 +45,7 @@ struct Outcome: Decodable {
     var ok = false; var code = ""
     var say: Say?; var log: String?; var detail: String?; var path: String?
     var levels: [Level]?; var boards: [Board]?; var ports: [Port]?; var fits: [Fit]?
-    var version: String?; var own_calibration: Bool?; var newer: Bool?
+    var version: String?; var newer: Bool?; var kits: Bool?; var only_dryer: Bool?
     static func broken(_ why: String) -> Outcome {
         Outcome(ok: false, code: "engine", say: Say(title: "The app couldn't run this step", what: why, dryer: "Nothing was sent to your dryer.",
                                                     steps: ["Quit the app, open it again, and try once more.", "Still failing? Download a fresh copy."], tone: "warn", known: false))
@@ -65,8 +65,7 @@ private struct Event: Decodable { var ev: String; var text: String?; var value: 
     @Published var boards: [Board] = []
     @Published var ports: [Port] = []
     @Published var version = ""
-    @Published var ownCalibration = false
-    @Published var volts = ""
+    @Published var volts = "" { didSet { if volts != oldValue { voltsOK = false; results["measure"] = nil } } }     // a new number needs a new check
     @Published var voltsOK = false
     @Published var tested = false
     @Published var backedUp = false
@@ -82,7 +81,7 @@ private struct Event: Decodable { var ev: String; var text: String?; var value: 
     func refresh() async {
         let r = await call("info", [:])
         if let v = r.version { version = v }
-        levels = r.levels ?? levels; boards = r.boards ?? boards; ownCalibration = r.own_calibration ?? false
+        levels = r.levels ?? levels; boards = r.boards ?? boards
         if !levels.isEmpty, !levels.contains(where: { $0.c == maxTemp }) { maxTemp = levels[0].c }
         if !r.ok { results["info"] = r }
     }
@@ -153,7 +152,7 @@ private struct Event: Decodable { var ev: String; var text: String?; var value: 
         let q = Process(), i = Pipe(), o = Pipe(); text = ""
         q.executableURL = Place.python
         // No phone page: it would listen on the whole network. The panel listens on this Mac only.
-        q.arguments = ["-I", "-B", "-u", Place.support.appending(path: "kit/J26 USB logger/laptop/fauxpi_bridge.py").path, "usb-log", "--out", logs.path, "--port", port, "--no-phone"]
+        q.arguments = ["-I", "-B", "-u", Place.res.appending(path: "engine/cable_log.py").path, Place.support.appending(path: "kit/J26 USB logger/laptop/fauxpi_bridge.py").path, "usb-log", "--out", logs.path, "--port", port, "--no-phone"]
         var e = Place.env; e["FAUXPI_BRIDGE_SETTINGS"] = Place.support.appending(path: "j26_settings.json").path; e["FAUXPI_NO_BROWSER"] = "1"
         q.environment = e; q.standardInput = i; q.standardOutput = o; q.standardError = o; q.currentDirectoryURL = Place.support
         o.fileHandleForReading.readabilityHandler = { h in
@@ -164,6 +163,7 @@ private struct Event: Decodable { var ev: String; var text: String?; var value: 
         q.terminationHandler = { _ in Task { @MainActor in self.p = nil; self.inp = nil; self.on = false; self.panel = false } }
         do { try q.run(); p = q; inp = i; on = true } catch { text = "The log couldn't start: \(error.localizedDescription)" }
     }
-    func send(_ s: String) { inp?.fileHandleForWriting.write(Data((s + "\n").utf8)) }
+    /// One line only. cable_log.py lets notes and allowed commands through and says why it stopped the rest.
+    func send(_ s: String) { let line = s.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""; try? inp?.fileHandleForWriting.write(contentsOf: Data((line + "\n").utf8)) }
     func stop() { p?.interrupt() }                       // like Ctrl+C: the tool closes its files itself
 }

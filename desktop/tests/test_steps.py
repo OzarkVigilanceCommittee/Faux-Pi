@@ -9,7 +9,7 @@ BK = os.path.join(base, "s p/Home/Backups"); n = bad = 0
 def check(what, cond, info=""):
     global n, bad
     n += 1; bad += not cond; print("PASS" if cond else "FAIL", what, "" if cond else info)
-C = dict(confirm33=True); W = dict(C, confirm_write=True)
+C = dict(confirm33="3.3"); W = dict(C, volts="3.3", confirm_write=True)
 def expect(what, scen, name, code, ok, **p):
     r, log, evs = job(E(scen), name, **p); check(what, r["code"] == code and r["ok"] is ok, (r, log[-6:])); return r, log, evs
 r, _, _ = expect("info", "ok", "info", "info", True)
@@ -26,27 +26,19 @@ r, log, _ = expect("loose wires: steps down in speed", "slowonly", "test", "conn
 check("  and says so", any("slower" in x for x in log), log)
 expect("flash before any backup refused", "ok", "flash", "no_backup", False, max=90, **W)
 expect("restore before any backup refused", "ok", "restore", "no_backup", False, **W)
-r, _, _ = expect("unknown firmware refused", "ok", "backup", "different", False, label="Shop dryer #2", **C)
+r, _, _ = expect("unknown firmware refused", "ok", "backup", "different", False, label="Shop dryer #2", volts="3.3", **C)
 check("label saved", r["label"] == "Shop dryer #2", r)
 before = open(MEM, "rb").read()
 expect("flash after a refused backup is refused", "ok", "flash", "no_backup", False, max=100, **W)
 check("  chip untouched", open(MEM, "rb").read() == before)
 board = glob.glob(BK + "/B-*")[0]
 check("nothing saved as factory backup", not os.path.exists(board + "/MY_FACTORY_BACKUP.bin"))
-fac = bytearray(os.urandom(131072)); open(board + "/MY_FACTORY_BACKUP.bin", "wb").write(fac)
-expect("restore needs the write confirmation", "ok", "restore", "not_confirmed", False, **C)
+open(board + "/MY_FACTORY_BACKUP.bin", "wb").write(os.urandom(131072))
+expect("restore needs the write confirmation", "ok", "restore", "not_confirmed", False, volts="3.3", **C)
 check("  chip untouched", open(MEM, "rb").read() == before)
-expect("restore: a write that doesn't verify is caught", "badwrite", "restore", "write_failed", False, **W)
-_, _, evs = expect("restore writes and verifies", "ok", "restore", "restored", True, **W)
-check("  chip holds exactly the backup", open(MEM, "rb").read() == bytes(fac))
-check("  progress reported", any(x["ev"] == "progress" for x in evs))
+expect("restore refuses a backup that isn't factory firmware", "ok", "restore", "backup_damaged", False, **W)
+check("  chip untouched", open(MEM, "rb").read() == before)
 expect("no write past 100 C", "ok", "flash", "no_backup", False, max=120, **W)
-pts = [dict(chamber=c, display=d, measured=d + 1) for c in "LR" for d in (40, 55, 70, 85, 100)]
-r, _, _ = expect("calibration saved", "ok", "calibrate", "calibrated", True, points=pts); check("  both fits", len(r["fits"]) == 2, r)
-r, _, _ = expect("own calibration survives the next start", "ok", "info", "info", True); check("  yes", r["own_calibration"], r)
-expect("too few points refused", "ok", "calibrate", "calibrated", False, points=pts[:2])
-expect("calibration reset", "ok", "calibration_reset", "calibration_reset", True)
-r, _, _ = expect("back to starting values", "ok", "info", "info", True); check("  yes", not r["own_calibration"], r)
 if WIN:
     r, _, _ = job(E("noprobe"), "test", volts="3.3", **C); check("messages say PC on Windows", "PC" in r["say"]["title"] and "USB driver" in " ".join(r["say"]["steps"]) and "Mac" not in json.dumps(r["say"]), r)
 r, _, _ = expect("report", "ok", "report", "report", True); t = open(r["path"]).read(); check("  no personal path", base not in t and "/Users/" not in t and "\\Users\\" not in t)

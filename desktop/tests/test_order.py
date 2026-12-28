@@ -48,7 +48,7 @@ def en(name, **p):
     try: eng.main(); txt = eng.sys.stdout.getvalue()
     finally: eng.sys.stdout = out
     return calls(), json.loads(txt.splitlines()[-1])
-ok = {"confirm33": True, "confirm_write": True}
+ok = {"confirm33": "3.3", "volts": "3.3", "confirm_write": True}
 CASES = [("test", "", dict(ok, volts="3.29"), "test"), ("backup", "\n", ok, "backup"),
          ("flash", "1\n1\n3\n", dict(ok, max=90), "flash"), ("flash", "2\n1\n3\n", dict(ok, max=95), "flash"),
          ("flash", "3\n1\n3\n", dict(ok, max=100), "flash"), ("restore", "1\n1\n", ok, "restore"),
