@@ -4,7 +4,12 @@ The full, step-by-step history is in [VERSION.txt](VERSION.txt). Highlights:
 
 ## Beta series
 
-- **V8.15(b), 2026-12-24 (current, public beta):** a dryer whose heater switches itself off at high heat notices
+- **V8.15.1(b), 2026-12-27 (current, public beta):** safety fixes in the computer tools; the dryer's program is the same
+  as in V8.15(b). Other websites can't use the remote panel. Commands left in a file need `/allow` in the log window. Step 7
+  can be run again without adding the correction twice, and step 4 says so before it replaces your own starting values.
+  Step 5 refuses a damaged factory backup. A dryer's label stays out of the logs. Step 1 still finds the chip's files
+  when one of the websites it needs doesn't answer. New FAQ, on GitHub and as a PDF.
+- **V8.15(b), 2026-12-24 (public beta):** a dryer whose heater switches itself off at high heat notices
   it and stays under that temperature. A heater test on the dryer's screen finds that limit in about an
   hour per chamber. E1 to E5 stop only their own chamber. The J26 tools also run on macOS and Linux, and a new one
   measures how much power each heater can take. Built from V8.15.dev, tested on the developer's dryer.

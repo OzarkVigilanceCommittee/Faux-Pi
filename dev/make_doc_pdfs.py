@@ -24,7 +24,7 @@ from playwright.sync_api import sync_playwright
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(KIT, "dev", "docs-src")
-GUIDES = ["GUIDE.md", "CALIBRATION - DMM and K-type method.md", "docs/TESTER COVER NOTE.md",
+GUIDES = ["GUIDE.md", "FAQ.md", "CALIBRATION - DMM and K-type method.md", "docs/TESTER COVER NOTE.md",
           "SCHOOL LAB EDITION/GUIDE.md", "SCHOOL LAB EDITION/CALIBRATION - DMM and K-type method.md"]
 BULLET = re.compile(r"^( *)(- |\d\. )")
 CSS = """

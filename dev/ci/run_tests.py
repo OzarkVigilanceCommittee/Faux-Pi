@@ -25,10 +25,12 @@ RESULTS = []
 BASH = "/bin/bash" if sys.platform == "darwin" else "bash"
 
 
-def run(name, what, scenario=None, stdin="", rc=None, must=(), mustnot=(), count=None, kit=KIT, timeout=300):
+def run(name, what, scenario=None, stdin="", rc=None, must=(), mustnot=(), count=None, kit=KIT, timeout=300,
+        extra_env=None):
     """what = step name ("test", "menu", ...). Records PASS/FAIL with the reason."""
     env = dict(os.environ, FAUXPI_UNATTENDED="1", FAUXPI_PYTHON=sys.executable)
     env.pop("FAUXPI_MOCK_PYOCD", None)
+    env.update(extra_env or {})
     if scenario:
         env.update(FAUXPI_MOCK_PYOCD=MOCK, FAUXPI_MOCK_SCENARIO=scenario,
                    FAUXPI_MOCK_MEM=os.path.join(TMP, "mock_flash.bin"))
@@ -147,6 +149,26 @@ with open(path, "w", encoding="utf-8") as f:
     json.dump(left, f)
 """
 
+PACK_FOLDER = """
+import os, cmsis_pack_manager
+print(os.path.join(cmsis_pack_manager.Cache(True, False).data_path, "GigaDevice", "GD32F30x_DFP"))
+"""
+# Every website through a proxy that isn't there (port 9), so no download gets an answer.
+OFFLINE = {k: "http://127.0.0.1:9" for k in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY")}
+OFFLINE.update(NO_PROXY="", no_proxy="", PIP_RETRIES="0")
+
+
+def chip_pack_tests(vpy):
+    """The chip's pack without pyOCD's big list, with a simulated website and pack."""
+    p = subprocess.run([vpy, "-u", os.path.join(KIT, "dev", "ci", "test_chip_pack.py")],
+                       capture_output=True, text=True, errors="replace", timeout=300)
+    print(p.stdout + p.stderr, flush=True)
+    for line in p.stdout.splitlines():
+        if line.startswith(("PASS  ", "FAIL  ")):
+            RESULTS.append(("Chip pack: " + line[6:], line.startswith("PASS"), []))
+    if " passed, 0 failed" not in p.stdout and not any(n.startswith("Chip pack") and not ok for n, ok, _ in RESULTS):
+        RESULTS.append(("Chip pack tests ran to the end", False, [(p.stdout + p.stderr)[-800:]]))
+
 
 def core_tests(setup):
     noisy = ("ParseError", "load-svd", "Traceback")
@@ -162,10 +184,25 @@ def core_tests(setup):
         run("Setup again after a half-made environment (no pip) rebuilds it", "setup",
             rc=0, must=["incomplete - rebuilding", "SETUP COMPLETE", pyver], timeout=1800)
         # One failed download leaves the chip out of pyOCD's saved list (seen on GitHub).
+        # Simulated: no website answers, so these two don't depend on any website.
         vpy = os.path.join(venv, "Scripts", "python.exe") if WIN else os.path.join(venv, "bin", "python")
+        chip_pack_tests(vpy)
         subprocess.run([vpy, "-c", DROP_CHIP], check=True)
-        run("Setup again with the chip missing from pyOCD's list downloads the list again", "setup",
-            rc=0, must=["chip list is incomplete", "SETUP COMPLETE"], timeout=1800)
+        run("Setup again, chip missing from pyOCD's list, no website answers: uses the pack on this computer",
+            "setup", rc=0, must=["chip list is incomplete", "already on this computer", "SETUP COMPLETE"],
+            timeout=1800, extra_env=OFFLINE)
+        subprocess.run([vpy, "-c", DROP_CHIP], check=True)
+        packs = subprocess.run([vpy, "-c", PACK_FOLDER], check=True, capture_output=True, text=True).stdout.strip()
+        os.rename(packs, packs + "-aside")
+        try:
+            run("Setup, no pack on this computer, no website answers: stops and says why", "setup",
+                rc=1, must=["aren't answering", "Nothing is wrong with the kit"], mustnot=["SETUP COMPLETE"],
+                timeout=1800, extra_env=OFFLINE)
+        finally:
+            shutil.rmtree(packs, ignore_errors=True)
+            os.rename(packs + "-aside", packs)
+        run("Setup again after that works", "setup", rc=0, must=["SETUP COMPLETE"], timeout=1800,
+            extra_env=OFFLINE)
     reset_board_state()
     run("Test connection: no ST-Link", "test", "noprobe", rc=1, must=["can't see the ST-Link"])
     run("Test connection: chip doesn't answer", "test", "nochip", rc=1,
@@ -352,8 +389,20 @@ def points_tests():
         RESULTS.append(("On-screen points tests ran", False, [p.stdout[-800:] + p.stderr[-800:]]))
 
 
+def calibration_tests():
+    """Step 7 converts readings with the values on the dryer; restore checks its file; labels stay out of logs."""
+    r = subprocess.run([sys.executable, "-u", os.path.join(KIT, "dev", "ci", "test_calibration.py")],
+                       capture_output=True, text=True, errors="replace")
+    print(r.stdout + r.stderr, flush=True)
+    for line in r.stdout.splitlines():
+        if line.startswith(("PASS  ", "FAIL  ")):
+            RESULTS.append(("Calibration: " + line[6:], line.startswith("PASS"), [] if line.startswith("PASS") else ["see above"]))
+    if r.returncode != 0 and not any(n.startswith("Calibration") and not ok for n, ok, _ in RESULTS):
+        RESULTS.append(("Calibration tests ran", False, [(r.stdout + r.stderr)[-1500:]]))
+
+
 def j26_posix_tests():
-    """macOS and Linux: the J26 log window, map, graphs and ports, against a pretend adapter."""
+    """macOS and Linux: the J26 log window, map, graphs and ports, against a simulated adapter."""
     r = subprocess.run([sys.executable, "-u", os.path.join(KIT, "dev", "ci", "test_j26_posix.py")],
                        capture_output=True, text=True, errors="replace", timeout=600)
     print(r.stdout + r.stderr, flush=True)
@@ -372,6 +421,7 @@ def main():
     static_tests()
     core_tests(setup="--no-setup" not in args)
     points_tests()
+    calibration_tests()
     j26_test()
     if not WIN:
         j26_posix_tests()

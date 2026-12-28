@@ -18,13 +18,15 @@ REPLUG = ["Unplug the ST-Link, wait a few seconds, and plug it back in.",
 
 # What pyOCD or the ST-Link said (first match wins): (pattern, what happened, steps)
 CAUSES = [
+    (r"Enter the number of the debug probe", "There are two or more ST-Links plugged in, so the app can't tell which one to use.",
+     ["Unplug the ones that aren't wired to this dryer, then try again."]),
     (r"unsupported, older firmware|does not support JTAG/SWD|firmware version does not support",
      "Your ST-Link's own software is too old for this.",
      ["Update the stick with ST's free ST-LINK upgrade tool (STSW-LINK007), then try again.",
       "Or use a different ST-Link. Measure its 3.3V pin first."]),
     (r"Access denied|insufficient permissions|Errno 13|LIBUSB_ERROR_ACCESS|Resource busy|LIBUSB_ERROR_BUSY|exclusive access|Already opened in another mode",
      "Another program is using the ST-Link.",
-     ["Close other tools that use it (STM32CubeProgrammer, OpenOCD, an IDE).",
+     ["Close other tools that use it (STM32CubeProgrammer or an IDE).",
       "Unplug the ST-Link, plug it back in, and try again."]),
     (r"No such device|LIBUSB_ERROR_NO_DEVICE|Errno 19\b|USB Error|LIBUSB_ERROR_(IO|PIPE|TIMEOUT)|incomplete command response",
      "The Mac lost contact with the ST-Link partway through.", REPLUG),
@@ -106,6 +108,31 @@ def explain(job, code, out, detail="", **d):
     state = _dryer(job, code, out)
     if ok:
         return _good(job, code, out, d)
+    if code == "still_running":
+        return _r("The last step is still finishing", "The app was closed while a step was running, and that step is still working in the background.",
+                  "It may be in the middle of a write. Don't touch the wires or unplug anything.", ["Wait a minute, then try again."], "warn")
+    if code == "two_probes":
+        return _r("Two ST-Links are plugged in", "The app can't tell which one is wired to the dryer.", SAFE,
+                  ["Unplug the one you aren't using, then try again."], "warn")
+    if code == "other_values":
+        def shift(side):
+            v = d.get("shift", {}).get(side, 0)
+            return f"the {side} display would read {abs(v):g} °C {'higher' if v > 0 else 'lower'}" if v else f"the {side} display wouldn't change"
+        which = "the kit's starting values" if d.get("kits") else "the values saved on this Mac"
+        return _r("This dryer has its own calibration", f"It's different from {which}. With those, at 70 °C {shift('left')} and {shift('right')}.", SAFE,
+                  ["Choose Keep the dryer's calibration if you calibrated this dryer before, with this app or with the kit."] +
+                  (["To put the kit's starting values on, flash with the ST-Link instead."] if d.get("only_dryer") else
+                   [f"Choose the other button only if you want {which} instead."]), "warn")
+    if code == "backup_damaged":
+        return _r("Your factory backup is damaged", "The file on this Mac isn't the factory firmware any more, so it wasn't written.", SAFE,
+                  ["Open the backup folder and rename MY_FACTORY_BACKUP.bin, for example to OLD.bin.",
+                   "Do Back up on the Flash page again. It makes a new factory copy from the dryer.", "Then restore again."], "stop")
+    if code == "cal_no_dryer":
+        return _r("Back up a dryer first", "A calibration belongs to one dryer, and there's none on this Mac yet.", SAFE,
+                  ["Go to the Flash page and do Back up."], "warn")
+    if code == "cal_unknown":
+        return _r("Back up this dryer once more first", "The app doesn't know which calibration is on this dryer now, so it can't work out a new one from your readings.", SAFE,
+                  ["Wire up the ST-Link and do Back up on the Flash page.", "Then enter your readings here."], "warn")
     if code == "volts_high":
         return _r("Don't use this ST-Link", "Its 3.3V pin puts out too much voltage. Connected to the dryer, it would destroy the chip.",
                   SAFE, ["Check the red probe really is on 3.3V, not 5V, and measure again.",
@@ -114,7 +141,7 @@ def explain(job, code, out, detail="", **d):
         return _r("That voltage is too low", "A working ST-Link reads about 3.3 V.", SAFE,
                   ["Check the ST-Link is plugged into the Mac.", "Set the meter to DC volts, black probe on GND, red on 3.3V.", "Measure again."], "warn")
     if code == "not_confirmed":
-        return _r("Safety check not finished", "The step needs every safety box ticked first.", SAFE, ["Go through the checks, then try again."], "warn")
+        return _r("Safety check not finished", "The step needs the measured voltage, and 3.3 typed in the safety check.", SAFE, ["Go through the checks, then try again."], "warn")
     if code == "no_probe" and "Writing, then reading it back" not in out:
         return _r("The Mac can't see the ST-Link", "No ST-Link showed up on USB.", state,
                   ["Unplug it and plug it back in. Its light should come on.", "Try another USB port or USB-C adapter, without a hub.",

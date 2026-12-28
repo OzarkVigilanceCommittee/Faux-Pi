@@ -60,6 +60,10 @@ Included in this folder: J26 USB logger\laptop\third_party\serial\
   pySerial 3.5 by Chris Liechti, BSD-3-Clause, unmodified. License text:
   J26 USB logger\laptop\third_party\PYSERIAL-LICENSE.txt
 
+Only in the GitHub repository, not in the kit's zip: desktop/web/vendor/
+  three.js by the three.js authors, MIT, for the 3D guide in the desktop apps.
+  License text: desktop/web/vendor/LICENSE-three.txt
+
 Downloaded by step 1 (Setup) from PyPI (not included in this folder)
   pyOCD (Apache-2.0) and its dependencies, plus the GigaDevice GD32F30x device
   pack via pyOCD's pack manager. The kit runs pyOCD through its documented

@@ -1,21 +1,65 @@
 import SwiftUI
 
+/// The question before anything is written, and before every step that connects to the dryer. Return and Escape both mean no.
+/// typed33: the kit makes people type 3.3 each time, and so does the app. The yes button stays off until then.
+struct SafetySheet: View {
+    let title: String, intro: String, items: [String], yes: String; var no = "Not yet"; var typed33 = false; let go: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var typed = ""
+    private var ok: Bool { !typed33 || ["3.3", "3,3", "3v3", "3.3v", "3.3 v"].contains(typed.trimmingCharacters(in: .whitespaces).lowercased()) }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(title).font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
+            Text(intro).fixedSize(horizontal: false, vertical: true)
+            if !items.isEmpty { Bullets(items: items) }
+            if typed33 {
+                Warn(text: "New or different ST-Link? Choose \(no) and measure that one first. Each one can put out a different voltage.")
+                HStack { Text("Type 3.3 when red is on 3.3V and nothing is on 5V:"); TextField("", text: $typed).textFieldStyle(.roundedBorder).frame(width: 70).accessibilityLabel("Type 3.3") }
+            }
+            HStack { Spacer(); Button(no, role: .cancel) { dismiss() }.keyboardShortcut(.defaultAction); Button(yes) { dismiss(); go(typed) }.disabled(!ok) }.controlSize(.large)
+        }.padding(24).frame(width: 500).onExitCommand { dismiss() }
+    }
+}
+
 /// The kit asks for the 5V check before every step that connects to the dryer. So does the app.
 struct ConnectButton: View {
     @EnvironmentObject var m: Model
+    @ObservedObject private var log = CableLog.shared
     let title: String, job: String; var params: [String: Any] = [:]; var write = false; var question = ""; var disabled = false; var prominent = true
     var after: (Outcome) -> Void = { _ in }
     @State private var ask = false
+    private var off: Bool { m.busy || disabled || log.on }
     var body: some View {
-        Group { if prominent { Button(title) { ask = true }.buttonStyle(.borderedProminent) } else { Button(title) { ask = true } } }
-            .controlSize(.large).disabled(m.busy || disabled).opacity(m.busy || disabled ? 0.45 : 1)
-            .alert(write ? question : "Before the ST-Link connects", isPresented: $ask) {
-                Button(write ? "It's all correct. Write it" : "It's all correct. Connect") { Task {
-                    var p = params; p["confirm33"] = true; if write { p["confirm_write"] = true }
-                    after(await m.start(job, p))
-                } }
-                Button("Not yet", role: .cancel) {}
-            } message: { Text("Check with your own eyes:\n\n• The red wire is on 3.3V and goes to the square VCC hole.\n• Nothing is on 5V. 5V destroys the dryer's chip for good.\n• The dryer is unplugged from the wall.") }
+        VStack(alignment: .leading, spacing: 8) {
+            Group { if prominent { Button(title) { ask = true }.buttonStyle(.borderedProminent) } else { Button(title) { ask = true } } }
+                .controlSize(.large).disabled(off).opacity(off ? 0.45 : 1)
+            if log.on { Text("The J26 log is running, so the dryer has wall power. Stop the log, then unplug the dryer and the J26 cable.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+        }
+        .sheet(isPresented: $ask) {
+            SafetySheet(title: write ? question : "Before the ST-Link connects", intro: "Check with your own eyes:",
+                        items: ["The red wire is on 3.3V and goes to the square VCC hole.", "Nothing is on 5V. 5V destroys the dryer's chip for good.", "The dryer is unplugged from the wall."],
+                        yes: write ? "Write it" : "Connect", typed33: true) { typed in
+                Task { var p = params; p["confirm33"] = typed; p["volts"] = m.volts; if write { p["confirm_write"] = true }; after(await m.start(job, p)) }
+            }
+        }
+    }
+}
+
+/// This dryer's calibration differs from the one about to go on. The person decides, and the same step runs again.
+struct CalibrationChoice: View {
+    @EnvironmentObject var m: Model
+    let job: String; var write: (String) -> [String: Any] = { ["calibration": $0] }; var cable = false
+    var after: (Outcome) -> Void = { _ in }
+    var body: some View {
+        if m.job == nil, let r = m.results[job], r.code == "other_values" {
+            HStack {
+                if cable { Button("Keep the dryer's calibration") { Task { after(await m.start(job, write("dryer"))) } }.buttonStyle(.borderedProminent) }
+                else {
+                    ConnectButton(title: "Keep the dryer's calibration", job: job, params: write("dryer"), write: true, question: "Flash, and keep the dryer's calibration?", disabled: !m.voltsOK, after: after)
+                    if r.only_dryer != true { ConnectButton(title: r.kits == true ? "Use the kit's starting values" : "Use this Mac's calibration", job: job, params: write("computer"), write: true, question: "Flash, and replace the dryer's calibration?", disabled: !m.voltsOK, prominent: false, after: after) }
+                }
+            }
+        }
     }
 }
 
@@ -31,7 +75,7 @@ struct FlashPage: View {
             measureStep(1); wireStep(2)
             step(3, "Test the connection", done: m.tested) {
                 Text("This only looks. It changes nothing on the dryer.")
-                ConnectButton(title: "Test connection", job: "test", params: ["volts": m.volts], disabled: !m.voltsOK) { if $0.ok { m.tested = true; open = 4 } }
+                ConnectButton(title: "Test connection", job: "test", disabled: !m.voltsOK) { if $0.ok { m.tested = true; open = 4 } }
                 if !m.voltsOK { Text("Enter the measured voltage first.").foregroundStyle(.secondary) }
                 StepStatus(jobs: ["test"])
             }
@@ -48,6 +92,7 @@ struct FlashPage: View {
                 ConnectButton(title: "Flash \(m.maxTemp) °C", job: "flash", params: ["max": m.maxTemp], write: true, question: "Replace the dryer's firmware with the \(m.maxTemp) °C version?", disabled: !m.voltsOK || !m.backedUp || m.levels.isEmpty) { if $0.ok { open = 6 } }
                 if !m.backedUp { Text("Back up this dryer first.").foregroundStyle(.secondary) }
                 StepStatus(jobs: ["flash"])
+                CalibrationChoice(job: "flash", write: { ["max": m.maxTemp, "calibration": $0] }) { if $0.ok { open = 6 } }
             }
             step(6, "Close it up and calibrate", done: false) {
                 Bullets(items: ["Unplug the ST-Link from the Mac, then take off the wires and the pin strip.", "Nothing loose may stay on the board: no pins, wire or solder.", "Close the case, put in the 4 screws, and press the feet back on.", "Plug the dryer into the wall."], numbered: true)
@@ -76,7 +121,7 @@ struct FlashPage: View {
     private func checkVolts() {
         guard let v = volts, !m.busy else { return }
         m.voltsOK = (3.0...3.6).contains(v)
-        Task { _ = await m.start("measure", ["volts": "\(v)", "confirm33": true]); if m.voltsOK { withAnimation { open = 2 } } }
+        Task { let was = m.volts; _ = await m.start("measure", ["volts": "\(v)"]); if m.voltsOK, m.volts == was { withAnimation { open = 2 } } }
     }
     @ViewBuilder private func step<C: View>(_ n: Int, _ title: String, done: Bool, @ViewBuilder _ c: () -> C) -> some View {
         Card {
@@ -124,6 +169,8 @@ struct DryersPage: View {
 struct CalibratePage: View {
     @EnvironmentObject var m: Model
     struct Row: Identifiable { let id = UUID(); var chamber = "L", display = "", measured = "" }
+    @State private var dryer = ""
+    private var board: Board? { m.boards.first { $0.id == dryer } ?? m.boards.first { $0.current } }
     @State private var rows = ["L", "R"].flatMap { c in ["40", "55", "70", "85"].map { Row(chamber: c, display: $0) } }
     private func num(_ s: String) -> Double? { Double(s.replacingOccurrences(of: ",", with: ".")) }
     private var points: [[String: Any]] { rows.compactMap { r in num(r.display).flatMap { d in num(r.measured).map { ["chamber": r.chamber, "display": d, "measured": $0] } } } }
@@ -142,6 +189,8 @@ struct CalibratePage: View {
             Card {
                 Text("From readings").font(.title3.weight(.semibold))
                 Text("Note the display and your probe at several temperatures, then enter them here. You need at least 3 per chamber, spread over 20 °C or more. Take them with no saved points on the dryer.")
+                if m.boards.count > 1 { Picker("Dryer", selection: Binding(get: { board?.id ?? "" }, set: { dryer = $0; m.results["calibrate"] = nil })) { ForEach(m.boards) { Text($0.title).tag($0.id) } }.fixedSize().disabled(m.busy) }
+                if m.boards.isEmpty { Text("Back up your dryer on the Flash page first. A calibration belongs to one dryer.").foregroundStyle(.secondary) }
                 Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 7) {
                     GridRow { Text("Chamber"); Text("Display °C"); Text("Probe °C"); Text("") }.font(.callout.bold()).foregroundStyle(.secondary)
                     ForEach($rows) { $r in GridRow {
@@ -152,11 +201,11 @@ struct CalibratePage: View {
                 }
                 HStack {
                     Button("Add a reading") { rows.append(Row()) }
-                    Button("Save calibration") { Task { await m.start("calibrate", ["points": points]) } }.buttonStyle(.borderedProminent).disabled(points.count < 3 || m.busy).opacity(points.count < 3 || m.busy ? 0.45 : 1)
-                    if m.ownCalibration { Button("Back to the kit's values") { Task { m.results["calibrate"] = nil; await m.start("calibration_reset") } }.disabled(m.busy) }
+                    Button("Save calibration") { Task { await m.start("calibrate", ["points": points, "board": board?.id ?? ""]) } }.buttonStyle(.borderedProminent).disabled(points.count < 3 || m.busy || board == nil).opacity(points.count < 3 || m.busy || board == nil ? 0.45 : 1)
+                    if board?.own == true { Button("Back to the kit's values") { Task { m.results["calibrate"] = nil; await m.start("calibration_reset", ["board": board?.id ?? ""]) } }.disabled(m.busy) }
                 }
-                if m.ownCalibration { Label("Your own values are in use for the next flash.", systemImage: "checkmark.circle.fill").foregroundStyle(.green) }
-                StepStatus(jobs: ["calibrate"])
+                if board?.own == true { Label("Your own values are in use for this dryer's next flash.", systemImage: "checkmark.circle.fill").foregroundStyle(.green) }
+                StepStatus(jobs: ["calibrate", "calibration_reset"].filter { $0 == m.job || m.results[$0]?.ok == false || $0 == "calibrate" })
                 if let f = m.results["calibrate"]?.fits { ForEach(f, id: \.self) { Text("\($0.side.capitalized): \($0.points) readings, largest leftover error \($0.worst, specifier: "%.1f") °C").foregroundStyle(.secondary) } }
             }
         }
@@ -199,8 +248,7 @@ struct CablePage: View {
                     Button("Open log folder") { try? FileManager.default.createDirectory(at: c.logs, withIntermediateDirectories: true); NSWorkspace.shared.open(c.logs) }
                 }
                 if !c.text.isEmpty { LogText(text: c.text) }
-                if c.on { TextField("Type a note, or /help for commands", text: $cmd).textFieldStyle(.roundedBorder).onSubmit { let t = cmd.trimmingCharacters(in: .whitespaces); guard !t.isEmpty else { return }
-                    if t.hasPrefix("/elemlimit") { c.text += "\nThe heater limit can't be changed from this app.\n" } else if t.hasPrefix("/update") || t.hasPrefix("/undoupdate") { c.text += "\nUse the Update card below. Stop the log first.\n" } else { c.send(t) }; cmd = "" } }
+                if c.on { TextField("Type a note, or /help for commands", text: $cmd).textFieldStyle(.roundedBorder).onSubmit { let t = cmd.trimmingCharacters(in: .whitespacesAndNewlines); if !t.isEmpty { c.send(t) }; cmd = "" } }
             }
             Card {
                 Text("Update over the cable").font(.title3.weight(.semibold))
@@ -209,13 +257,15 @@ struct CablePage: View {
                 HStack { Button("Update") { ask = "j26update" }.buttonStyle(.borderedProminent); Button("Undo the last update") { ask = "j26undo" } }.disabled(!ready || c.on || m.busy || m.boards.isEmpty).opacity(!ready || c.on || m.busy || m.boards.isEmpty ? 0.45 : 1)
                 if c.on { Text("Stop the live log first. Only one of them can use the cable.").foregroundStyle(.secondary) }
                 StepStatus(jobs: ["j26update", "j26undo"].filter { $0 == m.job || m.results[$0] != nil })
+                if ready, !c.on { CalibrationChoice(job: "j26update", write: { ["confirm_write": true, "port": port, "max": m.maxTemp, "calibration": $0] }, cable: true) }
             }
         }
         .task { await look() }
-        .alert(ask == "j26undo" ? "Put the previous version back?" : "Update to the \(m.maxTemp) °C version?", isPresented: Binding(get: { ask != nil }, set: { if !$0 { ask = nil } }), presenting: ask) { j in
-            Button(j == "j26undo" ? "Put it back" : "Update") { m.results["j26update"] = nil; m.results["j26undo"] = nil; Task { await m.start(j, ["confirm_write": true, "port": port, "max": m.maxTemp]) } }
-            Button("Cancel", role: .cancel) {}
-        } message: { _ in Text("Leave the dryer plugged in and the cable connected until it finishes. Keep the Mac's lid open.") }
+        .sheet(isPresented: Binding(get: { ask != nil }, set: { if !$0 { ask = nil } })) { let j = ask ?? "j26update"
+            SafetySheet(title: j == "j26undo" ? "Put the previous version back?" : "Update to the \(m.maxTemp) °C version?", intro: "Leave the dryer plugged in and the cable connected until it finishes. Keep the Mac's lid open.", items: [], yes: j == "j26undo" ? "Put it back" : "Update", no: "Cancel") { _ in
+                m.results["j26update"] = nil; m.results["j26undo"] = nil; Task { await m.start(j, ["confirm_write": true, "port": port, "max": m.maxTemp]) }
+            }
+        }
     }
     private func look() async { await m.findPorts(); if port.isEmpty || !m.ports.contains(where: { $0.device == port }) { let t = m.ports.filter(\.ttl); port = t.count == 1 ? t[0].device : "" } }
 }

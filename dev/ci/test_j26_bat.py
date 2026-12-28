@@ -1,5 +1,5 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
-"""Runs the two J26 update files for real, against a pretend dryer. No COM port, no ST-Link, no dryer.
+"""Runs the two J26 update files for real, against a simulated dryer. No COM port, no ST-Link, no dryer.
   python test_j26_bat.py EMULATOR_PYTHON      (a Python with unicorn in it; needs DFK_FACTORY)
 Use it on a COPY of the kit in a temporary folder: it makes its own backups folder and refuses if there is
 one already. Run the kit's Setup in that copy first. On macOS and Linux it runs fauxpi.sh update and undo instead."""
@@ -27,7 +27,7 @@ def check(name, res, rc, *words):
     print(('PASS  ' if good else 'FAIL  ') + name + ('' if good else f'   exit {res[0]}, expected {rc}; missing {miss}\n' + res[1][-5000:]), flush=True)
     if not good: bad.append(name)
 
-class Pretend:
+class Simulated:
     def __init__(self, uid=UID, cut=None):
         s = socket.socket(); s.bind(('127.0.0.1', 0)); self.n = s.getsockname()[1]; s.close()
         for x in ('.stop', '.log'):
@@ -59,21 +59,27 @@ check('step 4 at 100 C over the ST-Link', step('flash', ['3', '1', '3', ''], 'no
 first = open(MEM, 'rb').read(); L95 = ['2']
 
 check('update, no such port', step(UPD, L95 + ['UPDATE'], 'COM99' if WIN else '/dev/none'), 1, "Can't open")
-d = Pretend()
+d = Simulated()
 check('update, answered no', step(UPD, L95 + ['no'], d.port), 1, 'ABOUT TO UPDATE', 'Canceled')
 check('update to 95 C', step(UPD, L95 + ['UPDATE'], d.port), 0, 'Both chambers are off', 'Verified', 'The dryer is running')
 check('auto-open helper switched back on', (open(STATE).read().strip() != 'on', ''), 0)
 check('the same update again', step(UPD, L95 + ['update'], d.port), 0, 'already on the dryer')
 now = d.stop('update'); check('95 C is on it, the rest unchanged', (now[0x10AC] != 95 or now[0x1F000:] != first[0x1F000:] or now[:0x800] != first[:0x800], ''), 0)
-d = Pretend(cut=20000); check('undo, cable pulled part way', step(UNDO, ['UPDATE'], d.port), 1, 'cable')
+d = Simulated(cut=20000); check('undo, cable pulled part way', step(UNDO, ['UPDATE'], d.port), 1, 'cable')
 time.sleep(1); r = step(UNDO, ['UPDATE'], d.port); check('undo again', r, 0, 'may still be hot', 'Verified', 'The dryer is running')
 check('undo again: no needless unplugging', ('Unplug' in r[1], r[1]), 0)
 now = d.stop('undo'); check('100 C is back, all of the program', (now[0x800:0xE800] != first[0x800:0xE800] or now[0x1F000:] != first[0x1F000:], ''), 0)
-d = Pretend(uid=bytes(range(1, 13))); check('update, a different dryer', step(UPD, L95 + ['UPDATE'], d.port), 1, 'different dryer', 'gone back')
+d = Simulated(uid=bytes(range(1, 13))); check('update, a different dryer', step(UPD, L95 + ['UPDATE'], d.port), 1, 'different dryer', 'gone back')
 check('nothing changed on it', (d.stop('different dryer')[0x800:0xE800] != first[0x800:0xE800], ''), 0)
 log = open(os.path.join(BOARD, 'flash_log.txt'), errors='replace').read()
 check('flash_log.txt', (0, log), 0, 'C | board', 'RESULT OK, verified', 'nothing to do, already on the dryer', 'C | NOT DONE', '| NOT DONE')
 check('flash_log.txt: one line per try', (abs(log.count('J26 update |') - 5) + abs(log.count('J26 undo |') - 2), log), 0)
+cal = os.path.join(KIT, 'tools', 'per_chamber_calibration.txt'); kits = open(cal, 'rb').read()
+own = re.sub(rb'(left_offset +=) [\d.]+', rb'\1 61.00000', kits); assert own != kits; open(cal, 'wb').write(own)
+check('step 4 with your own starting values', step('flash', ['3', '1', '3', ''], 'none'), 0, 'SUCCESS')
+open(cal, 'wb').write(kits); mine = open(MEM, 'rb').read(); d = Simulated()
+check("update that would replace your own starting values with the kit's", step(UPD, L95 + ['UPDATE'], d.port), 1, 'OTHER STARTING VALUES', '61.00000', 'gone back')
+now = d.stop('own starting values'); check('your values and the program are untouched', (now[0x800:0xE800] != mine[0x800:0xE800] or now[0x1F000:] != mine[0x1F000:], ''), 0)
 check('step 3 afterward', step('backup', ['', '', ''], 'none'), 0, 'J26 updater on the dryer')
 shutil.rmtree(TMP, ignore_errors=True)
 print('ALL PASS' if not bad else f'{len(bad)} FAILED: ' + '; '.join(bad)); sys.exit(bool(bad))

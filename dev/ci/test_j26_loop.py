@@ -1,6 +1,6 @@
 # Faux Pi - Copyright (c) 2026 OzarkVigilanceCommittee - MIT license (see LICENSE.txt)
 """The hands-off loop, with nobody at the laptop: the J26 log is open, commands come through
-send-to-dryer.txt, the log hands the cable over for the update and goes on by itself. Pretend dryer only.
+send-to-dryer.txt, the log hands the cable over for the update and goes on by itself. Simulated dryer only.
   python test_j26_loop.py EMULATOR_PYTHON      (needs DFK_FACTORY; use a COPY of the kit, after Setup)
 Windows: starts "Start the J26 log.bat" and the real update steps. macOS and Linux: fauxpi.sh log,
 which runs fauxpi.sh update and undo."""
@@ -47,7 +47,7 @@ def kit_step(what, answers):
     a = os.path.join(TMP, 'a.txt'); open(a, 'wb').write(''.join(x + ('\r\n' if WIN else '\n') for x in answers).encode())
     cmd = ['cmd', '/d', '/c', os.path.join(KIT, 'tools', 'steps', what + '.bat')] if WIN else [BASH, os.path.join(KIT, 'fauxpi.sh'), what]
     return subprocess.run(cmd, stdin=open(a, 'rb'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=KIT, env=dict(env, FAUXPI_UNATTENDED='1'), timeout=300).returncode
-check('steps 3 and 4 with a pretend ST-Link', kit_step('backup', ['loop test', '', '']) == 0 and kit_step('flash', ['3', '1', '3', '']) == 0)
+check('steps 3 and 4 with a simulated ST-Link', kit_step('backup', ['loop test', '', '']) == 0 and kit_step('flash', ['3', '1', '3', '']) == 0)
 first = open(MEM, 'rb').read()
 
 import socket
@@ -59,6 +59,8 @@ cmd = ['cmd', '/d', '/c', os.path.join(KIT, 'J26 USB logger', 'Start the J26 log
 win = open(os.path.join(TMP, 'window.txt'), 'wb'); lg = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=win, stderr=subprocess.STDOUT, env=env, start_new_session=not WIN)
 try:
     check('the log is running', wait(r'\$FP1,', 60), log())
+    r, n = result('/update 95 confirm', 20); check('before /allow: a file can\'t start an update', 'NOT STARTED, send-to-dryer.txt may not' in r, r)
+    lg.stdin.write(b'/allow all\n'); lg.stdin.flush(); time.sleep(2)
     r, n = result('/update 100', 20); check('without "confirm": not started', 'that needs' in r, r)
     r, n = result('/update 97 confirm', 20); check('not a heat level of this kit: not started', 'NOT STARTED' in r and '97' in r, r)
     send('/start right 60 30'); check('chamber started', wait(r'ANSWER start right 60 C 30 min: OK', 30), log()[-1500:]); time.sleep(3)
