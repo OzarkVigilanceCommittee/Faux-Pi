@@ -1,0 +1,37 @@
+# Faux Pi - builds the desktop apps and runs their tests with the fake ST-Link, when something in desktop/ changes.
+# No dryer and no Creality firmware here: the flash tests use a made-up image. Nothing is signed or released.
+name: Desktop apps
+on:
+  push:
+    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+  pull_request:
+    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+    working-directory: desktop
+
+jobs:
+  mac:
+    name: Mac app
+    runs-on: macos-26-intel       # GitHub often has no Apple-chip Mac free, and then marks the check as failed
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0              # check_kit.py looks up the release's commit
+      - run: scripts/build-kit.sh
+      - name: The kit inside the app comes from this repo's main branch
+        run: python3 scripts/check_kit.py --in-history
+      - run: scripts/build-runtime.sh
+      - run: scripts/build-app.sh
+      - name: Tests, with the files inside the built app
+        run: |
+          export APP_RES="$PWD/build/Faux Pi.app/Contents/Resources"; r=0
+          for t in explain steps safety order; do python3 tests/test_$t.py || r=1; done; exit $r
