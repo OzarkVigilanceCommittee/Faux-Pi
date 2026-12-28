@@ -1,0 +1,8 @@
+build/
+dist/
+vendor/
+signing.env
+shots/
+windows/bin/
+windows/obj/
+!web/vendor/

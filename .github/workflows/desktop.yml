@@ -1,0 +1,79 @@
+# Faux Pi - builds the desktop apps and runs their tests with the fake ST-Link, when something in desktop/ changes.
+# No dryer and no Creality firmware here: the flash tests use a made-up image. Nothing is signed or released.
+name: Desktop apps
+on:
+  push:
+    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+  pull_request:
+    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+    working-directory: desktop
+
+jobs:
+  mac:
+    name: Mac app
+    runs-on: macos-26-intel       # GitHub often has no Apple-chip Mac free, and then marks the check as failed
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0              # check_kit.py looks up the release's commit
+      - run: scripts/build-kit.sh
+      - name: The kit inside the app comes from this repo's main branch
+        run: python3 scripts/check_kit.py --in-history
+      - run: scripts/build-runtime.sh
+      - run: scripts/build-app.sh
+      - name: Tests, with the files inside the built app
+        run: |
+          export APP_RES="$PWD/build/Faux Pi.app/Contents/Resources"; r=0
+          for t in explain steps safety order; do python3 tests/test_$t.py || r=1; done; exit $r
+
+  kit:
+    name: Kit files for Windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: sudo apt-get install -y -q cpio >/dev/null; scripts/build-kit.sh
+      - run: python3 scripts/check_kit.py --in-history
+      - run: tar -cf kit.tar -C build kit docs photos pack release kit-manifest.json kit-version.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: kit, path: desktop/kit.tar, retention-days: 1 }
+
+  windows:
+    name: Windows app
+    needs: kit
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - run: git config --global core.autocrlf false
+        working-directory: .
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - uses: actions/setup-dotnet@v5
+        with: { global-json-file: desktop/windows/global.json }
+      - run: pip install -q uiautomation==2.0.29 pillow==12.0.0
+      - uses: actions/download-artifact@v4
+        with: { name: kit, path: desktop }
+      - run: mkdir build; tar -xf kit.tar -C build; python -X utf8 scripts/build_windows.py
+      - name: Tests, with the files inside the built app
+        run: |
+          export APP_RES="$(cygpath -w "$PWD/build/win/Faux Pi/Resources")"; r=0
+          for t in steps safety; do python -X utf8 tests/test_$t.py || r=1; done; exit $r
+      - run: python -X utf8 scripts/build_windows.py --simulator
+      - name: Click through the real window, and close the app in the middle of a write
+        run: |
+          r=0; for s in ok nochip noprobe whole; do python -X utf8 tests/win_app.py "build/win-sim/Faux Pi/Faux Pi.exe" shots $s || r=1; done; exit $r

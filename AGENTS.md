@@ -32,6 +32,7 @@ A mistake here can destroy a chip or overheat a chamber. Read this page before y
 | `firmware/` | The kit's own C code for the dryer: heater control (`cc2`), safety stops (`guard`), J26 updater (`updater`) |
 | `dev/` | Python: patch source, build scripts, emulator and tests; [dev/README.txt](dev/README.txt) explains each file |
 | `dev/docs-src/` | The text of the PDF documents |
+| `desktop/` | The Mac and Windows apps around the kit; [desktop/README.md](desktop/README.md) explains it |
 
 Some files are generated. Change the source, then run its script:
 
